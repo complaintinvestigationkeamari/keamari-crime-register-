@@ -96,582 +96,597 @@
 </head>
 <body class="min-h-screen flex flex-col">
 
-  <!-- Official Print Header (Shown Only During Print) -->
-  <div id="print-banner" class="hidden print-only mb-3 border-b-2 border-slate-900 pb-2">
-    <div class="flex items-center justify-between gap-4">
-      <div>
-        <h1 class="text-base font-extrabold uppercase tracking-wide text-slate-900">
-          SINDH POLICE — OFFICE OF THE SP INVESTIGATION, DISTRICT KEAMARI (SOUTH ZONE, KARACHI)
-        </h1>
-        <p id="print-report-title" class="text-xs font-semibold text-slate-700 mt-0.5">
-          90-Column Crime Register &amp; 14-Day Investigation Disposal Report
+  <!-- ==================== FIREBASE AUTH LOGIN GATE ==================== -->
+  <div id="auth-login-screen" class="fixed inset-0 z-50 bg-gradient-to-br from-[#023e8a] via-[#0077b6] to-[#0096c7] flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-md overflow-hidden">
+      <div class="bg-[#023e8a] text-white px-6 py-5 text-center">
+        <div class="w-14 h-14 rounded-full bg-white p-1.5 mx-auto mb-3 shadow flex items-center justify-center">
+          <svg viewBox="0 0 100 100" class="w-full h-full">
+            <circle cx="50" cy="50" r="46" fill="#023e8a" stroke="#d97706" stroke-width="4" />
+            <circle cx="50" cy="50" r="35" fill="#ffffff" />
+            <polygon points="50,18 58,38 80,38 62,51 69,72 50,59 31,72 38,51 20,38 42,38" fill="#0077b6" />
+            <circle cx="50" cy="48" r="9" fill="#d97706" />
+            <text x="50" y="85" text-anchor="middle" font-size="8.5" font-weight="800" fill="#023e8a">KEAMARI</text>
+          </svg>
+        </div>
+        <h2 class="text-base sm:text-lg font-extrabold tracking-tight">PSRMS — OFFICER / BRANCH LOGIN</h2>
+        <p class="text-xs text-sky-100 mt-1">
+          Investigation Police District Keamari, South Zone, Karachi
         </p>
       </div>
-      <div class="text-right text-xs tabular-nums">
-        <div><strong>Register Year:</strong> <span id="print-meta-year">2026</span></div>
-        <div><strong>Records Printed:</strong> <span id="print-meta-count">0</span></div>
-        <div><strong>Printed On:</strong> <span id="print-meta-date"></span></div>
-      </div>
+
+      <form id="firebase-login-form" class="p-6 space-y-4 text-xs sm:text-sm">
+        <div id="auth-status-banner" class="bg-sky-50 border border-sky-200 text-[#023e8a] rounded-xl px-3 py-2 text-xs font-medium">
+          Sign in with your authorized Firebase Authentication account.
+        </div>
+
+        <div>
+          <label for="login-email" class="block font-bold text-slate-700 mb-1">Official Email ID</label>
+          <div class="relative">
+            <input type="email" id="login-email" required autocomplete="username" placeholder="officer@keamari-psrms.pk" class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 pr-9 focus:outline-none focus:border-[#0077b6]" />
+            <i class="fa-solid fa-envelope text-slate-400 absolute right-3 top-3"></i>
+          </div>
+        </div>
+
+        <div>
+          <label for="login-password" class="block font-bold text-slate-700 mb-1">Password</label>
+          <div class="relative">
+            <input type="password" id="login-password" required autocomplete="current-password" placeholder="Enter password" class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 pr-10 focus:outline-none focus:border-[#0077b6]" />
+            <button type="button" id="toggle-login-pass-btn" class="text-slate-400 hover:text-slate-700 absolute right-3 top-2.5" title="Show/Hide Password">
+              <i class="fa-solid fa-eye"></i>
+            </button>
+          </div>
+        </div>
+
+        <div id="login-error-box" class="hidden bg-rose-50 border border-rose-200 text-rose-700 rounded-xl px-3.5 py-2.5 text-xs font-semibold"></div>
+
+        <button type="submit" id="firebase-login-submit-btn" class="w-full bg-[#0077b6] hover:bg-[#023e8a] text-white font-extrabold py-2.5 rounded-xl shadow-md transition flex items-center justify-center gap-2">
+          <i class="fa-solid fa-right-to-bracket"></i>
+          <span>Sign In to Crime Register</span>
+        </button>
+
+        <div class="pt-2 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-500">
+          <span>Project: <strong class="text-slate-700">keamari-crime-register</strong></span>
+          <button type="button" id="auth-screen-cfg-btn" class="text-[#0077b6] font-bold hover:underline">
+            Firebase Config
+          </button>
+        </div>
+      </form>
     </div>
   </div>
 
-  <!-- Top Header & Navigation -->
-  <header class="no-print bg-gradient-to-r from-[#023e8a] via-[#0077b6] to-[#0096c7] text-white shadow-lg sticky top-0 z-40">
-    <div class="max-w-[1680px] mx-auto px-3 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-3">
-      <div class="flex items-center gap-2.5">
-        <button id="toggle-sidebar-btn" class="p-2.5 rounded-xl bg-white/15 hover:bg-white/25 transition text-white" title="Toggle Register Menu">
-          <i class="fa-solid fa-bars text-base"></i>
-        </button>
+  <!-- ==================== PROTECTED APPLICATION SHELL ==================== -->
+  <div id="app-protected-shell" class="hidden min-h-screen flex-col">
+
+    <!-- Official Print Header (Shown Only During Print) -->
+    <div id="print-banner" class="hidden print-only mb-3 border-b-2 border-slate-900 pb-2">
+      <div class="flex items-center justify-between gap-4">
         <div>
-          <div class="flex items-center gap-2 flex-wrap">
-            <h1 class="text-sm sm:text-xl font-extrabold tracking-tight">
-              PSRMS — CRIME REGISTER &amp; INVESTIGATION SYSTEM
-            </h1>
-            <span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-amber-400 text-slate-950">
-              90 Columns • Free Tier
-            </span>
-          </div>
-          <p class="text-[11px] sm:text-xs text-sky-100">
-            Investigation Police District Keamari, South Zone, Karachi • 14-Day Disposal &amp; Continuous Case Progress
+          <h1 class="text-base font-extrabold uppercase tracking-wide text-slate-900">
+            SINDH POLICE — OFFICE OF THE SP INVESTIGATION, DISTRICT KEAMARI (SOUTH ZONE, KARACHI)
+          </h1>
+          <p id="print-report-title" class="text-xs font-semibold text-slate-700 mt-0.5">
+            90-Column Crime Register &amp; 14-Day Investigation Disposal Report
           </p>
         </div>
-      </div>
-
-      <div class="flex items-center gap-2 sm:gap-3 flex-wrap">
-        <div class="flex items-center gap-1.5 bg-white/15 border border-white/25 rounded-xl px-2.5 py-1.5">
-          <label for="header-year-select" class="text-xs font-semibold text-sky-100 whitespace-nowrap">Year:</label>
-          <select id="header-year-select" class="bg-[#023e8a] text-white text-xs sm:text-sm font-bold rounded-lg px-2 py-1 border border-sky-300/40 focus:outline-none cursor-pointer tabular-nums"></select>
-          <span id="header-year-badge" class="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-emerald-400 text-slate-950">
-            OPEN
-          </span>
-        </div>
-
-        <button id="open-firestore-modal-btn" class="bg-white/15 hover:bg-white/25 border border-white/25 text-white text-xs font-bold px-3 py-2 rounded-xl flex items-center gap-1.5 transition" title="Configure Firebase Firestore Cloud Sync">
-          <i class="fa-solid fa-cloud-arrow-up"></i>
-          <span class="hidden sm:inline">Firestore Sync</span>
-        </button>
-
-        <button id="install-pwa-btn" class="hidden bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-extrabold px-3 py-2 rounded-xl shadow flex items-center gap-1.5 transition" title="Install App Shortcut on Home Screen">
-          <i class="fa-solid fa-mobile-screen-button"></i>
-          <span>Install App</span>
-        </button>
-
-        <div class="hidden xl:flex items-center gap-2.5 border-l border-white/20 pl-3">
-          <div class="text-right">
-            <div class="text-xs font-bold">Legal &amp; Investigation Branch</div>
-            <div id="header-clock" class="text-[11px] text-sky-100 tabular-nums"></div>
-          </div>
-          <div class="w-9 h-9 rounded-full bg-white p-1 flex items-center justify-center shadow">
-            <svg viewBox="0 0 100 100" class="w-full h-full">
-              <circle cx="50" cy="50" r="46" fill="#023e8a" stroke="#d97706" stroke-width="4" />
-              <circle cx="50" cy="50" r="35" fill="#ffffff" />
-              <polygon points="50,18 58,38 80,38 62,51 69,72 50,59 31,72 38,51 20,38 42,38" fill="#0077b6" />
-              <circle cx="50" cy="48" r="9" fill="#d97706" />
-              <text x="50" y="85" text-anchor="middle" font-size="8.5" font-weight="800" fill="#023e8a">KEAMARI</text>
-            </svg>
-          </div>
+        <div class="text-right text-xs tabular-nums">
+          <div><strong>Register Year:</strong> <span id="print-meta-year">2026</span></div>
+          <div><strong>Records Printed:</strong> <span id="print-meta-count">0</span></div>
+          <div><strong>Printed On:</strong> <span id="print-meta-date"></span></div>
         </div>
       </div>
     </div>
 
-    <!-- Navigation Bar -->
-    <nav class="bg-[#005f99] border-t border-white/15">
-      <div class="max-w-[1680px] mx-auto px-3 sm:px-6 py-1.5 flex flex-wrap items-center justify-between gap-2">
-        <div class="flex flex-wrap items-center gap-1.5">
-          <button data-view="dashboard" class="nav-btn px-3 py-2 rounded-lg text-xs sm:text-sm font-bold bg-white text-[#023e8a] shadow flex items-center gap-1.5 transition">
-            <i class="fa-solid fa-gauge-high"></i>
-            <span>Dashboard</span>
+    <!-- Top Header & Navigation -->
+    <header class="no-print bg-gradient-to-r from-[#023e8a] via-[#0077b6] to-[#0096c7] text-white shadow-lg sticky top-0 z-40">
+      <div class="max-w-[1680px] mx-auto px-3 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-2.5">
+          <button id="toggle-sidebar-btn" class="p-2.5 rounded-xl bg-white/15 hover:bg-white/25 transition text-white" title="Toggle Register Menu">
+            <i class="fa-solid fa-bars text-base"></i>
           </button>
-          <button data-view="register" class="nav-btn px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold text-white hover:bg-white/15 flex items-center gap-1.5 transition">
-            <i class="fa-solid fa-table-list"></i>
-            <span>Crime Register (90 Cols)</span>
-          </button>
-          <button id="top-new-fir-btn" class="px-3 py-2 rounded-lg text-xs sm:text-sm font-bold bg-emerald-500 hover:bg-emerald-600 text-white shadow flex items-center gap-1.5 transition">
-            <i class="fa-solid fa-plus-circle"></i>
-            <span>Register New FIR (Day 1)</span>
-          </button>
-          <button data-view="officers" class="nav-btn px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold text-white hover:bg-white/15 flex items-center gap-1.5 transition">
-            <i class="fa-solid fa-user-check"></i>
-            <span>I/O Case Counts</span>
-          </button>
-          <button data-view="years" class="nav-btn px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold text-white hover:bg-white/15 flex items-center gap-1.5 transition">
-            <i class="fa-solid fa-calendar-days"></i>
-            <span>Year Registers</span>
-          </button>
-        </div>
-
-        <div class="flex items-center gap-2 text-xs">
-          <span id="storage-mode-badge" class="bg-sky-950/60 text-sky-100 px-3 py-1 rounded-full flex items-center gap-1.5">
-            <i class="fa-solid fa-hard-drive text-emerald-300"></i>
-            <span>Connecting Firestore...</span>
-          </span>
-        </div>
-      </div>
-    </nav>
-  </header>
-
-  <!-- Main Workspace -->
-  <div class="flex-1 flex max-w-[1680px] w-full mx-auto relative">
-
-    <!-- Left Collapsible Sidebar -->
-    <aside id="left-sidebar" class="no-print w-64 bg-white border-r border-slate-200 shadow-sm p-4 shrink-0 hidden lg:block">
-      <div class="mb-6">
-        <div class="flex items-center justify-between border-b border-slate-200 pb-2 mb-3">
-          <h2 class="text-xs font-extrabold uppercase tracking-wider text-[#023e8a]">
-            <i class="fa-solid fa-book mr-1.5 text-[#0077b6]"></i>Register Years
-          </h2>
-          <button id="sidebar-add-year-btn" class="text-[11px] font-bold bg-sky-100 hover:bg-sky-200 text-[#023e8a] px-2 py-0.5 rounded-md">
-            + New Year
-          </button>
-        </div>
-        <div id="sidebar-years-list" class="space-y-1.5"></div>
-      </div>
-
-      <div class="mb-6">
-        <h2 class="text-xs font-extrabold uppercase tracking-wider text-[#023e8a] border-b border-slate-200 pb-2 mb-3">
-          <i class="fa-solid fa-clock-rotate-left mr-1.5 text-[#0077b6]"></i>Quick Status Filter
-        </h2>
-        <div class="space-y-1 text-xs">
-          <button onclick="applyQuickStatusFilter('ALL')" class="w-full flex items-center justify-between px-3 py-2 rounded-lg hover:bg-slate-100 font-semibold text-slate-700">
-            <span>Total Registered</span>
-            <span id="sb-cnt-all" class="bg-slate-200 text-slate-800 px-2 py-0.5 rounded-full font-bold tabular-nums">0</span>
-          </button>
-          <button onclick="applyQuickStatusFilter('UNDER_TIME')" class="w-full flex items-center justify-between px-3 py-2 rounded-lg hover:bg-emerald-50 font-semibold text-emerald-800">
-            <span>Under Time (&le; 14d)</span>
-            <span id="sb-cnt-undertime" class="bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-full font-bold tabular-nums">0</span>
-          </button>
-          <button onclick="applyQuickStatusFilter('OVERDUE')" class="w-full flex items-center justify-between px-3 py-2 rounded-lg hover:bg-rose-50 font-semibold text-rose-800">
-            <span>Overdue (&gt; 14d)</span>
-            <span id="sb-cnt-overdue" class="bg-rose-100 text-rose-700 px-2 py-0.5 rounded-full font-bold tabular-nums">0</span>
-          </button>
-          <button onclick="applyQuickStatusFilter('OTHER_DISTRICT')" class="w-full flex items-center justify-between px-3 py-2 rounded-lg hover:bg-purple-50 font-semibold text-purple-800">
-            <span>Other District</span>
-            <span id="sb-cnt-otherdist" class="bg-purple-100 text-purple-800 px-2 py-0.5 rounded-full font-bold tabular-nums">0</span>
-          </button>
-          <button onclick="applyQuickStatusFilter('PENDING')" class="w-full flex items-center justify-between px-3 py-2 rounded-lg hover:bg-amber-50 font-semibold text-amber-800">
-            <span>Pending / In Progress</span>
-            <span id="sb-cnt-pending" class="bg-amber-100 text-amber-800 px-2 py-0.5 rounded-full font-bold tabular-nums">0</span>
-          </button>
-          <button onclick="applyQuickStatusFilter('DISPOSED')" class="w-full flex items-center justify-between px-3 py-2 rounded-lg hover:bg-sky-50 font-semibold text-sky-900">
-            <span>Disposed / Completed</span>
-            <span id="sb-cnt-disposed" class="bg-sky-100 text-sky-900 px-2 py-0.5 rounded-full font-bold tabular-nums">0</span>
-          </button>
-        </div>
-      </div>
-
-      <div class="bg-sky-50 border border-sky-200 rounded-xl p-3 text-[11px] text-slate-700 space-y-1.5">
-        <div class="font-bold text-[#023e8a] flex items-center gap-1.5">
-          <i class="fa-solid fa-unlock-keyhole text-[#0077b6]"></i>
-          <span>Open Investigation Updates</span>
-        </div>
-        <p class="leading-relaxed">
-          Day-1 FIR starts the <strong>14-day disposal timer</strong>. Cases remain editable at any stage so SP approval, challan, prosecution, court dates, and final judgment can be added continuously.
-        </p>
-      </div>
-    </aside>
-
-    <!-- Main View Container -->
-    <main class="flex-1 p-3 sm:p-5 overflow-x-hidden space-y-5">
-
-      <!-- Archived / Closed Year Banner -->
-      <div id="year-closed-banner" class="no-print hidden bg-amber-50 border-l-4 border-amber-500 text-amber-950 rounded-xl p-3.5 shadow-sm flex flex-wrap items-center justify-between gap-3">
-        <div class="flex items-center gap-2.5 text-xs sm:text-sm">
-          <i class="fa-solid fa-lock text-amber-600 text-lg"></i>
-          <div>
-            <strong>Register Year <span id="banner-closed-year" class="tabular-nums"></span> is Closed / Archived.</strong>
-            <span>New Day-1 FIR entries are paused for this closed year; existing records can still be searched, updated for ongoing progress, printed for meetings, and exported.</span>
-          </div>
-        </div>
-        <button onclick="switchView('years')" class="bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold px-3 py-1.5 rounded-lg">
-          Manage Years
-        </button>
-      </div>
-
-      <!-- ==================== VIEW 1: DASHBOARD ==================== -->
-      <section id="view-dashboard" class="app-view space-y-5">
-        <!-- Top Action & Scope Panel -->
-        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 flex flex-wrap items-center justify-between gap-4">
           <div>
             <div class="flex items-center gap-2 flex-wrap">
-              <span class="text-[11px] font-extrabold uppercase tracking-wider bg-sky-100 text-[#023e8a] px-2.5 py-0.5 rounded-full">
-                Investigation Police • District Keamari
+              <h1 class="text-sm sm:text-xl font-extrabold tracking-tight">
+                PSRMS — CRIME REGISTER &amp; INVESTIGATION SYSTEM
+              </h1>
+              <span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-amber-400 text-slate-950">
+                90 Columns • Free Tier
               </span>
-              <span class="text-xs text-slate-500 tabular-nums">Register Year: <strong id="dash-year-label">2026</strong></span>
             </div>
-            <h2 class="text-lg sm:text-xl font-extrabold text-[#023e8a] mt-1">
-              Crime Register &amp; 14-Day Disposal Dashboard
-            </h2>
-            <p class="text-xs text-slate-500">
-              Click any dashboard card or quick filter chip below to filter cases and view the register with a Back button to return.
+            <p class="text-[11px] sm:text-xs text-sky-100">
+              Investigation Police District Keamari, South Zone, Karachi • 14-Day Disposal &amp; Continuous Case Progress
             </p>
           </div>
-
-          <div class="flex flex-wrap items-center gap-2">
-            <select id="dash-year-select" class="bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs sm:text-sm font-bold text-slate-900 tabular-nums"></select>
-            <select id="dash-ps-select" class="bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs sm:text-sm font-semibold text-slate-900">
-              <option value="">All Police Stations (Keamari)</option>
-            </select>
-            <button onclick="openNewCaseModal()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-3.5 py-2.5 rounded-xl shadow flex items-center gap-1.5">
-              <i class="fa-solid fa-plus"></i>
-              <span>New FIR</span>
-            </button>
-            <button onclick="openCustomPrintModal()" class="bg-[#0077b6] hover:bg-[#023e8a] text-white text-xs font-bold px-3.5 py-2.5 rounded-xl shadow flex items-center gap-1.5">
-              <i class="fa-solid fa-print"></i>
-              <span>Meeting Print</span>
-            </button>
-            <button onclick="exportCurrentFilteredCSV()" class="bg-slate-700 hover:bg-slate-800 text-white text-xs font-bold px-3.5 py-2.5 rounded-xl shadow flex items-center gap-1.5">
-              <i class="fa-solid fa-file-csv"></i>
-              <span>Export CSV</span>
-            </button>
-          </div>
         </div>
 
-        <!-- 6 Clickable & Filterable Dashboard Cards -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-          <div onclick="applyQuickStatusFilter('ALL')" class="cursor-pointer group bg-white border border-slate-200 hover:border-[#0077b6] rounded-2xl p-4 shadow-sm hover:shadow-md transition">
-            <div class="flex items-center justify-between">
-              <span class="text-xs font-extrabold uppercase tracking-wider text-slate-700">TOTAL CASES REGISTERED</span>
-              <span class="w-8 h-8 rounded-lg bg-sky-100 text-[#023e8a] flex items-center justify-center"><i class="fa-solid fa-folder-open"></i></span>
-            </div>
-            <div id="kpi-total" class="text-3xl font-extrabold text-slate-900 mt-2 tabular-nums">0</div>
-            <div class="text-xs font-semibold text-[#0077b6] mt-1.5 group-hover:underline">Click to view all records &rarr;</div>
-          </div>
-
-          <div onclick="applyQuickStatusFilter('UNDER_TIME')" class="cursor-pointer group bg-white border border-slate-200 hover:border-emerald-500 rounded-2xl p-4 shadow-sm hover:shadow-md transition">
-            <div class="flex items-center justify-between">
-              <span class="text-xs font-extrabold uppercase tracking-wider text-slate-700">UNDER TIME (IN TIME &le; 14D)</span>
-              <span class="w-8 h-8 rounded-lg bg-emerald-100 text-emerald-700 flex items-center justify-center"><i class="fa-solid fa-clock-check"></i></span>
-            </div>
-            <div id="kpi-undertime" class="text-3xl font-extrabold text-blue-700 mt-2 tabular-nums">0</div>
-            <div class="text-xs font-semibold text-emerald-700 mt-1.5 group-hover:underline">Click to view within 14 days &rarr;</div>
-          </div>
-
-          <div onclick="applyQuickStatusFilter('OVERDUE')" class="cursor-pointer group bg-white border border-slate-200 hover:border-rose-500 rounded-2xl p-4 shadow-sm hover:shadow-md transition">
-            <div class="flex items-center justify-between">
-              <span class="text-xs font-extrabold uppercase tracking-wider text-slate-700">OVERDUE CASES (&gt; 14D)</span>
-              <span class="w-8 h-8 rounded-lg bg-rose-100 text-rose-600 flex items-center justify-center"><i class="fa-solid fa-circle-exclamation"></i></span>
-            </div>
-            <div id="kpi-overdue" class="text-3xl font-extrabold text-rose-600 mt-2 tabular-nums">0</div>
-            <div class="text-xs font-semibold text-rose-600 mt-1.5 group-hover:underline">Click to view overdue cases &rarr;</div>
-          </div>
-
-          <div onclick="applyQuickStatusFilter('OTHER_DISTRICT')" class="cursor-pointer group bg-white border border-slate-200 hover:border-purple-500 rounded-2xl p-4 shadow-sm hover:shadow-md transition">
-            <div class="flex items-center justify-between">
-              <span class="text-xs font-extrabold uppercase tracking-wider text-slate-700">OTHER DISTRICT / TRANSFERRED</span>
-              <span class="w-8 h-8 rounded-lg bg-purple-100 text-purple-700 flex items-center justify-center"><i class="fa-solid fa-arrow-right-arrow-left"></i></span>
-            </div>
-            <div id="kpi-otherdist" class="text-3xl font-extrabold text-purple-700 mt-2 tabular-nums">0</div>
-            <div class="text-xs font-semibold text-purple-700 mt-1.5 group-hover:underline">Click to view other district cases &rarr;</div>
-          </div>
-
-          <div onclick="applyQuickStatusFilter('PENDING')" class="cursor-pointer group bg-white border border-slate-200 hover:border-amber-500 rounded-2xl p-4 shadow-sm hover:shadow-md transition">
-            <div class="flex items-center justify-between">
-              <span class="text-xs font-extrabold uppercase tracking-wider text-slate-700">PENDING / IN PROGRESS</span>
-              <span class="w-8 h-8 rounded-lg bg-amber-100 text-amber-700 flex items-center justify-center"><i class="fa-solid fa-hourglass-half"></i></span>
-            </div>
-            <div id="kpi-pending" class="text-3xl font-extrabold text-amber-600 mt-2 tabular-nums">0</div>
-            <div class="text-xs font-semibold text-amber-700 mt-1.5 group-hover:underline">Click to view active / SP pending &rarr;</div>
-          </div>
-
-          <div onclick="applyQuickStatusFilter('DISPOSED')" class="cursor-pointer group bg-white border border-slate-200 hover:border-sky-600 rounded-2xl p-4 shadow-sm hover:shadow-md transition">
-            <div class="flex items-center justify-between">
-              <span class="text-xs font-extrabold uppercase tracking-wider text-slate-700">DISPOSED / COMPLETED</span>
-              <span class="w-8 h-8 rounded-lg bg-sky-100 text-[#023e8a] flex items-center justify-center"><i class="fa-solid fa-gavel"></i></span>
-            </div>
-            <div id="kpi-disposed" class="text-3xl font-extrabold text-emerald-700 mt-2 tabular-nums">0</div>
-            <div class="text-xs font-semibold text-[#0077b6] mt-1.5 group-hover:underline">Click to view challan / disposed &rarr;</div>
-          </div>
-        </div>
-
-        <!-- Clickable Filter Chips Bar -->
-        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-3.5 flex flex-wrap items-center gap-2 text-xs">
-          <span class="font-bold text-slate-600 mr-1">Quick Chips:</span>
-          <button onclick="applyQuickStatusFilter('ALL')" class="px-3 py-1.5 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold tabular-nums">
-            All (<span id="chip-all">0</span>)
-          </button>
-          <button onclick="applyQuickStatusFilter('UNDER_TIME')" class="px-3 py-1.5 rounded-full bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 font-bold tabular-nums">
-            Under Time (<span id="chip-undertime">0</span>)
-          </button>
-          <button onclick="applyQuickStatusFilter('OVERDUE')" class="px-3 py-1.5 rounded-full bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-bold tabular-nums">
-            Overdue Only (<span id="chip-overdue">0</span>)
-          </button>
-          <button onclick="applyQuickStatusFilter('OTHER_DISTRICT')" class="px-3 py-1.5 rounded-full bg-purple-50 hover:bg-purple-100 text-purple-800 border border-purple-200 font-bold tabular-nums">
-            Other District (<span id="chip-otherdist">0</span>)
-          </button>
-          <button onclick="applyQuickStatusFilter('SP_PENDING')" class="px-3 py-1.5 rounded-full bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 font-bold tabular-nums">
-            SP Office Pending (<span id="chip-sp">0</span>)
-          </button>
-          <button onclick="applyQuickStatusFilter('CHALLAN_COURT')" class="px-3 py-1.5 rounded-full bg-sky-50 hover:bg-sky-100 text-[#023e8a] border border-sky-200 font-bold tabular-nums">
-            Challan / Court (<span id="chip-challan">0</span>)
-          </button>
-        </div>
-
-        <!-- Police Station & I/O Workload Overview -->
-        <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
-          <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4">
-            <div class="flex items-center justify-between border-b border-slate-100 pb-3 mb-3">
-              <h3 class="text-sm sm:text-base font-bold text-[#023e8a]">
-                <i class="fa-solid fa-building-shield mr-1.5 text-[#0077b6]"></i>Police Station Breakdown (Click to Filter)
-              </h3>
-              <button onclick="runPrintJob('FILTERED', null)" class="text-xs font-bold text-[#0077b6] hover:underline">
-                <i class="fa-solid fa-print mr-1"></i>Print
-              </button>
-            </div>
-            <div class="overflow-x-auto">
-              <table class="w-full text-xs text-left">
-                <thead class="bg-slate-100 text-slate-700">
-                  <tr>
-                    <th class="p-2.5 rounded-l-lg">Police Station</th>
-                    <th class="p-2.5 text-center">Total</th>
-                    <th class="p-2.5 text-center text-emerald-700">Under 14d</th>
-                    <th class="p-2.5 text-center text-rose-600">Overdue</th>
-                    <th class="p-2.5 text-center text-sky-900 rounded-r-lg">Challan/Done</th>
-                  </tr>
-                </thead>
-                <tbody id="dash-ps-tbody" class="divide-y divide-slate-100"></tbody>
-              </table>
-            </div>
-          </div>
-
-          <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4">
-            <div class="flex items-center justify-between border-b border-slate-100 pb-3 mb-3">
-              <h3 class="text-sm sm:text-base font-bold text-[#023e8a]">
-                <i class="fa-solid fa-user-tie mr-1.5 text-[#0077b6]"></i>I/O Case Counts (Auto-Incremented)
-              </h3>
-              <button onclick="switchView('officers')" class="text-xs font-bold text-[#0077b6] hover:underline">
-                All I/Os &rarr;
-              </button>
-            </div>
-            <div class="overflow-x-auto">
-              <table class="w-full text-xs text-left">
-                <thead class="bg-slate-100 text-slate-700">
-                  <tr>
-                    <th class="p-2.5 rounded-l-lg">I/O / Sorted I/O</th>
-                    <th class="p-2.5 text-center">Cases</th>
-                    <th class="p-2.5 text-center text-emerald-700">Under 14d</th>
-                    <th class="p-2.5 text-center text-rose-600">Overdue</th>
-                    <th class="p-2.5 text-center text-sky-900 rounded-r-lg">Finalized</th>
-                  </tr>
-                </thead>
-                <tbody id="dash-io-tbody" class="divide-y divide-slate-100"></tbody>
-              </table>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <!-- ==================== VIEW 2: FULL 90-COLUMN CRIME REGISTER ==================== -->
-      <section id="view-register" class="app-view hidden space-y-4">
-
-        <!-- Back Button Bar -->
-        <div class="no-print flex flex-wrap items-center justify-between gap-2 bg-white border border-slate-200 rounded-2xl px-4 py-2.5 shadow-sm">
-          <div class="flex items-center gap-2.5">
-            <button onclick="goBackFromRegister()" class="bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold px-3.5 py-2 rounded-xl flex items-center gap-1.5 shadow-sm">
-              <i class="fa-solid fa-arrow-left"></i>
-              <span>Back to Dashboard</span>
-            </button>
-            <span id="active-filter-indicator" class="text-xs font-bold text-[#023e8a] bg-sky-50 border border-sky-200 px-3 py-1 rounded-full">
-              Showing: All Cases
+        <div class="flex items-center gap-2 sm:gap-3 flex-wrap">
+          <div class="flex items-center gap-1.5 bg-white/15 border border-white/25 rounded-xl px-2.5 py-1.5">
+            <label for="header-year-select" class="text-xs font-semibold text-sky-100 whitespace-nowrap">Year:</label>
+            <select id="header-year-select" class="bg-[#023e8a] text-white text-xs sm:text-sm font-bold rounded-lg px-2 py-1 border border-sky-300/40 focus:outline-none cursor-pointer tabular-nums"></select>
+            <span id="header-year-badge" class="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-emerald-400 text-slate-950">
+              OPEN
             </span>
           </div>
 
-          <div class="flex flex-wrap items-center gap-2">
-            <button onclick="openNewCaseModal()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-3.5 py-2 rounded-xl flex items-center gap-1.5">
+          <button id="open-firestore-modal-btn" class="bg-white/15 hover:bg-white/25 border border-white/25 text-white text-xs font-bold px-3 py-2 rounded-xl flex items-center gap-1.5 transition" title="Configure Firebase Firestore Cloud Sync">
+            <i class="fa-solid fa-cloud-arrow-up"></i>
+            <span class="hidden sm:inline">Firestore Sync</span>
+          </button>
+
+          <button id="install-pwa-btn" class="hidden bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-extrabold px-3 py-2 rounded-xl shadow flex items-center gap-1.5 transition" title="Install App Shortcut on Home Screen">
+            <i class="fa-solid fa-mobile-screen-button"></i>
+            <span>Install App</span>
+          </button>
+
+          <div class="hidden xl:flex items-center gap-2.5 border-l border-white/20 pl-3">
+            <div class="text-right">
+              <div id="header-user-email" class="text-xs font-bold truncate max-w-[180px]">Authenticated User</div>
+              <div id="header-clock" class="text-[11px] text-sky-100 tabular-nums"></div>
+            </div>
+            <div class="w-9 h-9 rounded-full bg-white p-1 flex items-center justify-center shadow">
+              <svg viewBox="0 0 100 100" class="w-full h-full">
+                <circle cx="50" cy="50" r="46" fill="#023e8a" stroke="#d97706" stroke-width="4" />
+                <circle cx="50" cy="50" r="35" fill="#ffffff" />
+                <polygon points="50,18 58,38 80,38 62,51 69,72 50,59 31,72 38,51 20,38 42,38" fill="#0077b6" />
+                <circle cx="50" cy="48" r="9" fill="#d97706" />
+                <text x="50" y="85" text-anchor="middle" font-size="8.5" font-weight="800" fill="#023e8a">KEAMARI</text>
+              </svg>
+            </div>
+          </div>
+
+          <button id="firebase-logout-btn" class="bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold px-3 py-2 rounded-xl shadow flex items-center gap-1.5 transition" title="Sign Out">
+            <i class="fa-solid fa-right-from-bracket"></i>
+            <span>Logout</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Navigation Bar -->
+      <nav class="bg-[#005f99] border-t border-white/15">
+        <div class="max-w-[1680px] mx-auto px-3 sm:px-6 py-1.5 flex flex-wrap items-center justify-between gap-2">
+          <div class="flex flex-wrap items-center gap-1.5">
+            <button data-view="dashboard" class="nav-btn px-3 py-2 rounded-lg text-xs sm:text-sm font-bold bg-white text-[#023e8a] shadow flex items-center gap-1.5 transition">
+              <i class="fa-solid fa-gauge-high"></i>
+              <span>Dashboard</span>
+            </button>
+            <button data-view="register" class="nav-btn px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold text-white hover:bg-white/15 flex items-center gap-1.5 transition">
+              <i class="fa-solid fa-table-list"></i>
+              <span>Crime Register (90 Cols)</span>
+            </button>
+            <button id="top-new-fir-btn" class="px-3 py-2 rounded-lg text-xs sm:text-sm font-bold bg-emerald-500 hover:bg-emerald-600 text-white shadow flex items-center gap-1.5 transition">
               <i class="fa-solid fa-plus-circle"></i>
-              <span>New FIR (Day 1)</span>
+              <span>Register New FIR (Day 1)</span>
             </button>
-            <button onclick="openCustomPrintModal()" class="bg-[#0077b6] hover:bg-[#023e8a] text-white text-xs font-bold px-3.5 py-2 rounded-xl flex items-center gap-1.5">
-              <i class="fa-solid fa-sliders"></i>
-              <span>Meeting / Custom Print (<span id="selected-rows-count-btn" class="tabular-nums">0</span>)</span>
+            <button data-view="officers" class="nav-btn px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold text-white hover:bg-white/15 flex items-center gap-1.5 transition">
+              <i class="fa-solid fa-user-check"></i>
+              <span>I/O Case Counts</span>
             </button>
-            <button onclick="runPrintJob('FILTERED', null)" class="bg-slate-700 hover:bg-slate-800 text-white text-xs font-bold px-3.5 py-2 rounded-xl flex items-center gap-1.5">
-              <i class="fa-solid fa-print"></i>
-              <span>Print Filtered</span>
+            <button data-view="years" class="nav-btn px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold text-white hover:bg-white/15 flex items-center gap-1.5 transition">
+              <i class="fa-solid fa-calendar-days"></i>
+              <span>Year Registers</span>
             </button>
-            <button onclick="exportCurrentFilteredCSV()" class="bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold px-3.5 py-2 rounded-xl flex items-center gap-1.5">
-              <i class="fa-solid fa-file-excel"></i>
-              <span>Export CSV</span>
+          </div>
+
+          <div class="flex items-center gap-2 text-xs">
+            <span id="storage-mode-badge" class="bg-sky-950/60 text-sky-100 px-3 py-1 rounded-full flex items-center gap-1.5">
+              <i class="fa-solid fa-hard-drive text-emerald-300"></i>
+              <span>Connecting Firestore...</span>
+            </span>
+          </div>
+        </div>
+      </nav>
+    </header>
+
+    <!-- Main Workspace -->
+    <div class="flex-1 flex max-w-[1680px] w-full mx-auto relative">
+
+      <!-- Left Collapsible Sidebar -->
+      <aside id="left-sidebar" class="no-print w-64 bg-white border-r border-slate-200 shadow-sm p-4 shrink-0 hidden lg:block">
+        <div class="mb-6">
+          <div class="flex items-center justify-between border-b border-slate-200 pb-2 mb-3">
+            <h2 class="text-xs font-extrabold uppercase tracking-wider text-[#023e8a]">
+              <i class="fa-solid fa-book mr-1.5 text-[#0077b6]"></i>Register Years
+            </h2>
+            <button id="sidebar-add-year-btn" class="text-[11px] font-bold bg-sky-100 hover:bg-sky-200 text-[#023e8a] px-2 py-0.5 rounded-md">
+              + New Year
+            </button>
+          </div>
+          <div id="sidebar-years-list" class="space-y-1.5"></div>
+        </div>
+
+        <div class="mb-6">
+          <h2 class="text-xs font-extrabold uppercase tracking-wider text-[#023e8a] border-b border-slate-200 pb-2 mb-3">
+            <i class="fa-solid fa-clock-rotate-left mr-1.5 text-[#0077b6]"></i>Quick Status Filter
+          </h2>
+          <div class="space-y-1 text-xs">
+            <button onclick="applyQuickStatusFilter('ALL')" class="w-full flex items-center justify-between px-3 py-2 rounded-lg hover:bg-slate-100 font-semibold text-slate-700">
+              <span>Total Registered</span>
+              <span id="sb-cnt-all" class="bg-slate-200 text-slate-800 px-2 py-0.5 rounded-full font-bold tabular-nums">0</span>
+            </button>
+            <button onclick="applyQuickStatusFilter('UNDER_TIME')" class="w-full flex items-center justify-between px-3 py-2 rounded-lg hover:bg-emerald-50 font-semibold text-emerald-800">
+              <span>Under Time (&le; 14d)</span>
+              <span id="sb-cnt-undertime" class="bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-full font-bold tabular-nums">0</span>
+            </button>
+            <button onclick="applyQuickStatusFilter('OVERDUE')" class="w-full flex items-center justify-between px-3 py-2 rounded-lg hover:bg-rose-50 font-semibold text-rose-800">
+              <span>Overdue (&gt; 14d)</span>
+              <span id="sb-cnt-overdue" class="bg-rose-100 text-rose-700 px-2 py-0.5 rounded-full font-bold tabular-nums">0</span>
+            </button>
+            <button onclick="applyQuickStatusFilter('OTHER_DISTRICT')" class="w-full flex items-center justify-between px-3 py-2 rounded-lg hover:bg-purple-50 font-semibold text-purple-800">
+              <span>Other District</span>
+              <span id="sb-cnt-otherdist" class="bg-purple-100 text-purple-800 px-2 py-0.5 rounded-full font-bold tabular-nums">0</span>
+            </button>
+            <button onclick="applyQuickStatusFilter('PENDING')" class="w-full flex items-center justify-between px-3 py-2 rounded-lg hover:bg-amber-50 font-semibold text-amber-800">
+              <span>Pending / In Progress</span>
+              <span id="sb-cnt-pending" class="bg-amber-100 text-amber-800 px-2 py-0.5 rounded-full font-bold tabular-nums">0</span>
+            </button>
+            <button onclick="applyQuickStatusFilter('DISPOSED')" class="w-full flex items-center justify-between px-3 py-2 rounded-lg hover:bg-sky-50 font-semibold text-sky-900">
+              <span>Disposed / Completed</span>
+              <span id="sb-cnt-disposed" class="bg-sky-100 text-sky-900 px-2 py-0.5 rounded-full font-bold tabular-nums">0</span>
             </button>
           </div>
         </div>
 
-        <!-- Comprehensive Multi-Field Filter Box -->
-        <div class="no-print bg-white rounded-2xl shadow-sm border border-slate-200 p-4 space-y-3 text-xs">
-          <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-2.5">
-            <div>
-              <label class="block font-bold text-slate-600 mb-1">Register Year</label>
-              <select id="flt-year" class="w-full bg-slate-50 border border-slate-300 rounded-lg px-2.5 py-1.5 font-bold tabular-nums"></select>
-            </div>
-            <div>
-              <label class="block font-bold text-slate-600 mb-1">Month</label>
-              <select id="flt-month" class="w-full bg-slate-50 border border-slate-300 rounded-lg px-2.5 py-1.5">
-                <option value="">All Months</option>
-                <option value="01">January</option>
-                <option value="02">February</option>
-                <option value="03">March</option>
-                <option value="04">April</option>
-                <option value="05">May</option>
-                <option value="06">June</option>
-                <option value="07">July</option>
-                <option value="08">August</option>
-                <option value="09">September</option>
-                <option value="10">October</option>
-                <option value="11">November</option>
-                <option value="12">December</option>
-              </select>
-            </div>
-            <div>
-              <label class="block font-bold text-slate-600 mb-1">Sub-Division</label>
-              <select id="flt-subdiv" class="w-full bg-slate-50 border border-slate-300 rounded-lg px-2.5 py-1.5">
-                <option value="">All Sub-Divisions</option>
-                <option value="Keamari Sub-Division">Keamari Sub-Division</option>
-                <option value="Baldia Sub-Division">Baldia Sub-Division</option>
-                <option value="SITE Sub-Division">SITE Sub-Division</option>
-                <option value="Mauripur Sub-Division">Mauripur Sub-Division</option>
-              </select>
-            </div>
-            <div>
-              <label class="block font-bold text-slate-600 mb-1">Police Station</label>
-              <select id="flt-ps" class="w-full bg-slate-50 border border-slate-300 rounded-lg px-2.5 py-1.5">
-                <option value="">All Police Stations</option>
-              </select>
-            </div>
-            <div>
-              <label class="block font-bold text-slate-600 mb-1">Status / 14d Disposal</label>
-              <select id="flt-status" class="w-full bg-slate-50 border border-slate-300 rounded-lg px-2.5 py-1.5 font-semibold">
-                <option value="ALL">All Cases</option>
-                <option value="UNDER_TIME">Under Time (&le; 14 Days)</option>
-                <option value="OVERDUE">Overdue (&gt; 14 Days)</option>
-                <option value="OTHER_DISTRICT">Other District / Transfer</option>
-                <option value="PENDING">Pending / In Progress</option>
-                <option value="SP_PENDING">SP Office Pending</option>
-                <option value="CHALLAN_COURT">Challan / In Court</option>
-                <option value="DISPOSED">Disposed / Completed</option>
-              </select>
-            </div>
-            <div>
-              <label class="block font-bold text-slate-600 mb-1">Crime Head</label>
-              <select id="flt-crime-head" class="w-full bg-slate-50 border border-slate-300 rounded-lg px-2.5 py-1.5">
-                <option value="">All Crime Heads</option>
-                <option value="Narcotics (CNSA)">Narcotics (CNSA)</option>
-                <option value="Sindh Arms Act (SAA)">Sindh Arms Act (SAA)</option>
-                <option value="Robbery / Street Crime">Robbery / Street Crime</option>
-                <option value="Vehicle / Motorcycle Theft">Vehicle / Motorcycle Theft</option>
-                <option value="Murder / Hurt (Person)">Murder / Hurt (Person)</option>
-                <option value="Property / Burglary">Property / Burglary</option>
-                <option value="Fraud / Cheque (489-F)">Fraud / Cheque (489-F)</option>
-                <option value="Gutka / Mawa / Local Laws">Gutka / Mawa / Local Laws</option>
-                <option value="Other Offences">Other Offences</option>
-              </select>
-            </div>
+        <div class="bg-sky-50 border border-sky-200 rounded-xl p-3 text-[11px] text-slate-700 space-y-1.5">
+          <div class="font-bold text-[#023e8a] flex items-center gap-1.5">
+            <i class="fa-solid fa-unlock-keyhole text-[#0077b6]"></i>
+            <span>Open Investigation Updates</span>
           </div>
+          <p class="leading-relaxed">
+            Day-1 FIR starts the <strong>14-day disposal timer</strong>. Cases remain editable at any stage so SP approval, challan, prosecution, court dates, and final judgment can be added continuously.
+          </p>
+        </div>
+      </aside>
 
-          <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-2.5">
-            <div>
-              <label class="block font-bold text-slate-600 mb-1">FIR No.</label>
-              <input type="text" id="flt-fir-no" placeholder="e.g. 293/2026" class="w-full bg-slate-50 border border-slate-300 rounded-lg px-2.5 py-1.5 tabular-nums" />
-            </div>
-            <div>
-              <label class="block font-bold text-slate-600 mb-1">I/O Name</label>
-              <input type="text" id="flt-io" list="io-name-datalist" placeholder="e.g. Arshad SI" class="w-full bg-slate-50 border border-slate-300 rounded-lg px-2.5 py-1.5" />
-            </div>
-            <div>
-              <label class="block font-bold text-slate-600 mb-1">Accused / CNIC</label>
-              <input type="text" id="flt-accused" placeholder="Name or CNIC" class="w-full bg-slate-50 border border-slate-300 rounded-lg px-2.5 py-1.5" />
-            </div>
-            <div>
-              <label class="block font-bold text-slate-600 mb-1">Complainant / CNIC</label>
-              <input type="text" id="flt-complainant" placeholder="Name, CNIC or phone" class="w-full bg-slate-50 border border-slate-300 rounded-lg px-2.5 py-1.5" />
-            </div>
-            <div>
-              <label class="block font-bold text-slate-600 mb-1">FIR Date From</label>
-              <input type="date" id="flt-date-from" class="w-full bg-slate-50 border border-slate-300 rounded-lg px-2.5 py-1.5 tabular-nums" />
-            </div>
-            <div>
-              <label class="block font-bold text-slate-600 mb-1">FIR Date To</label>
-              <input type="date" id="flt-date-to" class="w-full bg-slate-50 border border-slate-300 rounded-lg px-2.5 py-1.5 tabular-nums" />
-            </div>
-          </div>
+      <!-- Main View Container -->
+      <main class="flex-1 p-3 sm:p-5 overflow-x-hidden space-y-5">
 
-          <div class="flex flex-wrap items-center justify-between gap-3">
-            <input type="text" id="flt-global-search" placeholder="Search across all 90 columns (Sections, District, Recovery, Weapon, Narcotics, Court No., SP Approval, Remarks...)" class="flex-1 min-w-[230px] bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2 text-xs" />
-            <div class="flex items-center gap-2">
-              <button id="select-filtered-btn" class="px-3 py-2 rounded-xl bg-sky-50 hover:bg-sky-100 text-[#023e8a] font-bold">Select Filtered</button>
-              <button id="clear-selection-btn" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold">Clear Selection</button>
-              <button id="flt-reset-btn" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold">Reset Filters</button>
+        <!-- Archived / Closed Year Banner -->
+        <div id="year-closed-banner" class="no-print hidden bg-amber-50 border-l-4 border-amber-500 text-amber-950 rounded-xl p-3.5 shadow-sm flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-2.5 text-xs sm:text-sm">
+            <i class="fa-solid fa-lock text-amber-600 text-lg"></i>
+            <div>
+              <strong>Register Year <span id="banner-closed-year" class="tabular-nums"></span> is Closed / Archived.</strong>
+              <span>New Day-1 FIR entries are paused for this closed year; existing records can still be searched, updated for ongoing progress, printed for meetings, and exported.</span>
             </div>
           </div>
+          <button onclick="switchView('years')" class="bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold px-3 py-1.5 rounded-lg">
+            Manage Years
+          </button>
         </div>
 
-        <!-- Visible & Selected Row Counts -->
-        <div class="no-print flex items-center justify-between px-1 text-xs text-slate-600">
-          <div>
-            Matching FIRs: <strong id="register-visible-count" class="text-[#023e8a] text-sm tabular-nums">0</strong>
-            <span class="mx-2">|</span>
-            Selected for Meeting/Custom Print: <strong id="register-selected-count" class="text-emerald-700 tabular-nums">0</strong>
-          </div>
-        </div>
-
-        <!-- Scrollable 90-Column Register Table -->
-        <div class="print-wrapper bg-white rounded-2xl shadow-sm border border-slate-200 overflow-x-auto">
-          <table id="crime-register-table" class="register-print-table w-full text-[11px] text-left border-collapse">
-            <thead>
-              <tr id="register-thead-row" class="bg-[#0077b6] text-white whitespace-nowrap"></tr>
-            </thead>
-            <tbody id="crime-register-tbody" class="divide-y divide-slate-200"></tbody>
-          </table>
-        </div>
-      </section>
-
-      <!-- ==================== VIEW 3: I/O WORKLOAD & AUTO COUNT ==================== -->
-      <section id="view-officers" class="app-view hidden space-y-4">
-        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 flex flex-wrap items-center justify-between gap-4">
-          <div class="flex items-center gap-3">
-            <button onclick="switchView('dashboard')" class="bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold px-3.5 py-2 rounded-xl flex items-center gap-1.5">
-              <i class="fa-solid fa-arrow-left"></i>
-              <span>Back</span>
-            </button>
+        <!-- ==================== VIEW 1: DASHBOARD ==================== -->
+        <section id="view-dashboard" class="app-view space-y-5">
+          <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 flex flex-wrap items-center justify-between gap-4">
             <div>
-              <h2 class="text-base sm:text-xl font-extrabold text-[#023e8a]">
-                I/O Case Counts &amp; Workload — Year <span id="io-view-year" class="tabular-nums">2026</span>
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="text-[11px] font-extrabold uppercase tracking-wider bg-sky-100 text-[#023e8a] px-2.5 py-0.5 rounded-full">
+                  Investigation Police • District Keamari
+                </span>
+                <span class="text-xs text-slate-500 tabular-nums">Register Year: <strong id="dash-year-label">2026</strong></span>
+              </div>
+              <h2 class="text-lg sm:text-xl font-extrabold text-[#023e8a] mt-1">
+                Crime Register &amp; 14-Day Disposal Dashboard
               </h2>
               <p class="text-xs text-slate-500">
-                Automatically counts how many cases each Investigation Officer has been assigned as records are added or updated.
+                Click any dashboard card or quick filter chip below to filter cases and view the register with a Back button to return.
               </p>
             </div>
+
+            <div class="flex flex-wrap items-center gap-2">
+              <select id="dash-year-select" class="bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs sm:text-sm font-bold text-slate-900 tabular-nums"></select>
+              <select id="dash-ps-select" class="bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs sm:text-sm font-semibold text-slate-900">
+                <option value="">All Police Stations (Keamari)</option>
+              </select>
+              <button onclick="openNewCaseModal()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-3.5 py-2.5 rounded-xl shadow flex items-center gap-1.5">
+                <i class="fa-solid fa-plus"></i>
+                <span>New FIR</span>
+              </button>
+              <button onclick="openCustomPrintModal()" class="bg-[#0077b6] hover:bg-[#023e8a] text-white text-xs font-bold px-3.5 py-2.5 rounded-xl shadow flex items-center gap-1.5">
+                <i class="fa-solid fa-print"></i>
+                <span>Meeting Print</span>
+              </button>
+              <button onclick="exportCurrentFilteredCSV()" class="bg-slate-700 hover:bg-slate-800 text-white text-xs font-bold px-3.5 py-2.5 rounded-xl shadow flex items-center gap-1.5">
+                <i class="fa-solid fa-file-csv"></i>
+                <span>Export CSV</span>
+              </button>
+            </div>
           </div>
-          <div class="flex items-center gap-2 w-full sm:w-auto">
-            <input type="text" id="io-table-search" placeholder="Search I/O name..." class="flex-1 sm:w-64 bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs sm:text-sm" />
-            <button onclick="window.print()" class="bg-[#0077b6] hover:bg-[#023e8a] text-white text-xs font-bold px-3.5 py-2.5 rounded-xl">
-              <i class="fa-solid fa-print mr-1"></i>Print
+
+          <!-- 6 Clickable & Filterable Dashboard Cards -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            <div onclick="applyQuickStatusFilter('ALL')" class="cursor-pointer group bg-white border border-slate-200 hover:border-[#0077b6] rounded-2xl p-4 shadow-sm hover:shadow-md transition">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-extrabold uppercase tracking-wider text-slate-700">TOTAL CASES REGISTERED</span>
+                <span class="w-8 h-8 rounded-lg bg-sky-100 text-[#023e8a] flex items-center justify-center"><i class="fa-solid fa-folder-open"></i></span>
+              </div>
+              <div id="kpi-total" class="text-3xl font-extrabold text-slate-900 mt-2 tabular-nums">0</div>
+              <div class="text-xs font-semibold text-[#0077b6] mt-1.5 group-hover:underline">Click to view all records &rarr;</div>
+            </div>
+
+            <div onclick="applyQuickStatusFilter('UNDER_TIME')" class="cursor-pointer group bg-white border border-slate-200 hover:border-emerald-500 rounded-2xl p-4 shadow-sm hover:shadow-md transition">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-extrabold uppercase tracking-wider text-slate-700">UNDER TIME (IN TIME &le; 14D)</span>
+                <span class="w-8 h-8 rounded-lg bg-emerald-100 text-emerald-700 flex items-center justify-center"><i class="fa-solid fa-clock-check"></i></span>
+              </div>
+              <div id="kpi-undertime" class="text-3xl font-extrabold text-blue-700 mt-2 tabular-nums">0</div>
+              <div class="text-xs font-semibold text-emerald-700 mt-1.5 group-hover:underline">Click to view within 14 days &rarr;</div>
+            </div>
+
+            <div onclick="applyQuickStatusFilter('OVERDUE')" class="cursor-pointer group bg-white border border-slate-200 hover:border-rose-500 rounded-2xl p-4 shadow-sm hover:shadow-md transition">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-extrabold uppercase tracking-wider text-slate-700">OVERDUE CASES (&gt; 14D)</span>
+                <span class="w-8 h-8 rounded-lg bg-rose-100 text-rose-600 flex items-center justify-center"><i class="fa-solid fa-circle-exclamation"></i></span>
+              </div>
+              <div id="kpi-overdue" class="text-3xl font-extrabold text-rose-600 mt-2 tabular-nums">0</div>
+              <div class="text-xs font-semibold text-rose-600 mt-1.5 group-hover:underline">Click to view overdue cases &rarr;</div>
+            </div>
+
+            <div onclick="applyQuickStatusFilter('OTHER_DISTRICT')" class="cursor-pointer group bg-white border border-slate-200 hover:border-purple-500 rounded-2xl p-4 shadow-sm hover:shadow-md transition">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-extrabold uppercase tracking-wider text-slate-700">OTHER DISTRICT / TRANSFERRED</span>
+                <span class="w-8 h-8 rounded-lg bg-purple-100 text-purple-700 flex items-center justify-center"><i class="fa-solid fa-arrow-right-arrow-left"></i></span>
+              </div>
+              <div id="kpi-otherdist" class="text-3xl font-extrabold text-purple-700 mt-2 tabular-nums">0</div>
+              <div class="text-xs font-semibold text-purple-700 mt-1.5 group-hover:underline">Click to view other district cases &rarr;</div>
+            </div>
+
+            <div onclick="applyQuickStatusFilter('PENDING')" class="cursor-pointer group bg-white border border-slate-200 hover:border-amber-500 rounded-2xl p-4 shadow-sm hover:shadow-md transition">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-extrabold uppercase tracking-wider text-slate-700">PENDING / IN PROGRESS</span>
+                <span class="w-8 h-8 rounded-lg bg-amber-100 text-amber-700 flex items-center justify-center"><i class="fa-solid fa-hourglass-half"></i></span>
+              </div>
+              <div id="kpi-pending" class="text-3xl font-extrabold text-amber-600 mt-2 tabular-nums">0</div>
+              <div class="text-xs font-semibold text-amber-700 mt-1.5 group-hover:underline">Click to view active / SP pending &rarr;</div>
+            </div>
+
+            <div onclick="applyQuickStatusFilter('DISPOSED')" class="cursor-pointer group bg-white border border-slate-200 hover:border-sky-600 rounded-2xl p-4 shadow-sm hover:shadow-md transition">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-extrabold uppercase tracking-wider text-slate-700">DISPOSED / COMPLETED</span>
+                <span class="w-8 h-8 rounded-lg bg-sky-100 text-[#023e8a] flex items-center justify-center"><i class="fa-solid fa-gavel"></i></span>
+              </div>
+              <div id="kpi-disposed" class="text-3xl font-extrabold text-emerald-700 mt-2 tabular-nums">0</div>
+              <div class="text-xs font-semibold text-[#0077b6] mt-1.5 group-hover:underline">Click to view challan / disposed &rarr;</div>
+            </div>
+          </div>
+
+          <!-- Clickable Filter Chips Bar -->
+          <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-3.5 flex flex-wrap items-center gap-2 text-xs">
+            <span class="font-bold text-slate-600 mr-1">Quick Chips:</span>
+            <button onclick="applyQuickStatusFilter('ALL')" class="px-3 py-1.5 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold tabular-nums">
+              All (<span id="chip-all">0</span>)
+            </button>
+            <button onclick="applyQuickStatusFilter('UNDER_TIME')" class="px-3 py-1.5 rounded-full bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 font-bold tabular-nums">
+              Under Time (<span id="chip-undertime">0</span>)
+            </button>
+            <button onclick="applyQuickStatusFilter('OVERDUE')" class="px-3 py-1.5 rounded-full bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-bold tabular-nums">
+              Overdue Only (<span id="chip-overdue">0</span>)
+            </button>
+            <button onclick="applyQuickStatusFilter('OTHER_DISTRICT')" class="px-3 py-1.5 rounded-full bg-purple-50 hover:bg-purple-100 text-purple-800 border border-purple-200 font-bold tabular-nums">
+              Other District (<span id="chip-otherdist">0</span>)
+            </button>
+            <button onclick="applyQuickStatusFilter('SP_PENDING')" class="px-3 py-1.5 rounded-full bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 font-bold tabular-nums">
+              SP Office Pending (<span id="chip-sp">0</span>)
+            </button>
+            <button onclick="applyQuickStatusFilter('CHALLAN_COURT')" class="px-3 py-1.5 rounded-full bg-sky-50 hover:bg-sky-100 text-[#023e8a] border border-sky-200 font-bold tabular-nums">
+              Challan / Court (<span id="chip-challan">0</span>)
             </button>
           </div>
-        </div>
 
-        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-x-auto">
-          <table class="w-full text-xs sm:text-sm text-left">
-            <thead class="bg-[#0077b6] text-white">
-              <tr>
-                <th class="p-3 rounded-tl-xl">#</th>
-                <th class="p-3">Investigation Officer (I/O)</th>
-                <th class="p-3">Police Stations</th>
-                <th class="p-3 text-center">Assigned Cases</th>
-                <th class="p-3 text-center">Under 14d</th>
-                <th class="p-3 text-center">Overdue</th>
-                <th class="p-3 text-center">SP Pending</th>
-                <th class="p-3 text-center">Challan/Court</th>
-                <th class="p-3 text-center rounded-tr-xl">Action</th>
-              </tr>
-            </thead>
-            <tbody id="io-workload-tbody" class="divide-y divide-slate-200"></tbody>
-          </table>
-        </div>
-      </section>
+          <!-- Police Station & I/O Workload Overview -->
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4">
+              <div class="flex items-center justify-between border-b border-slate-100 pb-3 mb-3">
+                <h3 class="text-sm sm:text-base font-bold text-[#023e8a]">
+                  <i class="fa-solid fa-building-shield mr-1.5 text-[#0077b6]"></i>Police Station Breakdown (Click to Filter)
+                </h3>
+                <button onclick="runPrintJob('FILTERED', null)" class="text-xs font-bold text-[#0077b6] hover:underline">
+                  <i class="fa-solid fa-print mr-1"></i>Print
+                </button>
+              </div>
+              <div class="overflow-x-auto">
+                <table class="w-full text-xs text-left">
+                  <thead class="bg-slate-100 text-slate-700">
+                    <tr>
+                      <th class="p-2.5 rounded-l-lg">Police Station</th>
+                      <th class="p-2.5 text-center">Total</th>
+                      <th class="p-2.5 text-center text-emerald-700">Under 14d</th>
+                      <th class="p-2.5 text-center text-rose-600">Overdue</th>
+                      <th class="p-2.5 text-center text-sky-900 rounded-r-lg">Challan/Done</th>
+                    </tr>
+                  </thead>
+                  <tbody id="dash-ps-tbody" class="divide-y divide-slate-100"></tbody>
+                </table>
+              </div>
+            </div>
 
-      <!-- ==================== VIEW 4: YEAR-WISE REGISTERS & ANNUAL CLOSING ==================== -->
-      <section id="view-years" class="app-view hidden space-y-4">
-        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5">
-          <div class="flex flex-wrap items-center justify-between gap-4 border-b border-slate-100 pb-4 mb-4">
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4">
+              <div class="flex items-center justify-between border-b border-slate-100 pb-3 mb-3">
+                <h3 class="text-sm sm:text-base font-bold text-[#023e8a]">
+                  <i class="fa-solid fa-user-tie mr-1.5 text-[#0077b6]"></i>I/O Case Counts (Auto-Incremented)
+                </h3>
+                <button onclick="switchView('officers')" class="text-xs font-bold text-[#0077b6] hover:underline">
+                  All I/Os &rarr;
+                </button>
+              </div>
+              <div class="overflow-x-auto">
+                <table class="w-full text-xs text-left">
+                  <thead class="bg-slate-100 text-slate-700">
+                    <tr>
+                      <th class="p-2.5 rounded-l-lg">I/O / Sorted I/O</th>
+                      <th class="p-2.5 text-center">Cases</th>
+                      <th class="p-2.5 text-center text-emerald-700">Under 14d</th>
+                      <th class="p-2.5 text-center text-rose-600">Overdue</th>
+                      <th class="p-2.5 text-center text-sky-900 rounded-r-lg">Finalized</th>
+                    </tr>
+                  </thead>
+                  <tbody id="dash-io-tbody" class="divide-y divide-slate-100"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== VIEW 2: FULL 90-COLUMN CRIME REGISTER ==================== -->
+        <section id="view-register" class="app-view hidden space-y-4">
+          <div class="no-print flex flex-wrap items-center justify-between gap-2 bg-white border border-slate-200 rounded-2xl px-4 py-2.5 shadow-sm">
+            <div class="flex items-center gap-2.5">
+              <button onclick="goBackFromRegister()" class="bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold px-3.5 py-2 rounded-xl flex items-center gap-1.5 shadow-sm">
+                <i class="fa-solid fa-arrow-left"></i>
+                <span>Back to Dashboard</span>
+              </button>
+              <span id="active-filter-indicator" class="text-xs font-bold text-[#023e8a] bg-sky-50 border border-sky-200 px-3 py-1 rounded-full">
+                Showing: All Cases
+              </span>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2">
+              <button onclick="openNewCaseModal()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-3.5 py-2 rounded-xl flex items-center gap-1.5">
+                <i class="fa-solid fa-plus-circle"></i>
+                <span>New FIR (Day 1)</span>
+              </button>
+              <button onclick="openCustomPrintModal()" class="bg-[#0077b6] hover:bg-[#023e8a] text-white text-xs font-bold px-3.5 py-2 rounded-xl flex items-center gap-1.5">
+                <i class="fa-solid fa-sliders"></i>
+                <span>Meeting / Custom Print (<span id="selected-rows-count-btn" class="tabular-nums">0</span>)</span>
+              </button>
+              <button onclick="runPrintJob('FILTERED', null)" class="bg-slate-700 hover:bg-slate-800 text-white text-xs font-bold px-3.5 py-2 rounded-xl flex items-center gap-1.5">
+                <i class="fa-solid fa-print"></i>
+                <span>Print Filtered</span>
+              </button>
+              <button onclick="exportCurrentFilteredCSV()" class="bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold px-3.5 py-2 rounded-xl flex items-center gap-1.5">
+                <i class="fa-solid fa-file-excel"></i>
+                <span>Export CSV</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="no-print bg-white rounded-2xl shadow-sm border border-slate-200 p-4 space-y-3 text-xs">
+            <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-2.5">
+              <div>
+                <label class="block font-bold text-slate-600 mb-1">Register Year</label>
+                <select id="flt-year" class="w-full bg-slate-50 border border-slate-300 rounded-lg px-2.5 py-1.5 font-bold tabular-nums"></select>
+              </div>
+              <div>
+                <label class="block font-bold text-slate-600 mb-1">Month</label>
+                <select id="flt-month" class="w-full bg-slate-50 border border-slate-300 rounded-lg px-2.5 py-1.5">
+                  <option value="">All Months</option>
+                  <option value="01">January</option>
+                  <option value="02">February</option>
+                  <option value="03">March</option>
+                  <option value="04">April</option>
+                  <option value="05">May</option>
+                  <option value="06">June</option>
+                  <option value="07">July</option>
+                  <option value="08">August</option>
+                  <option value="09">September</option>
+                  <option value="10">October</option>
+                  <option value="11">November</option>
+                  <option value="12">December</option>
+                </select>
+              </div>
+              <div>
+                <label class="block font-bold text-slate-600 mb-1">Sub-Division</label>
+                <select id="flt-subdiv" class="w-full bg-slate-50 border border-slate-300 rounded-lg px-2.5 py-1.5">
+                  <option value="">All Sub-Divisions</option>
+                  <option value="Keamari Sub-Division">Keamari Sub-Division</option>
+                  <option value="Baldia Sub-Division">Baldia Sub-Division</option>
+                  <option value="SITE Sub-Division">SITE Sub-Division</option>
+                  <option value="Mauripur Sub-Division">Mauripur Sub-Division</option>
+                </select>
+              </div>
+              <div>
+                <label class="block font-bold text-slate-600 mb-1">Police Station</label>
+                <select id="flt-ps" class="w-full bg-slate-50 border border-slate-300 rounded-lg px-2.5 py-1.5">
+                  <option value="">All Police Stations</option>
+                </select>
+              </div>
+              <div>
+                <label class="block font-bold text-slate-600 mb-1">Status / 14d Disposal</label>
+                <select id="flt-status" class="w-full bg-slate-50 border border-slate-300 rounded-lg px-2.5 py-1.5 font-semibold">
+                  <option value="ALL">All Cases</option>
+                  <option value="UNDER_TIME">Under Time (&le; 14 Days)</option>
+                  <option value="OVERDUE">Overdue (&gt; 14 Days)</option>
+                  <option value="OTHER_DISTRICT">Other District / Transfer</option>
+                  <option value="PENDING">Pending / In Progress</option>
+                  <option value="SP_PENDING">SP Office Pending</option>
+                  <option value="CHALLAN_COURT">Challan / In Court</option>
+                  <option value="DISPOSED">Disposed / Completed</option>
+                </select>
+              </div>
+              <div>
+                <label class="block font-bold text-slate-600 mb-1">Crime Head</label>
+                <select id="flt-crime-head" class="w-full bg-slate-50 border border-slate-300 rounded-lg px-2.5 py-1.5">
+                  <option value="">All Crime Heads</option>
+                  <option value="Narcotics (CNSA)">Narcotics (CNSA)</option>
+                  <option value="Sindh Arms Act (SAA)">Sindh Arms Act (SAA)</option>
+                  <option value="Robbery / Street Crime">Robbery / Street Crime</option>
+                  <option value="Vehicle / Motorcycle Theft">Vehicle / Motorcycle Theft</option>
+                  <option value="Murder / Hurt (Person)">Murder / Hurt (Person)</option>
+                  <option value="Property / Burglary">Property / Burglary</option>
+                  <option value="Fraud / Cheque (489-F)">Fraud / Cheque (489-F)</option>
+                  <option value="Gutka / Mawa / Local Laws">Gutka / Mawa / Local Laws</option>
+                  <option value="Other Offences">Other Offences</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-2.5">
+              <div>
+                <label class="block font-bold text-slate-600 mb-1">FIR No.</label>
+                <input type="text" id="flt-fir-no" placeholder="e.g. 293/2026" class="w-full bg-slate-50 border border-slate-300 rounded-lg px-2.5 py-1.5 tabular-nums" />
+              </div>
+              <div>
+                <label class="block font-bold text-slate-600 mb-1">I/O Name</label>
+                <input type="text" id="flt-io" list="io-name-datalist" placeholder="e.g. Arshad SI" class="w-full bg-slate-50 border border-slate-300 rounded-lg px-2.5 py-1.5" />
+              </div>
+              <div>
+                <label class="block font-bold text-slate-600 mb-1">Accused / CNIC</label>
+                <input type="text" id="flt-accused" placeholder="Name or CNIC" class="w-full bg-slate-50 border border-slate-300 rounded-lg px-2.5 py-1.5" />
+              </div>
+              <div>
+                <label class="block font-bold text-slate-600 mb-1">Complainant / CNIC</label>
+                <input type="text" id="flt-complainant" placeholder="Name, CNIC or phone" class="w-full bg-slate-50 border border-slate-300 rounded-lg px-2.5 py-1.5" />
+              </div>
+              <div>
+                <label class="block font-bold text-slate-600 mb-1">FIR Date From</label>
+                <input type="date" id="flt-date-from" class="w-full bg-slate-50 border border-slate-300 rounded-lg px-2.5 py-1.5 tabular-nums" />
+              </div>
+              <div>
+                <label class="block font-bold text-slate-600 mb-1">FIR Date To</label>
+                <input type="date" id="flt-date-to" class="w-full bg-slate-50 border border-slate-300 rounded-lg px-2.5 py-1.5 tabular-nums" />
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <input type="text" id="flt-global-search" placeholder="Search across all 90 columns (Sections, District, Recovery, Weapon, Narcotics, Court No., SP Approval, Remarks...)" class="flex-1 min-w-[230px] bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2 text-xs" />
+              <div class="flex items-center gap-2">
+                <button id="select-filtered-btn" class="px-3 py-2 rounded-xl bg-sky-50 hover:bg-sky-100 text-[#023e8a] font-bold">Select Filtered</button>
+                <button id="clear-selection-btn" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold">Clear Selection</button>
+                <button id="flt-reset-btn" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold">Reset Filters</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="no-print flex items-center justify-between px-1 text-xs text-slate-600">
+            <div>
+              Matching FIRs: <strong id="register-visible-count" class="text-[#023e8a] text-sm tabular-nums">0</strong>
+              <span class="mx-2">|</span>
+              Selected for Meeting/Custom Print: <strong id="register-selected-count" class="text-emerald-700 tabular-nums">0</strong>
+            </div>
+          </div>
+
+          <div class="print-wrapper bg-white rounded-2xl shadow-sm border border-slate-200 overflow-x-auto">
+            <table id="crime-register-table" class="register-print-table w-full text-[11px] text-left border-collapse">
+              <thead>
+                <tr id="register-thead-row" class="bg-[#0077b6] text-white whitespace-nowrap"></tr>
+              </thead>
+              <tbody id="crime-register-tbody" class="divide-y divide-slate-200"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- ==================== VIEW 3: I/O WORKLOAD & AUTO COUNT ==================== -->
+        <section id="view-officers" class="app-view hidden space-y-4">
+          <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 flex flex-wrap items-center justify-between gap-4">
             <div class="flex items-center gap-3">
               <button onclick="switchView('dashboard')" class="bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold px-3.5 py-2 rounded-xl flex items-center gap-1.5">
                 <i class="fa-solid fa-arrow-left"></i>
@@ -679,688 +694,746 @@
               </button>
               <div>
                 <h2 class="text-base sm:text-xl font-extrabold text-[#023e8a]">
-                  Year-Wise Crime Registers &amp; Annual Closing
+                  I/O Case Counts &amp; Workload — Year <span id="io-view-year" class="tabular-nums">2026</span>
                 </h2>
-                <p class="text-xs text-slate-600 mt-0.5">
-                  Each year has a separate register so a completed year is archived cleanly and a new year starts fresh.
+                <p class="text-xs text-slate-500">
+                  Automatically counts how many cases each Investigation Officer has been assigned as records are added or updated.
                 </p>
               </div>
             </div>
-            <button id="open-rollover-modal-btn" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold px-4 py-2.5 rounded-xl shadow flex items-center gap-2">
-              <i class="fa-solid fa-calendar-plus"></i>
-              <span>Close Year &amp; Start New Year</span>
-            </button>
-          </div>
-
-          <div id="years-management-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
-        </div>
-      </section>
-
-    </main>
-  </div>
-
-  <datalist id="io-name-datalist"></datalist>
-
-  <!-- ==================== MODAL 1: 90-COLUMN FIR CREATE / CONTINUOUS UPDATE ==================== -->
-  <div id="case-editor-modal" class="no-print fixed inset-0 bg-slate-900/65 backdrop-blur-sm z-50 hidden items-center justify-center p-2 sm:p-4 overflow-y-auto">
-    <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-6xl max-h-[94vh] flex flex-col overflow-hidden my-auto">
-      <div class="bg-gradient-to-r from-[#023e8a] to-[#0077b6] text-white px-5 py-3.5 flex items-center justify-between gap-3">
-        <div class="flex items-center gap-3">
-          <button type="button" id="back-from-editor-btn" class="bg-white/15 hover:bg-white/25 text-white text-xs font-bold px-3 py-1.5 rounded-lg flex items-center gap-1">
-            <i class="fa-solid fa-arrow-left"></i>
-            <span>Back</span>
-          </button>
-          <div>
-            <h3 id="editor-modal-title" class="text-sm sm:text-lg font-extrabold">Register New FIR (Day-1 Entry)</h3>
-            <p class="text-[11px] text-sky-100">
-              Non-locking form: enter Day-1 FIR details to start the 14-day disposal timer, then update SP approval, challan, court &amp; progress anytime.
-            </p>
-          </div>
-        </div>
-        <button id="close-editor-modal-btn" class="text-white/80 hover:text-white text-xl px-2">
-          <i class="fa-solid fa-xmark"></i>
-        </button>
-      </div>
-
-      <!-- Live 14-Day & I/O Count Banner -->
-      <div class="bg-sky-50 border-b border-sky-200 px-5 py-2.5 flex flex-wrap items-center justify-between gap-3 text-xs">
-        <div class="flex flex-wrap items-center gap-4">
-          <span><strong>14-Day Due Date:</strong> <span id="live-due-date" class="font-bold text-[#023e8a] tabular-nums">--</span></span>
-          <span><strong>Elapsed:</strong> <span id="live-elapsed-days" class="font-bold tabular-nums">0 days</span></span>
-          <span id="live-disposal-badge" class="px-2.5 py-0.5 rounded-full font-bold">--</span>
-        </div>
-        <span id="live-io-count-pill" class="bg-white border border-sky-300 text-[#023e8a] px-3 py-1 rounded-full font-bold tabular-nums">
-          I/O Case Count: 0
-        </span>
-      </div>
-
-      <!-- 9 Section Tabs -->
-      <div id="form-section-tabs" class="bg-slate-100 border-b border-slate-200 px-4 py-2 flex flex-wrap gap-1.5 text-xs">
-        <button type="button" data-fsec="1" class="fsec-btn px-3 py-1.5 rounded-lg font-bold bg-[#0077b6] text-white">1. FIR &amp; Offence (1-12)</button>
-        <button type="button" data-fsec="2" class="fsec-btn px-3 py-1.5 rounded-lg font-semibold bg-white text-slate-700 hover:bg-slate-200">2. Complainant &amp; Victim (13-20)</button>
-        <button type="button" data-fsec="3" class="fsec-btn px-3 py-1.5 rounded-lg font-semibold bg-white text-slate-700 hover:bg-slate-200">3. I/O Assignment (21-28)</button>
-        <button type="button" data-fsec="4" class="fsec-btn px-3 py-1.5 rounded-lg font-semibold bg-white text-slate-700 hover:bg-slate-200">4. Accused (29-46)</button>
-        <button type="button" data-fsec="5" class="fsec-btn px-3 py-1.5 rounded-lg font-semibold bg-white text-slate-700 hover:bg-slate-200">5. Absconders / PO (47-54)</button>
-        <button type="button" data-fsec="6" class="fsec-btn px-3 py-1.5 rounded-lg font-semibold bg-white text-slate-700 hover:bg-slate-200">6. Recovery (55-64)</button>
-        <button type="button" data-fsec="7" class="fsec-btn px-3 py-1.5 rounded-lg font-semibold bg-white text-slate-700 hover:bg-slate-200">7. Forensic &amp; Labs (65-70)</button>
-        <button type="button" data-fsec="8" class="fsec-btn px-3 py-1.5 rounded-lg font-semibold bg-white text-slate-700 hover:bg-slate-200">8. 14d &amp; SP Approval (71-80)</button>
-        <button type="button" data-fsec="9" class="fsec-btn px-3 py-1.5 rounded-lg font-semibold bg-white text-slate-700 hover:bg-slate-200">9. Court &amp; Outcome (81-90)</button>
-      </div>
-
-      <form id="case-editor-form" class="p-4 sm:p-5 overflow-y-auto flex-1 space-y-4 text-xs">
-        <input type="hidden" id="f-id" />
-
-        <!-- Section 1 (Cols 1-12) -->
-        <div id="fsec-1" class="fsec-panel space-y-3">
-          <h4 class="text-sm font-extrabold text-[#023e8a] border-b border-slate-200 pb-1.5">Section 1: Basic Case &amp; FIR Registration (Columns 1–12)</h4>
-          <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3">
-            <div>
-              <label class="block font-bold text-slate-700 mb-1">Col 1: S # (Serial No.)</label>
-              <input type="text" id="f-col1-serial" placeholder="Auto serial if blank" class="w-full border border-slate-300 rounded-lg px-3 py-2 bg-slate-50 tabular-nums" />
-            </div>
-            <div>
-              <label class="block font-bold text-slate-700 mb-1">Col 2: District / Zone *</label>
-              <input type="text" id="f-col2-district" required value="District Keamari (South Zone, Karachi)" class="w-full border border-slate-300 rounded-lg px-3 py-2" />
-            </div>
-            <div>
-              <label class="block font-bold text-slate-700 mb-1">Col 3: Sub-Division *</label>
-              <select id="f-col3-subdiv" required class="w-full border border-slate-300 rounded-lg px-3 py-2">
-                <option value="Keamari Sub-Division">Keamari Sub-Division</option>
-                <option value="Baldia Sub-Division">Baldia Sub-Division</option>
-                <option value="SITE Sub-Division">SITE Sub-Division</option>
-                <option value="Mauripur Sub-Division">Mauripur Sub-Division</option>
-              </select>
-            </div>
-            <div>
-              <label class="block font-bold text-slate-700 mb-1">Col 4: Police Station (PS) *</label>
-              <select id="f-col4-ps" required class="w-full border border-slate-300 rounded-lg px-3 py-2 font-semibold"></select>
-            </div>
-            <div>
-              <label class="block font-bold text-slate-700 mb-1">Col 5: FIR No. *</label>
-              <input type="text" id="f-col5-firNo" required placeholder="e.g. 293/2026" class="w-full border border-slate-300 rounded-lg px-3 py-2 font-bold tabular-nums" />
-            </div>
-            <div>
-              <label class="block font-bold text-slate-700 mb-1">Col 6: FIR Year *</label>
-              <input type="text" id="f-col6-firYear" required readonly class="w-full border border-slate-300 rounded-lg px-3 py-2 bg-slate-100 font-bold tabular-nums" />
-            </div>
-            <div>
-              <label class="block font-bold text-slate-700 mb-1">Col 7: FIR Date (Starts 14d Timer) *</label>
-              <input type="date" id="f-col7-firDate" required class="w-full border border-sky-400 rounded-lg px-3 py-2 font-bold tabular-nums" />
-            </div>
-            <div>
-              <label class="block font-bold text-slate-700 mb-1">Col 8: FIR Time</label>
-              <input type="time" id="f-col8-firTime" value="04:25" class="w-full border border-slate-300 rounded-lg px-3 py-2 tabular-nums" />
-            </div>
-            <div>
-              <label class="block font-bold text-slate-700 mb-1">Col 9: Date &amp; Time of Occurrence</label>
-              <input type="text" id="f-col9-occurrenceDT" placeholder="e.g. 2026-12-09 03:45 AM" class="w-full border border-slate-300 rounded-lg px-3 py-2 tabular-nums" />
-            </div>
-            <div>
-              <label class="block font-bold text-slate-700 mb-1">Col 10: Place of Occurrence</label>
-              <input type="text" id="f-col10-occurrencePlace" placeholder="Exact location / landmark" class="w-full border border-slate-300 rounded-lg px-3 py-2" />
-            </div>
-            <div>
-              <label class="block font-bold text-slate-700 mb-1">Col 11: Crime Head / Offence *</label>
-              <select id="f-col11-crimeHead" required class="w-full border border-slate-300 rounded-lg px-3 py-2 font-semibold">
-                <option value="Narcotics (CNSA)">Narcotics (CNSA)</option>
-                <option value="Sindh Arms Act (SAA)">Sindh Arms Act (SAA)</option>
-                <option value="Robbery / Street Crime">Robbery / Street Crime</option>
-                <option value="Vehicle / Motorcycle Theft">Vehicle / Motorcycle Theft</option>
-                <option value="Murder / Hurt (Person)">Murder / Hurt (Person)</option>
-                <option value="Property / Burglary">Property / Burglary</option>
-                <option value="Fraud / Cheque (489-F)">Fraud / Cheque (489-F)</option>
-                <option value="Gutka / Mawa / Local Laws">Gutka / Mawa / Local Laws</option>
-                <option value="Other Offences">Other Offences</option>
-              </select>
-            </div>
-            <div>
-              <label class="block font-bold text-slate-700 mb-1">Col 12: Under Sections of Law (U/S) *</label>
-              <input type="text" id="f-col12-sections" required placeholder="e.g. 9(2)3 CNSA / 392 PPC" class="w-full border border-slate-300 rounded-lg px-3 py-2 font-semibold" />
+            <div class="flex items-center gap-2 w-full sm:w-auto">
+              <input type="text" id="io-table-search" placeholder="Search I/O name..." class="flex-1 sm:w-64 bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs sm:text-sm" />
+              <button onclick="window.print()" class="bg-[#0077b6] hover:bg-[#023e8a] text-white text-xs font-bold px-3.5 py-2.5 rounded-xl">
+                <i class="fa-solid fa-print mr-1"></i>Print
+              </button>
             </div>
           </div>
-        </div>
 
-        <!-- Section 2 (Cols 13-20) -->
-        <div id="fsec-2" class="fsec-panel hidden space-y-3">
-          <h4 class="text-sm font-extrabold text-[#023e8a] border-b border-slate-200 pb-1.5">Section 2: Complainant &amp; Victim Information (Columns 13–20)</h4>
-          <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3">
-            <div>
-              <label class="block font-bold text-slate-700 mb-1">Col 13: Complainant Name *</label>
-              <input type="text" id="f-col13-compName" required placeholder="Complainant name" class="w-full border border-slate-300 rounded-lg px-3 py-2" />
-            </div>
-            <div>
-              <label class="block font-bold text-slate-700 mb-1">Col 14: Complainant Father/Husband</label>
-              <input type="text" id="f-col14-compFather" placeholder="Father / Husband name" class="w-full border border-slate-300 rounded-lg px-3 py-2" />
-            </div>
-            <div>
-              <label class="block font-bold text-slate-700 mb-1">Col 15: Complainant CNIC No.</label>
-              <input type="text" id="f-col15-compCnic" placeholder="42401-0000000-0" class="w-full border border-slate-300 rounded-lg px-3 py-2 tabular-nums" />
-            </div>
-            <div>
-              <label class="block font-bold text-slate-700 mb-1">Col 16: Complainant Contact No.</label>
-              <input type="text" id="f-col16-compPhone" placeholder="0300-0000000" class="w-full border border-slate-300 rounded-lg px-3 py-2 tabular-nums" />
-            </div>
-            <div class="sm:col-span-2">
-              <label class="block font-bold text-slate-700 mb-1">Col 17: Complainant Address</label>
-              <input type="text" id="f-col17-compAddress" placeholder="Residential address" class="w-full border border-slate-300 rounded-lg px-3 py-2" />
-            </div>
-            <div>
-              <label class="block font-bold text-slate-700 mb-1">Col 18: Victim / Deceased / Injured</label>
-              <input type="text" id="f-col18-victimName" placeholder="Victim name(s)" class="w-full border border-slate-300 rounded-lg px-3 py-2" />
-            </div>
-            <div>
-              <label class="block font-bold text-slate-700 mb-1">Col 19: Victim Father/Husband</label>
-              <input type="text" id="f-col19-victimFather" placeholder="Victim parent/spouse" class="w-full border border-slate-300 rounded-lg px-3 py-2" />
-            </div>
-            <div class="sm:col-span-2 md:col-span-4">
-              <label class="block font-bold text-slate-700 mb-1">Col 20: Relationship / Medical / Post-Mortem Status</label>
-              <input type="text" id="f-col20-victimRelMedical" placeholder="Relationship, MLC No., or Post-Mortem status" class="w-full border border-slate-300 rounded-lg px-3 py-2" />
-            </div>
+          <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-x-auto">
+            <table class="w-full text-xs sm:text-sm text-left">
+              <thead class="bg-[#0077b6] text-white">
+                <tr>
+                  <th class="p-3 rounded-tl-xl">#</th>
+                  <th class="p-3">Investigation Officer (I/O)</th>
+                  <th class="p-3">Police Stations</th>
+                  <th class="p-3 text-center">Assigned Cases</th>
+                  <th class="p-3 text-center">Under 14d</th>
+                  <th class="p-3 text-center">Overdue</th>
+                  <th class="p-3 text-center">SP Pending</th>
+                  <th class="p-3 text-center">Challan/Court</th>
+                  <th class="p-3 text-center rounded-tr-xl">Action</th>
+                </tr>
+              </thead>
+              <tbody id="io-workload-tbody" class="divide-y divide-slate-200"></tbody>
+            </table>
           </div>
-        </div>
+        </section>
 
-        <!-- Section 3 (Cols 21-28) -->
-        <div id="fsec-3" class="fsec-panel hidden space-y-3">
-          <h4 class="text-sm font-extrabold text-[#023e8a] border-b border-slate-200 pb-1.5">Section 3: Investigation Officer (I/O) &amp; Assignment (Columns 21–28)</h4>
-          <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3">
-            <div>
-              <label class="block font-bold text-slate-700 mb-1">Col 21: First I/O Name &amp; Rank *</label>
-              <input type="text" id="f-col21-firstIoName" list="io-name-datalist" required placeholder="e.g. Arshad SI" class="w-full border border-sky-300 rounded-lg px-3 py-2 font-bold" />
+        <!-- ==================== VIEW 4: YEAR-WISE REGISTERS & ANNUAL CLOSING ==================== -->
+        <section id="view-years" class="app-view hidden space-y-4">
+          <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5">
+            <div class="flex flex-wrap items-center justify-between gap-4 border-b border-slate-100 pb-4 mb-4">
+              <div class="flex items-center gap-3">
+                <button onclick="switchView('dashboard')" class="bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold px-3.5 py-2 rounded-xl flex items-center gap-1.5">
+                  <i class="fa-solid fa-arrow-left"></i>
+                  <span>Back</span>
+                </button>
+                <div>
+                  <h2 class="text-base sm:text-xl font-extrabold text-[#023e8a]">
+                    Year-Wise Crime Registers &amp; Annual Closing
+                  </h2>
+                  <p class="text-xs text-slate-600 mt-0.5">
+                    Each year has a separate register so a completed year is archived cleanly and a new year starts fresh.
+                  </p>
+                </div>
+              </div>
+              <button id="open-rollover-modal-btn" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold px-4 py-2.5 rounded-xl shadow flex items-center gap-2">
+                <i class="fa-solid fa-calendar-plus"></i>
+                <span>Close Year &amp; Start New Year</span>
+              </button>
             </div>
-            <div>
-              <label class="block font-bold text-slate-700 mb-1">Col 22: First I/O Belt / Personnel No.</label>
-              <input type="text" id="f-col22-firstIoBelt" placeholder="Belt / P/No." class="w-full border border-slate-300 rounded-lg px-3 py-2 tabular-nums" />
-            </div>
-            <div>
-              <label class="block font-bold text-slate-700 mb-1">Col 23: First I/O Contact No.</label>
-              <input type="text" id="f-col23-firstIoPhone" placeholder="0300-0000000" class="w-full border border-slate-300 rounded-lg px-3 py-2 tabular-nums" />
-            </div>
-            <div>
-              <label class="block font-bold text-slate-700 mb-1">Col 24: Entrustment Date to First I/O</label>
-              <input type="date" id="f-col24-firstIoDate" class="w-full border border-slate-300 rounded-lg px-3 py-2 tabular-nums" />
-            </div>
-            <div>
-              <label class="block font-bold text-slate-700 mb-1">Col 25: Current / Second I/O Name &amp; Rank</label>
-              <input type="text" id="f-col25-currIoName" list="io-name-datalist" placeholder="If transferred" class="w-full border border-slate-300 rounded-lg px-3 py-2" />
-            </div>
-            <div>
-              <label class="block font-bold text-slate-700 mb-1">Col 26: Current I/O Belt No.</label>
-              <input type="text" id="f-col26-currIoBelt" placeholder="Current belt no." class="w-full border border-slate-300 rounded-lg px-3 py-2 tabular-nums" />
-            </div>
-            <div>
-              <label class="block font-bold text-slate-700 mb-1">Col 27: Date of Transfer</label>
-              <input type="date" id="f-col27-transferDate" class="w-full border border-slate-300 rounded-lg px-3 py-2 tabular-nums" />
-            </div>
-            <div>
-              <label class="block font-bold text-slate-700 mb-1">Col 28: Transfer Order / Other District Ref.</label>
-              <input type="text" id="f-col28-transferOrder" placeholder="Order ref. or Other District transfer" class="w-full border border-slate-300 rounded-lg px-3 py-2" />
-            </div>
-          </div>
-        </div>
 
-        <!-- Section 4 (Cols 29-46) -->
-        <div id="fsec-4" class="fsec-panel hidden space-y-3">
-          <h4 class="text-sm font-extrabold text-[#023e8a] border-b border-slate-200 pb-1.5">Section 4: Accused Persons Details (Columns 29–46)</h4>
-          <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3">
-            <div>
-              <label class="block font-bold text-slate-700 mb-1">Col 29: Nominated Accused Count</label>
-              <input type="number" id="f-col29-nomAccused" min="0" value="0" class="w-full border border-slate-300 rounded-lg px-3 py-2 tabular-nums" />
-            </div>
-            <div>
-              <label class="block font-bold text-slate-700 mb-1">Col 30: Unknown Accused Count</label>
-              <input type="number" id="f-col30-unkAccused" min="0" value="0" class="w-full border border-slate-300 rounded-lg px-3 py-2 tabular-nums" />
-            </div>
-            <div>
-              <label class="block font-bold text-slate-700 mb-1">Col 31: Accused Name</label>
-              <input type="text" id="f-col31-accName" placeholder="Accused name(s)" class="w-full border border-slate-300 rounded-lg px-3 py-2" />
-            </div>
-            <div>
-              <label class="block font-bold text-slate-700 mb-1">Col 32: Accused Father Name</label>
-              <input type="text" id="f-col32-accFather" placeholder="Father name" class="w-full border border-slate-300 rounded-lg px-3 py-2" />
-            </div>
-            <div>
-              <label class="block font-bold text-slate-700 mb-1">Col 33: Accused Alias (Urf)</label>
-              <input type="text" id="f-col33-accAlias" placeholder="Alias" class="w-full border border-slate-300 rounded-lg px-3 py-2" />
-            </div>
-            <div>
-              <label class="block font-bold text-slate-700 mb-1">Col 34: Accused CNIC No.</label>
-              <input type="text" id="f-col34-accCnic" placeholder="42401-0000000-0" class="w-full border border-slate-300 rounded-lg px-3 py-2 tabular-nums" />
-            </div>
-            <div>
-              <label class="block font-bold text-slate-700 mb-1">Col 35: Accused Age &amp; Gender</label>
-              <input type="text" id="f-col35-accAgeGender" placeholder="e.g. 28 Yrs / Male" class="w-full border border-slate-300 rounded-lg px-3 py-2" />
-            </div>
-            <div>
-              <label class="block font-bold text-slate-700 mb-1">Col 36: Accused Address / Mohallah</label>
-              <input type="text" id="f-col36-accAddress" placeholder="Address" class="w-full border border-slate-300 rounded-lg px-3 py-2" />
-            </div>
-            <div>
-              <label class="block font-bold text-slate-700 mb-1">Col 37: Accused Status</label>
-              <select id="f-col37-accStatus" class="w-full border border-slate-300 rounded-lg px-3 py-2">
-                <option value="">— Select —</option>
-                <option value="Arrested">Arrested</option>
-                <option value="On Bail">On Bail</option>
-                <option value="Absconder">Absconder</option>
-                <option value="PO (Proclaimed Offender)">PO (Proclaimed Offender)</option>
-                <option value="Discharged u/s 497/169 CrPC">Discharged u/s 497/169 CrPC</option>
-              </select>
-            </div>
-            <div>
-              <label class="block font-bold text-slate-700 mb-1">Col 38: Date of Arrest</label>
-              <input type="date" id="f-col38-arrestDate" class="w-full border border-slate-300 rounded-lg px-3 py-2 tabular-nums" />
-            </div>
-            <div>
-              <label class="block font-bold text-slate-700 mb-1">Col 39: Place of Arrest</label>
-              <input type="text" id="f-col39-arrestPlace" placeholder="Arrest location" class="w-full border border-slate-300 rounded-lg px-3 py-2" />
-            </div>
-            <div>
-              <label class="block font-bold text-slate-700 mb-1">Col 40: Arresting Officer</label>
-              <input type="text" id="f-col40-arrestingOfficer" placeholder="Officer name &amp; rank" class="w-full border border-slate-300 rounded-lg px-3 py-2" />
-            </div>
-            <div>
-              <label class="block font-bold text-slate-700 mb-1">Col 41: Physical Remand Period</label>
-              <input type="text" id="f-col41-remandPeriod" placeholder="From - To" class="w-full border border-slate-300 rounded-lg px-3 py-2 tabular-nums" />
-            </div>
-            <div>
-              <label class="block font-bold text-slate-700 mb-1">Col 42: Sent to Judicial Custody (J/C)</label>
-              <input type="date" id="f-col42-jcDate" class="w-full border border-slate-300 rounded-lg px-3 py-2 tabular-nums" />
-            </div>
-            <div>
-              <label class="block font-bold text-slate-700 mb-1">Col 43: CRO / Fingerprints Status</label>
-              <input type="text" id="f-col43-croStatus" placeholder="CRO / PRS status" class="w-full border border-slate-300 rounded-lg px-3 py-2" />
-            </div>
-            <div>
-              <label class="block font-bold text-slate-700 mb-1">Col 44: Previous FIR History</label>
-              <input type="text" id="f-col44-prevHistory" placeholder="Prior cases if any" class="w-full border border-slate-300 rounded-lg px-3 py-2" />
-            </div>
-            <div>
-              <label class="block font-bold text-slate-700 mb-1">Col 45: Bail Status &amp; Court Name</label>
-              <input type="text" id="f-col45-bailCourt" placeholder="Bail status &amp; court" class="w-full border border-slate-300 rounded-lg px-3 py-2" />
-            </div>
-            <div>
-              <label class="block font-bold text-slate-700 mb-1">Col 46: Date of Bail &amp; Surety</label>
-              <input type="text" id="f-col46-bailSurety" placeholder="Bail date &amp; surety" class="w-full border border-slate-300 rounded-lg px-3 py-2" />
-            </div>
+            <div id="years-management-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
           </div>
-        </div>
+        </section>
 
-        <!-- Section 5 (Cols 47-54) -->
-        <div id="fsec-5" class="fsec-panel hidden space-y-3">
-          <h4 class="text-sm font-extrabold text-[#023e8a] border-b border-slate-200 pb-1.5">Section 5: Absconders &amp; Proclaimed Offenders u/s 87 &amp; 88 CrPC (Columns 47–54)</h4>
-          <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3">
-            <div>
-              <label class="block font-bold text-slate-700 mb-1">Col 47: Total Absconding</label>
-              <input type="number" id="f-col47-absCount" min="0" value="0" class="w-full border border-slate-300 rounded-lg px-3 py-2 tabular-nums" />
-            </div>
-            <div class="sm:col-span-2 md:col-span-3">
-              <label class="block font-bold text-slate-700 mb-1">Col 48: Names of Absconders</label>
-              <input type="text" id="f-col48-absNames" placeholder="Absconding accused names" class="w-full border border-slate-300 rounded-lg px-3 py-2" />
-            </div>
-            <div>
-              <label class="block font-bold text-slate-700 mb-1">Col 49: Warrant u/s 204 Date</label>
-              <input type="date" id="f-col49-warrant204Date" class="w-full border border-slate-300 rounded-lg px-3 py-2 tabular-nums" />
-            </div>
-            <div>
-              <label class="block font-bold text-slate-700 mb-1">Col 50: Proclamation u/s 87 Date</label>
-              <input type="date" id="f-col50-proc87Date" class="w-full border border-slate-300 rounded-lg px-3 py-2 tabular-nums" />
-            </div>
-            <div>
-              <label class="block font-bold text-slate-700 mb-1">Col 51: Attachment u/s 88 Date</label>
-              <input type="date" id="f-col51-attach88Date" class="w-full border border-slate-300 rounded-lg px-3 py-2 tabular-nums" />
-            </div>
-            <div>
-              <label class="block font-bold text-slate-700 mb-1">Col 52: Declared PO Date</label>
-              <input type="date" id="f-col52-poDate" class="w-full border border-slate-300 rounded-lg px-3 py-2 tabular-nums" />
-            </div>
-            <div class="sm:col-span-2">
-              <label class="block font-bold text-slate-700 mb-1">Col 53: Action Against Sureties</label>
-              <input type="text" id="f-col53-suretyAction" placeholder="Surety notice / u/s 514 CrPC" class="w-full border border-slate-300 rounded-lg px-3 py-2" />
-            </div>
-            <div class="sm:col-span-2">
-              <label class="block font-bold text-slate-700 mb-1">Col 54: PO Arrest Date</label>
-              <input type="date" id="f-col54-poArrestDate" class="w-full border border-slate-300 rounded-lg px-3 py-2 tabular-nums" />
-            </div>
-          </div>
-        </div>
-
-        <!-- Section 6 (Cols 55-64) -->
-        <div id="fsec-6" class="fsec-panel hidden space-y-3">
-          <h4 class="text-sm font-extrabold text-[#023e8a] border-b border-slate-200 pb-1.5">Section 6: Case Property, Seizure &amp; Recovery (Columns 55–64)</h4>
-          <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3">
-            <div>
-              <label class="block font-bold text-slate-700 mb-1">Col 55: Stolen / Robbed Property</label>
-              <input type="text" id="f-col55-stolenNature" placeholder="Nature of property" class="w-full border border-slate-300 rounded-lg px-3 py-2" />
-            </div>
-            <div>
-              <label class="block font-bold text-slate-700 mb-1">Col 56: Stolen Value (PKR)</label>
-              <input type="text" id="f-col56-stolenValue" placeholder="Amount in PKR" class="w-full border border-slate-300 rounded-lg px-3 py-2 tabular-nums" />
-            </div>
-            <div>
-              <label class="block font-bold text-slate-700 mb-1">Col 57: Recovered Property</label>
-              <input type="text" id="f-col57-recDetails" placeholder="Recovered details" class="w-full border border-slate-300 rounded-lg px-3 py-2" />
-            </div>
-            <div>
-              <label class="block font-bold text-slate-700 mb-1">Col 58: Recovered Value (PKR)</label>
-              <input type="text" id="f-col58-recValue" placeholder="Amount in PKR" class="w-full border border-slate-300 rounded-lg px-3 py-2 tabular-nums" />
-            </div>
-            <div>
-              <label class="block font-bold text-slate-700 mb-1">Col 59: Date of Recovery</label>
-              <input type="date" id="f-col59-recDate" class="w-full border border-slate-300 rounded-lg px-3 py-2 tabular-nums" />
-            </div>
-            <div>
-              <label class="block font-bold text-slate-700 mb-1">Col 60: Weapon / Arms &amp; Ammo</label>
-              <input type="text" id="f-col60-weapon" placeholder="Weapon make/caliber &amp; rounds" class="w-full border border-slate-300 rounded-lg px-3 py-2" />
-            </div>
-            <div>
-              <label class="block font-bold text-slate-700 mb-1">Col 61: Narcotics / Contraband</label>
-              <input type="text" id="f-col61-narcotics" placeholder="Weight / quantity" class="w-full border border-slate-300 rounded-lg px-3 py-2" />
-            </div>
-            <div>
-              <label class="block font-bold text-slate-700 mb-1">Col 62: Vehicle / Motorcycle</label>
-              <input type="text" id="f-col62-vehicle" placeholder="Reg / Chassis / Engine No." class="w-full border border-slate-300 rounded-lg px-3 py-2" />
-            </div>
-            <div class="sm:col-span-2">
-              <label class="block font-bold text-slate-700 mb-1">Col 63: Malkhana Entry No. &amp; Date</label>
-              <input type="text" id="f-col63-malkhana" placeholder="Malkhana entry &amp; date" class="w-full border border-slate-300 rounded-lg px-3 py-2" />
-            </div>
-            <div class="sm:col-span-2">
-              <label class="block font-bold text-slate-700 mb-1">Col 64: Superdari Date &amp; Receiver</label>
-              <input type="text" id="f-col64-superdari" placeholder="Superdari order &amp; receiver" class="w-full border border-slate-300 rounded-lg px-3 py-2" />
-            </div>
-          </div>
-        </div>
-
-        <!-- Section 7 (Cols 65-70) -->
-        <div id="fsec-7" class="fsec-panel hidden space-y-3">
-          <h4 class="text-sm font-extrabold text-[#023e8a] border-b border-slate-200 pb-1.5">Section 7: Forensic, Technical &amp; Lab Reports (Columns 65–70)</h4>
-          <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
-            <div>
-              <label class="block font-bold text-slate-700 mb-1">Col 65: FSL / Ballistic Sent Date</label>
-              <input type="date" id="f-col65-fslSentDate" class="w-full border border-slate-300 rounded-lg px-3 py-2 tabular-nums" />
-            </div>
-            <div>
-              <label class="block font-bold text-slate-700 mb-1">Col 66: FSL / Ballistic Result &amp; Date</label>
-              <input type="text" id="f-col66-fslResult" placeholder="Result &amp; date" class="w-full border border-slate-300 rounded-lg px-3 py-2" />
-            </div>
-            <div>
-              <label class="block font-bold text-slate-700 mb-1">Col 67: Chemical Lab Sent Date</label>
-              <input type="date" id="f-col67-chemSentDate" class="w-full border border-slate-300 rounded-lg px-3 py-2 tabular-nums" />
-            </div>
-            <div>
-              <label class="block font-bold text-slate-700 mb-1">Col 68: Chemical Lab Result &amp; Date</label>
-              <input type="text" id="f-col68-chemResult" placeholder="Result &amp; date" class="w-full border border-slate-300 rounded-lg px-3 py-2" />
-            </div>
-            <div>
-              <label class="block font-bold text-slate-700 mb-1">Col 69: DNA / MLC / Post-Mortem Status</label>
-              <input type="text" id="f-col69-dnaMlcStatus" placeholder="MLC / PM / DNA status" class="w-full border border-slate-300 rounded-lg px-3 py-2" />
-            </div>
-            <div>
-              <label class="block font-bold text-slate-700 mb-1">Col 70: CDR / Geo-Fence / CCTV / NADRA</label>
-              <input type="text" id="f-col70-techStatus" placeholder="Technical investigation status" class="w-full border border-slate-300 rounded-lg px-3 py-2" />
-            </div>
-          </div>
-        </div>
-
-        <!-- Section 8 (Cols 71-80) -->
-        <div id="fsec-8" class="fsec-panel hidden space-y-3">
-          <h4 class="text-sm font-extrabold text-[#023e8a] border-b border-slate-200 pb-1.5">Section 8: 14-Day Disposal &amp; SP Investigation Office Approval (Columns 71–80)</h4>
-          <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3">
-            <div>
-              <label class="block font-bold text-slate-700 mb-1">Col 71: 14-Day Due Date (Auto)</label>
-              <input type="text" id="f-col71-dueDate" readonly class="w-full border border-slate-300 rounded-lg px-3 py-2 bg-slate-100 font-bold tabular-nums" />
-            </div>
-            <div>
-              <label class="block font-bold text-slate-700 mb-1">Col 72: Disposal Status Alert (Auto)</label>
-              <input type="text" id="f-col72-disposalAlert" readonly class="w-full border border-slate-300 rounded-lg px-3 py-2 bg-slate-100 font-bold" />
-            </div>
-            <div>
-              <label class="block font-bold text-slate-700 mb-1">Col 73: Days Elapsed (Auto)</label>
-              <input type="text" id="f-col73-daysElapsed" readonly class="w-full border border-slate-300 rounded-lg px-3 py-2 bg-slate-100 font-bold tabular-nums" />
-            </div>
-            <div>
-              <label class="block font-bold text-slate-700 mb-1">Col 74: File Received at SP Inv. Office</label>
-              <input type="date" id="f-col74-spRecDate" class="w-full border border-sky-300 rounded-lg px-3 py-2 tabular-nums" />
-            </div>
-            <div class="sm:col-span-2">
-              <label class="block font-bold text-slate-700 mb-1">Col 75: Scrutiny / Observation by Reader / Legal</label>
-              <input type="text" id="f-col75-scrutinyObs" placeholder="Scrutiny remarks" class="w-full border border-slate-300 rounded-lg px-3 py-2" />
-            </div>
-            <div>
-              <label class="block font-bold text-slate-700 mb-1">Col 76: Resubmission Date by I/O</label>
-              <input type="date" id="f-col76-resubmitDate" class="w-full border border-slate-300 rounded-lg px-3 py-2 tabular-nums" />
-            </div>
-            <div>
-              <label class="block font-bold text-slate-700 mb-1">Col 77: SP Investigation Approval Date</label>
-              <input type="date" id="f-col77-spApprovalDate" class="w-full border border-emerald-400 rounded-lg px-3 py-2 tabular-nums" />
-            </div>
-            <div>
-              <label class="block font-bold text-slate-700 mb-1">Col 78: Approved Disposal Category</label>
-              <select id="f-col78-disposalCat" class="w-full border border-slate-300 rounded-lg px-3 py-2 font-semibold">
-                <option value="Under Investigation">Under Investigation</option>
-                <option value="Challan">Challan</option>
-                <option value="A-Class">A-Class</option>
-                <option value="B-Class">B-Class</option>
-                <option value="C-Class">C-Class</option>
-                <option value="Cancelled">Cancelled</option>
-                <option value="Transfer">Transfer</option>
-                <option value="Other District">Other District</option>
-              </select>
-            </div>
-            <div>
-              <label class="block font-bold text-slate-700 mb-1">Col 79: Challan / FRT No.</label>
-              <input type="text" id="f-col79-challanNo" placeholder="Challan / FRT no." class="w-full border border-slate-300 rounded-lg px-3 py-2 tabular-nums" />
-            </div>
-            <div class="sm:col-span-2">
-              <label class="block font-bold text-slate-700 mb-1">Col 80: Challan / FRT Cut Date</label>
-              <input type="date" id="f-col80-challanCutDate" class="w-full border border-slate-300 rounded-lg px-3 py-2 tabular-nums" />
-            </div>
-          </div>
-        </div>
-
-        <!-- Section 9 (Cols 81-90) -->
-        <div id="fsec-9" class="fsec-panel hidden space-y-3">
-          <h4 class="text-sm font-extrabold text-[#023e8a] border-b border-slate-200 pb-1.5">Section 9: Prosecution, Court Submission &amp; Final Outcome (Columns 81–90)</h4>
-          <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3">
-            <div>
-              <label class="block font-bold text-slate-700 mb-1">Col 81: Sent to Prosecution Date</label>
-              <input type="date" id="f-col81-prosDate" class="w-full border border-slate-300 rounded-lg px-3 py-2 tabular-nums" />
-            </div>
-            <div>
-              <label class="block font-bold text-slate-700 mb-1">Col 82: Prosecution Clearance Date</label>
-              <input type="date" id="f-col82-prosClearDate" class="w-full border border-slate-300 rounded-lg px-3 py-2 tabular-nums" />
-            </div>
-            <div>
-              <label class="block font-bold text-slate-700 mb-1">Col 83: Submitted in Court Date</label>
-              <input type="date" id="f-col83-courtSubmitDate" class="w-full border border-sky-300 rounded-lg px-3 py-2 tabular-nums" />
-            </div>
-            <div>
-              <label class="block font-bold text-slate-700 mb-1">Col 84: Court Approval / Cognizance</label>
-              <input type="date" id="f-col84-courtApprovalDate" class="w-full border border-emerald-400 rounded-lg px-3 py-2 tabular-nums" />
-            </div>
-            <div>
-              <label class="block font-bold text-slate-700 mb-1">Col 85: Court Name &amp; Case No.</label>
-              <input type="text" id="f-col85-courtCaseNo" placeholder="Court &amp; criminal case no." class="w-full border border-slate-300 rounded-lg px-3 py-2" />
-            </div>
-            <div>
-              <label class="block font-bold text-slate-700 mb-1">Col 86: Trial Stage</label>
-              <input type="text" id="f-col86-trialStage" placeholder="Charge / Evidence / 342 / Arguments" class="w-full border border-slate-300 rounded-lg px-3 py-2" />
-            </div>
-            <div>
-              <label class="block font-bold text-slate-700 mb-1">Col 87: Next Hearing Date</label>
-              <input type="date" id="f-col87-nextHearingDate" class="w-full border border-slate-300 rounded-lg px-3 py-2 tabular-nums" />
-            </div>
-            <div>
-              <label class="block font-bold text-slate-700 mb-1">Col 88: Final Judgment</label>
-              <select id="f-col88-finalJudgment" class="w-full border border-slate-300 rounded-lg px-3 py-2">
-                <option value="">Pending / Under Trial</option>
-                <option value="Convicted">Convicted</option>
-                <option value="Acquitted">Acquitted</option>
-                <option value="Compromised u/s 345 CrPC">Compromised u/s 345 CrPC</option>
-                <option value="Disposed / Finalized">Disposed / Finalized</option>
-              </select>
-            </div>
-            <div>
-              <label class="block font-bold text-slate-700 mb-1">Col 89: Judgment &amp; Sentence Details</label>
-              <input type="text" id="f-col89-judgmentDetails" placeholder="Judgment date &amp; details" class="w-full border border-slate-300 rounded-lg px-3 py-2" />
-            </div>
-            <div>
-              <label class="block font-bold text-slate-700 mb-1">Col 90: Sorted I/O Name (Inv Branch) *</label>
-              <input type="text" id="f-col90-sortedIo" list="io-name-datalist" placeholder="Defaults to I/O if blank" class="w-full border border-sky-300 rounded-lg px-3 py-2 font-bold" />
-            </div>
-          </div>
-
-          <div class="bg-amber-50/70 border border-amber-200 rounded-xl p-3 mt-2">
-            <label class="block font-bold text-amber-950 mb-1">Progress Update Note (Audit Log)</label>
-            <input type="text" id="f-progress-note" placeholder="e.g. SP approval received, challan submitted in court..." class="w-full bg-white border border-amber-300 rounded-lg px-3 py-2" />
-            <div id="editor-history-list" class="mt-2 space-y-1 text-[11px] text-slate-700 max-h-28 overflow-y-auto"></div>
-          </div>
-        </div>
-
-        <div class="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-slate-200">
-          <div class="flex items-center gap-2">
-            <button type="button" id="prev-sec-btn" class="px-3.5 py-2 rounded-xl border border-slate-300 text-slate-700 font-semibold hover:bg-slate-100">
-              &larr; Prev
-            </button>
-            <button type="button" id="next-sec-btn" class="px-3.5 py-2 rounded-xl border border-slate-300 text-slate-700 font-semibold hover:bg-slate-100">
-              Next &rarr;
-            </button>
-          </div>
-          <div class="flex items-center gap-2.5">
-            <button type="button" id="cancel-editor-modal-btn" class="px-4 py-2 rounded-xl border border-slate-300 text-slate-700 font-semibold hover:bg-slate-100">
-              Cancel
-            </button>
-            <button type="submit" class="px-6 py-2.5 rounded-xl bg-[#0077b6] hover:bg-[#023e8a] text-white font-bold shadow-md flex items-center gap-2">
-              <i class="fa-solid fa-floppy-disk"></i>
-              <span>Save FIR &amp; Progress</span>
-            </button>
-          </div>
-        </div>
-      </form>
+      </main>
     </div>
-  </div>
 
-  <!-- ==================== MODAL 2: CASE 90-COLUMN INSPECTOR ==================== -->
-  <div id="case-detail-modal" class="no-print fixed inset-0 bg-slate-900/65 backdrop-blur-sm z-50 hidden items-center justify-center p-3 overflow-y-auto">
-    <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-5xl max-h-[92vh] flex flex-col overflow-hidden my-auto">
-      <div class="bg-[#023e8a] text-white px-5 py-3.5 flex items-center justify-between gap-2">
-        <div class="flex items-center gap-2.5">
-          <button onclick="closeDetailModal()" class="bg-white/15 hover:bg-white/25 text-white text-xs font-bold px-3 py-1.5 rounded-lg flex items-center gap-1">
-            <i class="fa-solid fa-arrow-left"></i>
-            <span>Back</span>
-          </button>
-          <h3 id="detail-modal-title" class="text-sm sm:text-lg font-extrabold">Complete 90-Column Record</h3>
-        </div>
-        <button onclick="closeDetailModal()" class="text-white/80 hover:text-white text-xl px-2"><i class="fa-solid fa-xmark"></i></button>
-      </div>
-      <div id="detail-modal-body" class="p-5 overflow-y-auto space-y-4 text-xs"></div>
-      <div class="bg-slate-50 px-5 py-3 border-t border-slate-200 flex flex-wrap justify-between items-center gap-2">
-        <button onclick="closeDetailModal()" class="px-4 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold text-xs">
-          &larr; Back to Register
-        </button>
-        <button id="detail-edit-btn" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-bold text-xs">
-          <i class="fa-solid fa-pen-to-square mr-1"></i>Update Investigation Progress
-        </button>
-      </div>
-    </div>
-  </div>
+    <datalist id="io-name-datalist"></datalist>
 
-  <!-- ==================== MODAL 3: MEETING & CUSTOM PRINT BUILDER ==================== -->
-  <div id="custom-print-modal" class="no-print fixed inset-0 bg-slate-900/65 backdrop-blur-sm z-50 hidden items-center justify-center p-3 overflow-y-auto">
-    <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-2xl overflow-hidden my-auto">
-      <div class="bg-[#023e8a] text-white px-5 py-3.5 flex items-center justify-between">
-        <div class="flex items-center gap-2.5">
-          <button onclick="closeCustomPrintModal()" class="bg-white/15 hover:bg-white/25 text-white text-xs font-bold px-3 py-1.5 rounded-lg flex items-center gap-1">
-            <i class="fa-solid fa-arrow-left"></i>
-            <span>Back</span>
-          </button>
-          <h3 class="text-sm sm:text-base font-extrabold">Meeting &amp; Custom Print Builder</h3>
-        </div>
-        <button onclick="closeCustomPrintModal()" class="text-white/80 hover:text-white text-xl"><i class="fa-solid fa-xmark"></i></button>
-      </div>
-      <div class="p-5 space-y-4 text-xs">
-        <div>
-          <label class="block font-bold text-slate-800 mb-1.5">Report / Meeting Title</label>
-          <input type="text" id="cprint-title-input" value="SP Investigation Meeting — Crime Register &amp; 14-Day Disposal Brief" class="w-full border border-slate-300 rounded-xl px-3 py-2 font-semibold" />
-        </div>
-
-        <div>
-          <label class="block font-bold text-slate-800 mb-2">1. Select Rows to Print</label>
-          <div class="space-y-2">
-            <label class="flex items-center gap-2 p-2.5 rounded-xl border border-slate-200 cursor-pointer hover:bg-slate-50">
-              <input type="radio" name="printRowScope" value="FILTERED" checked />
-              <span><strong>All Currently Filtered Rows</strong> (<span id="cprint-filtered-cnt" class="font-bold tabular-nums">0</span> rows)</span>
-            </label>
-            <label class="flex items-center gap-2 p-2.5 rounded-xl border border-slate-200 cursor-pointer hover:bg-slate-50">
-              <input type="radio" name="printRowScope" value="SELECTED" />
-              <span><strong>Manually Checked Rows Only</strong> (<span id="cprint-selected-cnt" class="font-bold tabular-nums">0</span> checked)</span>
-            </label>
-          </div>
-        </div>
-
-        <div>
-          <div class="flex items-center justify-between mb-2">
-            <label class="font-bold text-slate-800">2. Select Column Groups / Heads for Meeting</label>
-            <div class="space-x-2">
-              <button type="button" onclick="toggleAllPrintColGroups(true)" class="text-[#0077b6] hover:underline font-semibold">All</button>
-              <button type="button" onclick="toggleAllPrintColGroups(false)" class="text-slate-500 hover:underline">None</button>
+    <!-- ==================== MODAL 1: 90-COLUMN FIR CREATE / CONTINUOUS UPDATE ==================== -->
+    <div id="case-editor-modal" class="no-print fixed inset-0 bg-slate-900/65 backdrop-blur-sm z-50 hidden items-center justify-center p-2 sm:p-4 overflow-y-auto">
+      <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-6xl max-h-[94vh] flex flex-col overflow-hidden my-auto">
+        <div class="bg-gradient-to-r from-[#023e8a] to-[#0077b6] text-white px-5 py-3.5 flex items-center justify-between gap-3">
+          <div class="flex items-center gap-3">
+            <button type="button" id="back-from-editor-btn" class="bg-white/15 hover:bg-white/25 text-white text-xs font-bold px-3 py-1.5 rounded-lg flex items-center gap-1">
+              <i class="fa-solid fa-arrow-left"></i>
+              <span>Back</span>
+            </button>
+            <div>
+              <h3 id="editor-modal-title" class="text-sm sm:text-lg font-extrabold">Register New FIR (Day-1 Entry)</h3>
+              <p class="text-[11px] text-sky-100">
+                Non-locking form: enter Day-1 FIR details to start the 14-day disposal timer, then update SP approval, challan, court &amp; progress anytime.
+              </p>
             </div>
           </div>
-          <div id="print-col-groups-box" class="grid grid-cols-1 sm:grid-cols-2 gap-2 bg-slate-50 p-3 rounded-xl border border-slate-200"></div>
-        </div>
-      </div>
-      <div class="bg-slate-50 px-5 py-3 border-t border-slate-200 flex justify-between items-center gap-2">
-        <button onclick="closeCustomPrintModal()" class="px-4 py-2 rounded-xl border border-slate-300 text-slate-700 font-semibold text-xs">
-          &larr; Back
-        </button>
-        <button id="execute-custom-print-btn" class="px-5 py-2 rounded-xl bg-[#0077b6] hover:bg-[#023e8a] text-white font-bold text-xs shadow">
-          <i class="fa-solid fa-print mr-1"></i>Print Meeting Sheet
-        </button>
-      </div>
-    </div>
-  </div>
-
-  <!-- ==================== MODAL 4: CLOSE YEAR & START NEW YEAR ==================== -->
-  <div id="rollover-modal" class="no-print fixed inset-0 bg-slate-900/65 backdrop-blur-sm z-50 hidden items-center justify-center p-3">
-    <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-md overflow-hidden">
-      <div class="bg-emerald-700 text-white px-5 py-3.5 flex items-center justify-between">
-        <div class="flex items-center gap-2">
-          <button onclick="closeRolloverModal()" class="bg-white/15 hover:bg-white/25 text-white text-xs font-bold px-2.5 py-1 rounded-lg">
-            <i class="fa-solid fa-arrow-left"></i>
+          <button id="close-editor-modal-btn" class="text-white/80 hover:text-white text-xl px-2">
+            <i class="fa-solid fa-xmark"></i>
           </button>
-          <h3 class="text-sm sm:text-base font-extrabold">Close Year &amp; Start New Register</h3>
         </div>
-        <button onclick="closeRolloverModal()" class="text-white/80 hover:text-white text-lg"><i class="fa-solid fa-xmark"></i></button>
-      </div>
-      <form id="rollover-form" class="p-5 space-y-4 text-xs sm:text-sm">
-        <div>
-          <label class="block font-bold text-slate-700 mb-1">New Register Year (e.g. 2027)</label>
-          <input type="number" id="rollover-new-year" min="2020" max="2099" required class="w-full border border-slate-300 rounded-xl px-3 py-2 font-bold tabular-nums" />
-        </div>
-        <label class="flex items-start gap-2.5 bg-amber-50 border border-amber-200 p-3 rounded-xl cursor-pointer text-xs">
-          <input type="checkbox" id="rollover-close-current" checked class="mt-0.5 rounded text-amber-600" />
-          <span class="text-amber-950 leading-relaxed">
-            <strong>Close current year (<span id="rollover-curr-year-span" class="font-bold tabular-nums">2026</span>) register:</strong> Keeps all records of the completed year safely isolated and starts a fresh register for the new year.
+
+        <div class="bg-sky-50 border-b border-sky-200 px-5 py-2.5 flex flex-wrap items-center justify-between gap-3 text-xs">
+          <div class="flex flex-wrap items-center gap-4">
+            <span><strong>14-Day Due Date:</strong> <span id="live-due-date" class="font-bold text-[#023e8a] tabular-nums">--</span></span>
+            <span><strong>Elapsed:</strong> <span id="live-elapsed-days" class="font-bold tabular-nums">0 days</span></span>
+            <span id="live-disposal-badge" class="px-2.5 py-0.5 rounded-full font-bold">--</span>
+          </div>
+          <span id="live-io-count-pill" class="bg-white border border-sky-300 text-[#023e8a] px-3 py-1 rounded-full font-bold tabular-nums">
+            I/O Case Count: 0
           </span>
-        </label>
-        <div class="flex justify-between items-center gap-2 pt-2">
-          <button type="button" onclick="closeRolloverModal()" class="px-4 py-2 rounded-xl border border-slate-300 text-slate-700 font-semibold text-xs">&larr; Back</button>
-          <button type="submit" class="px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow">
-            Start New Year Register
+        </div>
+
+        <div id="form-section-tabs" class="bg-slate-100 border-b border-slate-200 px-4 py-2 flex flex-wrap gap-1.5 text-xs">
+          <button type="button" data-fsec="1" class="fsec-btn px-3 py-1.5 rounded-lg font-bold bg-[#0077b6] text-white">1. FIR &amp; Offence (1-12)</button>
+          <button type="button" data-fsec="2" class="fsec-btn px-3 py-1.5 rounded-lg font-semibold bg-white text-slate-700 hover:bg-slate-200">2. Complainant &amp; Victim (13-20)</button>
+          <button type="button" data-fsec="3" class="fsec-btn px-3 py-1.5 rounded-lg font-semibold bg-white text-slate-700 hover:bg-slate-200">3. I/O Assignment (21-28)</button>
+          <button type="button" data-fsec="4" class="fsec-btn px-3 py-1.5 rounded-lg font-semibold bg-white text-slate-700 hover:bg-slate-200">4. Accused (29-46)</button>
+          <button type="button" data-fsec="5" class="fsec-btn px-3 py-1.5 rounded-lg font-semibold bg-white text-slate-700 hover:bg-slate-200">5. Absconders / PO (47-54)</button>
+          <button type="button" data-fsec="6" class="fsec-btn px-3 py-1.5 rounded-lg font-semibold bg-white text-slate-700 hover:bg-slate-200">6. Recovery (55-64)</button>
+          <button type="button" data-fsec="7" class="fsec-btn px-3 py-1.5 rounded-lg font-semibold bg-white text-slate-700 hover:bg-slate-200">7. Forensic &amp; Labs (65-70)</button>
+          <button type="button" data-fsec="8" class="fsec-btn px-3 py-1.5 rounded-lg font-semibold bg-white text-slate-700 hover:bg-slate-200">8. 14d &amp; SP Approval (71-80)</button>
+          <button type="button" data-fsec="9" class="fsec-btn px-3 py-1.5 rounded-lg font-semibold bg-white text-slate-700 hover:bg-slate-200">9. Court &amp; Outcome (81-90)</button>
+        </div>
+
+        <form id="case-editor-form" class="p-4 sm:p-5 overflow-y-auto flex-1 space-y-4 text-xs">
+          <input type="hidden" id="f-id" />
+
+          <!-- Section 1 (Cols 1-12) -->
+          <div id="fsec-1" class="fsec-panel space-y-3">
+            <h4 class="text-sm font-extrabold text-[#023e8a] border-b border-slate-200 pb-1.5">Section 1: Basic Case &amp; FIR Registration (Columns 1–12)</h4>
+            <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3">
+              <div>
+                <label class="block font-bold text-slate-700 mb-1">Col 1: S # (Serial No.)</label>
+                <input type="text" id="f-col1-serial" placeholder="Auto serial if blank" class="w-full border border-slate-300 rounded-lg px-3 py-2 bg-slate-50 tabular-nums" />
+              </div>
+              <div>
+                <label class="block font-bold text-slate-700 mb-1">Col 2: District / Zone *</label>
+                <input type="text" id="f-col2-district" required value="District Keamari (South Zone, Karachi)" class="w-full border border-slate-300 rounded-lg px-3 py-2" />
+              </div>
+              <div>
+                <label class="block font-bold text-slate-700 mb-1">Col 3: Sub-Division *</label>
+                <select id="f-col3-subdiv" required class="w-full border border-slate-300 rounded-lg px-3 py-2">
+                  <option value="Keamari Sub-Division">Keamari Sub-Division</option>
+                  <option value="Baldia Sub-Division">Baldia Sub-Division</option>
+                  <option value="SITE Sub-Division">SITE Sub-Division</option>
+                  <option value="Mauripur Sub-Division">Mauripur Sub-Division</option>
+                </select>
+              </div>
+              <div>
+                <label class="block font-bold text-slate-700 mb-1">Col 4: Police Station (PS) *</label>
+                <select id="f-col4-ps" required class="w-full border border-slate-300 rounded-lg px-3 py-2 font-semibold"></select>
+              </div>
+              <div>
+                <label class="block font-bold text-slate-700 mb-1">Col 5: FIR No. *</label>
+                <input type="text" id="f-col5-firNo" required placeholder="e.g. 293/2026" class="w-full border border-slate-300 rounded-lg px-3 py-2 font-bold tabular-nums" />
+              </div>
+              <div>
+                <label class="block font-bold text-slate-700 mb-1">Col 6: FIR Year *</label>
+                <input type="text" id="f-col6-firYear" required readonly class="w-full border border-slate-300 rounded-lg px-3 py-2 bg-slate-100 font-bold tabular-nums" />
+              </div>
+              <div>
+                <label class="block font-bold text-slate-700 mb-1">Col 7: FIR Date (Starts 14d Timer) *</label>
+                <input type="date" id="f-col7-firDate" required class="w-full border border-sky-400 rounded-lg px-3 py-2 font-bold tabular-nums" />
+              </div>
+              <div>
+                <label class="block font-bold text-slate-700 mb-1">Col 8: FIR Time</label>
+                <input type="time" id="f-col8-firTime" value="04:25" class="w-full border border-slate-300 rounded-lg px-3 py-2 tabular-nums" />
+              </div>
+              <div>
+                <label class="block font-bold text-slate-700 mb-1">Col 9: Date &amp; Time of Occurrence</label>
+                <input type="text" id="f-col9-occurrenceDT" placeholder="e.g. 2026-12-09 03:45 AM" class="w-full border border-slate-300 rounded-lg px-3 py-2 tabular-nums" />
+              </div>
+              <div>
+                <label class="block font-bold text-slate-700 mb-1">Col 10: Place of Occurrence</label>
+                <input type="text" id="f-col10-occurrencePlace" placeholder="Exact location / landmark" class="w-full border border-slate-300 rounded-lg px-3 py-2" />
+              </div>
+              <div>
+                <label class="block font-bold text-slate-700 mb-1">Col 11: Crime Head / Offence *</label>
+                <select id="f-col11-crimeHead" required class="w-full border border-slate-300 rounded-lg px-3 py-2 font-semibold">
+                  <option value="Narcotics (CNSA)">Narcotics (CNSA)</option>
+                  <option value="Sindh Arms Act (SAA)">Sindh Arms Act (SAA)</option>
+                  <option value="Robbery / Street Crime">Robbery / Street Crime</option>
+                  <option value="Vehicle / Motorcycle Theft">Vehicle / Motorcycle Theft</option>
+                  <option value="Murder / Hurt (Person)">Murder / Hurt (Person)</option>
+                  <option value="Property / Burglary">Property / Burglary</option>
+                  <option value="Fraud / Cheque (489-F)">Fraud / Cheque (489-F)</option>
+                  <option value="Gutka / Mawa / Local Laws">Gutka / Mawa / Local Laws</option>
+                  <option value="Other Offences">Other Offences</option>
+                </select>
+              </div>
+              <div>
+                <label class="block font-bold text-slate-700 mb-1">Col 12: Under Sections of Law (U/S) *</label>
+                <input type="text" id="f-col12-sections" required placeholder="e.g. 9(2)3 CNSA / 392 PPC" class="w-full border border-slate-300 rounded-lg px-3 py-2 font-semibold" />
+              </div>
+            </div>
+          </div>
+
+          <!-- Section 2 (Cols 13-20) -->
+          <div id="fsec-2" class="fsec-panel hidden space-y-3">
+            <h4 class="text-sm font-extrabold text-[#023e8a] border-b border-slate-200 pb-1.5">Section 2: Complainant &amp; Victim Information (Columns 13–20)</h4>
+            <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3">
+              <div>
+                <label class="block font-bold text-slate-700 mb-1">Col 13: Complainant Name *</label>
+                <input type="text" id="f-col13-compName" required placeholder="Complainant name" class="w-full border border-slate-300 rounded-lg px-3 py-2" />
+              </div>
+              <div>
+                <label class="block font-bold text-slate-700 mb-1">Col 14: Complainant Father/Husband</label>
+                <input type="text" id="f-col14-compFather" placeholder="Father / Husband name" class="w-full border border-slate-300 rounded-lg px-3 py-2" />
+              </div>
+              <div>
+                <label class="block font-bold text-slate-700 mb-1">Col 15: Complainant CNIC No.</label>
+                <input type="text" id="f-col15-compCnic" placeholder="42401-0000000-0" class="w-full border border-slate-300 rounded-lg px-3 py-2 tabular-nums" />
+              </div>
+              <div>
+                <label class="block font-bold text-slate-700 mb-1">Col 16: Complainant Contact No.</label>
+                <input type="text" id="f-col16-compPhone" placeholder="0300-0000000" class="w-full border border-slate-300 rounded-lg px-3 py-2 tabular-nums" />
+              </div>
+              <div class="sm:col-span-2">
+                <label class="block font-bold text-slate-700 mb-1">Col 17: Complainant Address</label>
+                <input type="text" id="f-col17-compAddress" placeholder="Residential address" class="w-full border border-slate-300 rounded-lg px-3 py-2" />
+              </div>
+              <div>
+                <label class="block font-bold text-slate-700 mb-1">Col 18: Victim / Deceased / Injured</label>
+                <input type="text" id="f-col18-victimName" placeholder="Victim name(s)" class="w-full border border-slate-300 rounded-lg px-3 py-2" />
+              </div>
+              <div>
+                <label class="block font-bold text-slate-700 mb-1">Col 19: Victim Father/Husband</label>
+                <input type="text" id="f-col19-victimFather" placeholder="Victim parent/spouse" class="w-full border border-slate-300 rounded-lg px-3 py-2" />
+              </div>
+              <div class="sm:col-span-2 md:col-span-4">
+                <label class="block font-bold text-slate-700 mb-1">Col 20: Relationship / Medical / Post-Mortem Status</label>
+                <input type="text" id="f-col20-victimRelMedical" placeholder="Relationship, MLC No., or Post-Mortem status" class="w-full border border-slate-300 rounded-lg px-3 py-2" />
+              </div>
+            </div>
+          </div>
+
+          <!-- Section 3 (Cols 21-28) -->
+          <div id="fsec-3" class="fsec-panel hidden space-y-3">
+            <h4 class="text-sm font-extrabold text-[#023e8a] border-b border-slate-200 pb-1.5">Section 3: Investigation Officer (I/O) &amp; Assignment (Columns 21–28)</h4>
+            <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3">
+              <div>
+                <label class="block font-bold text-slate-700 mb-1">Col 21: First I/O Name &amp; Rank *</label>
+                <input type="text" id="f-col21-firstIoName" list="io-name-datalist" required placeholder="e.g. Arshad SI" class="w-full border border-sky-300 rounded-lg px-3 py-2 font-bold" />
+              </div>
+              <div>
+                <label class="block font-bold text-slate-700 mb-1">Col 22: First I/O Belt / Personnel No.</label>
+                <input type="text" id="f-col22-firstIoBelt" placeholder="Belt / P/No." class="w-full border border-slate-300 rounded-lg px-3 py-2 tabular-nums" />
+              </div>
+              <div>
+                <label class="block font-bold text-slate-700 mb-1">Col 23: First I/O Contact No.</label>
+                <input type="text" id="f-col23-firstIoPhone" placeholder="0300-0000000" class="w-full border border-slate-300 rounded-lg px-3 py-2 tabular-nums" />
+              </div>
+              <div>
+                <label class="block font-bold text-slate-700 mb-1">Col 24: Entrustment Date to First I/O</label>
+                <input type="date" id="f-col24-firstIoDate" class="w-full border border-slate-300 rounded-lg px-3 py-2 tabular-nums" />
+              </div>
+              <div>
+                <label class="block font-bold text-slate-700 mb-1">Col 25: Current / Second I/O Name &amp; Rank</label>
+                <input type="text" id="f-col25-currIoName" list="io-name-datalist" placeholder="If transferred" class="w-full border border-slate-300 rounded-lg px-3 py-2" />
+              </div>
+              <div>
+                <label class="block font-bold text-slate-700 mb-1">Col 26: Current I/O Belt No.</label>
+                <input type="text" id="f-col26-currIoBelt" placeholder="Current belt no." class="w-full border border-slate-300 rounded-lg px-3 py-2 tabular-nums" />
+              </div>
+              <div>
+                <label class="block font-bold text-slate-700 mb-1">Col 27: Date of Transfer</label>
+                <input type="date" id="f-col27-transferDate" class="w-full border border-slate-300 rounded-lg px-3 py-2 tabular-nums" />
+              </div>
+              <div>
+                <label class="block font-bold text-slate-700 mb-1">Col 28: Transfer Order / Other District Ref.</label>
+                <input type="text" id="f-col28-transferOrder" placeholder="Order ref. or Other District transfer" class="w-full border border-slate-300 rounded-lg px-3 py-2" />
+              </div>
+            </div>
+          </div>
+
+          <!-- Section 4 (Cols 29-46) -->
+          <div id="fsec-4" class="fsec-panel hidden space-y-3">
+            <h4 class="text-sm font-extrabold text-[#023e8a] border-b border-slate-200 pb-1.5">Section 4: Accused Persons Details (Columns 29–46)</h4>
+            <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3">
+              <div>
+                <label class="block font-bold text-slate-700 mb-1">Col 29: Nominated Accused Count</label>
+                <input type="number" id="f-col29-nomAccused" min="0" value="0" class="w-full border border-slate-300 rounded-lg px-3 py-2 tabular-nums" />
+              </div>
+              <div>
+                <label class="block font-bold text-slate-700 mb-1">Col 30: Unknown Accused Count</label>
+                <input type="number" id="f-col30-unkAccused" min="0" value="0" class="w-full border border-slate-300 rounded-lg px-3 py-2 tabular-nums" />
+              </div>
+              <div>
+                <label class="block font-bold text-slate-700 mb-1">Col 31: Accused Name</label>
+                <input type="text" id="f-col31-accName" placeholder="Accused name(s)" class="w-full border border-slate-300 rounded-lg px-3 py-2" />
+              </div>
+              <div>
+                <label class="block font-bold text-slate-700 mb-1">Col 32: Accused Father Name</label>
+                <input type="text" id="f-col32-accFather" placeholder="Father name" class="w-full border border-slate-300 rounded-lg px-3 py-2" />
+              </div>
+              <div>
+                <label class="block font-bold text-slate-700 mb-1">Col 33: Accused Alias (Urf)</label>
+                <input type="text" id="f-col33-accAlias" placeholder="Alias" class="w-full border border-slate-300 rounded-lg px-3 py-2" />
+              </div>
+              <div>
+                <label class="block font-bold text-slate-700 mb-1">Col 34: Accused CNIC No.</label>
+                <input type="text" id="f-col34-accCnic" placeholder="42401-0000000-0" class="w-full border border-slate-300 rounded-lg px-3 py-2 tabular-nums" />
+              </div>
+              <div>
+                <label class="block font-bold text-slate-700 mb-1">Col 35: Accused Age &amp; Gender</label>
+                <input type="text" id="f-col35-accAgeGender" placeholder="e.g. 28 Yrs / Male" class="w-full border border-slate-300 rounded-lg px-3 py-2" />
+              </div>
+              <div>
+                <label class="block font-bold text-slate-700 mb-1">Col 36: Accused Address / Mohallah</label>
+                <input type="text" id="f-col36-accAddress" placeholder="Address" class="w-full border border-slate-300 rounded-lg px-3 py-2" />
+              </div>
+              <div>
+                <label class="block font-bold text-slate-700 mb-1">Col 37: Accused Status</label>
+                <select id="f-col37-accStatus" class="w-full border border-slate-300 rounded-lg px-3 py-2">
+                  <option value="">— Select —</option>
+                  <option value="Arrested">Arrested</option>
+                  <option value="On Bail">On Bail</option>
+                  <option value="Absconder">Absconder</option>
+                  <option value="PO (Proclaimed Offender)">PO (Proclaimed Offender)</option>
+                  <option value="Discharged u/s 497/169 CrPC">Discharged u/s 497/169 CrPC</option>
+                </select>
+              </div>
+              <div>
+                <label class="block font-bold text-slate-700 mb-1">Col 38: Date of Arrest</label>
+                <input type="date" id="f-col38-arrestDate" class="w-full border border-slate-300 rounded-lg px-3 py-2 tabular-nums" />
+              </div>
+              <div>
+                <label class="block font-bold text-slate-700 mb-1">Col 39: Place of Arrest</label>
+                <input type="text" id="f-col39-arrestPlace" placeholder="Arrest location" class="w-full border border-slate-300 rounded-lg px-3 py-2" />
+              </div>
+              <div>
+                <label class="block font-bold text-slate-700 mb-1">Col 40: Arresting Officer</label>
+                <input type="text" id="f-col40-arrestingOfficer" placeholder="Officer name &amp; rank" class="w-full border border-slate-300 rounded-lg px-3 py-2" />
+              </div>
+              <div>
+                <label class="block font-bold text-slate-700 mb-1">Col 41: Physical Remand Period</label>
+                <input type="text" id="f-col41-remandPeriod" placeholder="From - To" class="w-full border border-slate-300 rounded-lg px-3 py-2 tabular-nums" />
+              </div>
+              <div>
+                <label class="block font-bold text-slate-700 mb-1">Col 42: Sent to Judicial Custody (J/C)</label>
+                <input type="date" id="f-col42-jcDate" class="w-full border border-slate-300 rounded-lg px-3 py-2 tabular-nums" />
+              </div>
+              <div>
+                <label class="block font-bold text-slate-700 mb-1">Col 43: CRO / Fingerprints Status</label>
+                <input type="text" id="f-col43-croStatus" placeholder="CRO / PRS status" class="w-full border border-slate-300 rounded-lg px-3 py-2" />
+              </div>
+              <div>
+                <label class="block font-bold text-slate-700 mb-1">Col 44: Previous FIR History</label>
+                <input type="text" id="f-col44-prevHistory" placeholder="Prior cases if any" class="w-full border border-slate-300 rounded-lg px-3 py-2" />
+              </div>
+              <div>
+                <label class="block font-bold text-slate-700 mb-1">Col 45: Bail Status &amp; Court Name</label>
+                <input type="text" id="f-col45-bailCourt" placeholder="Bail status &amp; court" class="w-full border border-slate-300 rounded-lg px-3 py-2" />
+              </div>
+              <div>
+                <label class="block font-bold text-slate-700 mb-1">Col 46: Date of Bail &amp; Surety</label>
+                <input type="text" id="f-col46-bailSurety" placeholder="Bail date &amp; surety" class="w-full border border-slate-300 rounded-lg px-3 py-2" />
+              </div>
+            </div>
+          </div>
+
+          <!-- Section 5 (Cols 47-54) -->
+          <div id="fsec-5" class="fsec-panel hidden space-y-3">
+            <h4 class="text-sm font-extrabold text-[#023e8a] border-b border-slate-200 pb-1.5">Section 5: Absconders &amp; Proclaimed Offenders u/s 87 &amp; 88 CrPC (Columns 47–54)</h4>
+            <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3">
+              <div>
+                <label class="block font-bold text-slate-700 mb-1">Col 47: Total Absconding</label>
+                <input type="number" id="f-col47-absCount" min="0" value="0" class="w-full border border-slate-300 rounded-lg px-3 py-2 tabular-nums" />
+              </div>
+              <div class="sm:col-span-2 md:col-span-3">
+                <label class="block font-bold text-slate-700 mb-1">Col 48: Names of Absconders</label>
+                <input type="text" id="f-col48-absNames" placeholder="Absconding accused names" class="w-full border border-slate-300 rounded-lg px-3 py-2" />
+              </div>
+              <div>
+                <label class="block font-bold text-slate-700 mb-1">Col 49: Warrant u/s 204 Date</label>
+                <input type="date" id="f-col49-warrant204Date" class="w-full border border-slate-300 rounded-lg px-3 py-2 tabular-nums" />
+              </div>
+              <div>
+                <label class="block font-bold text-slate-700 mb-1">Col 50: Proclamation u/s 87 Date</label>
+                <input type="date" id="f-col50-proc87Date" class="w-full border border-slate-300 rounded-lg px-3 py-2 tabular-nums" />
+              </div>
+              <div>
+                <label class="block font-bold text-slate-700 mb-1">Col 51: Attachment u/s 88 Date</label>
+                <input type="date" id="f-col51-attach88Date" class="w-full border border-slate-300 rounded-lg px-3 py-2 tabular-nums" />
+              </div>
+              <div>
+                <label class="block font-bold text-slate-700 mb-1">Col 52: Declared PO Date</label>
+                <input type="date" id="f-col52-poDate" class="w-full border border-slate-300 rounded-lg px-3 py-2 tabular-nums" />
+              </div>
+              <div class="sm:col-span-2">
+                <label class="block font-bold text-slate-700 mb-1">Col 53: Action Against Sureties</label>
+                <input type="text" id="f-col53-suretyAction" placeholder="Surety notice / u/s 514 CrPC" class="w-full border border-slate-300 rounded-lg px-3 py-2" />
+              </div>
+              <div class="sm:col-span-2">
+                <label class="block font-bold text-slate-700 mb-1">Col 54: PO Arrest Date</label>
+                <input type="date" id="f-col54-poArrestDate" class="w-full border border-slate-300 rounded-lg px-3 py-2 tabular-nums" />
+              </div>
+            </div>
+          </div>
+
+          <!-- Section 6 (Cols 55-64) -->
+          <div id="fsec-6" class="fsec-panel hidden space-y-3">
+            <h4 class="text-sm font-extrabold text-[#023e8a] border-b border-slate-200 pb-1.5">Section 6: Case Property, Seizure &amp; Recovery (Columns 55–64)</h4>
+            <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3">
+              <div>
+                <label class="block font-bold text-slate-700 mb-1">Col 55: Stolen / Robbed Property</label>
+                <input type="text" id="f-col55-stolenNature" placeholder="Nature of property" class="w-full border border-slate-300 rounded-lg px-3 py-2" />
+              </div>
+              <div>
+                <label class="block font-bold text-slate-700 mb-1">Col 56: Stolen Value (PKR)</label>
+                <input type="text" id="f-col56-stolenValue" placeholder="Amount in PKR" class="w-full border border-slate-300 rounded-lg px-3 py-2 tabular-nums" />
+              </div>
+              <div>
+                <label class="block font-bold text-slate-700 mb-1">Col 57: Recovered Property</label>
+                <input type="text" id="f-col57-recDetails" placeholder="Recovered details" class="w-full border border-slate-300 rounded-lg px-3 py-2" />
+              </div>
+              <div>
+                <label class="block font-bold text-slate-700 mb-1">Col 58: Recovered Value (PKR)</label>
+                <input type="text" id="f-col58-recValue" placeholder="Amount in PKR" class="w-full border border-slate-300 rounded-lg px-3 py-2 tabular-nums" />
+              </div>
+              <div>
+                <label class="block font-bold text-slate-700 mb-1">Col 59: Date of Recovery</label>
+                <input type="date" id="f-col59-recDate" class="w-full border border-slate-300 rounded-lg px-3 py-2 tabular-nums" />
+              </div>
+              <div>
+                <label class="block font-bold text-slate-700 mb-1">Col 60: Weapon / Arms &amp; Ammo</label>
+                <input type="text" id="f-col60-weapon" placeholder="Weapon make/caliber &amp; rounds" class="w-full border border-slate-300 rounded-lg px-3 py-2" />
+              </div>
+              <div>
+                <label class="block font-bold text-slate-700 mb-1">Col 61: Narcotics / Contraband</label>
+                <input type="text" id="f-col61-narcotics" placeholder="Weight / quantity" class="w-full border border-slate-300 rounded-lg px-3 py-2" />
+              </div>
+              <div>
+                <label class="block font-bold text-slate-700 mb-1">Col 62: Vehicle / Motorcycle</label>
+                <input type="text" id="f-col62-vehicle" placeholder="Reg / Chassis / Engine No." class="w-full border border-slate-300 rounded-lg px-3 py-2" />
+              </div>
+              <div class="sm:col-span-2">
+                <label class="block font-bold text-slate-700 mb-1">Col 63: Malkhana Entry No. &amp; Date</label>
+                <input type="text" id="f-col63-malkhana" placeholder="Malkhana entry &amp; date" class="w-full border border-slate-300 rounded-lg px-3 py-2" />
+              </div>
+              <div class="sm:col-span-2">
+                <label class="block font-bold text-slate-700 mb-1">Col 64: Superdari Date &amp; Receiver</label>
+                <input type="text" id="f-col64-superdari" placeholder="Superdari order &amp; receiver" class="w-full border border-slate-300 rounded-lg px-3 py-2" />
+              </div>
+            </div>
+          </div>
+
+          <!-- Section 7 (Cols 65-70) -->
+          <div id="fsec-7" class="fsec-panel hidden space-y-3">
+            <h4 class="text-sm font-extrabold text-[#023e8a] border-b border-slate-200 pb-1.5">Section 7: Forensic, Technical &amp; Lab Reports (Columns 65–70)</h4>
+            <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
+              <div>
+                <label class="block font-bold text-slate-700 mb-1">Col 65: FSL / Ballistic Sent Date</label>
+                <input type="date" id="f-col65-fslSentDate" class="w-full border border-slate-300 rounded-lg px-3 py-2 tabular-nums" />
+              </div>
+              <div>
+                <label class="block font-bold text-slate-700 mb-1">Col 66: FSL / Ballistic Result &amp; Date</label>
+                <input type="text" id="f-col66-fslResult" placeholder="Result &amp; date" class="w-full border border-slate-300 rounded-lg px-3 py-2" />
+              </div>
+              <div>
+                <label class="block font-bold text-slate-700 mb-1">Col 67: Chemical Lab Sent Date</label>
+                <input type="date" id="f-col67-chemSentDate" class="w-full border border-slate-300 rounded-lg px-3 py-2 tabular-nums" />
+              </div>
+              <div>
+                <label class="block font-bold text-slate-700 mb-1">Col 68: Chemical Lab Result &amp; Date</label>
+                <input type="text" id="f-col68-chemResult" placeholder="Result &amp; date" class="w-full border border-slate-300 rounded-lg px-3 py-2" />
+              </div>
+              <div>
+                <label class="block font-bold text-slate-700 mb-1">Col 69: DNA / MLC / Post-Mortem Status</label>
+                <input type="text" id="f-col69-dnaMlcStatus" placeholder="MLC / PM / DNA status" class="w-full border border-slate-300 rounded-lg px-3 py-2" />
+              </div>
+              <div>
+                <label class="block font-bold text-slate-700 mb-1">Col 70: CDR / Geo-Fence / CCTV / NADRA</label>
+                <input type="text" id="f-col70-techStatus" placeholder="Technical investigation status" class="w-full border border-slate-300 rounded-lg px-3 py-2" />
+              </div>
+            </div>
+          </div>
+
+          <!-- Section 8 (Cols 71-80) -->
+          <div id="fsec-8" class="fsec-panel hidden space-y-3">
+            <h4 class="text-sm font-extrabold text-[#023e8a] border-b border-slate-200 pb-1.5">Section 8: 14-Day Disposal &amp; SP Investigation Office Approval (Columns 71–80)</h4>
+            <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3">
+              <div>
+                <label class="block font-bold text-slate-700 mb-1">Col 71: 14-Day Due Date (Auto)</label>
+                <input type="text" id="f-col71-dueDate" readonly class="w-full border border-slate-300 rounded-lg px-3 py-2 bg-slate-100 font-bold tabular-nums" />
+              </div>
+              <div>
+                <label class="block font-bold text-slate-700 mb-1">Col 72: Disposal Status Alert (Auto)</label>
+                <input type="text" id="f-col72-disposalAlert" readonly class="w-full border border-slate-300 rounded-lg px-3 py-2 bg-slate-100 font-bold" />
+              </div>
+              <div>
+                <label class="block font-bold text-slate-700 mb-1">Col 73: Days Elapsed (Auto)</label>
+                <input type="text" id="f-col73-daysElapsed" readonly class="w-full border border-slate-300 rounded-lg px-3 py-2 bg-slate-100 font-bold tabular-nums" />
+              </div>
+              <div>
+                <label class="block font-bold text-slate-700 mb-1">Col 74: File Received at SP Inv. Office</label>
+                <input type="date" id="f-col74-spRecDate" class="w-full border border-sky-300 rounded-lg px-3 py-2 tabular-nums" />
+              </div>
+              <div class="sm:col-span-2">
+                <label class="block font-bold text-slate-700 mb-1">Col 75: Scrutiny / Observation by Reader / Legal</label>
+                <input type="text" id="f-col75-scrutinyObs" placeholder="Scrutiny remarks" class="w-full border border-slate-300 rounded-lg px-3 py-2" />
+              </div>
+              <div>
+                <label class="block font-bold text-slate-700 mb-1">Col 76: Resubmission Date by I/O</label>
+                <input type="date" id="f-col76-resubmitDate" class="w-full border border-slate-300 rounded-lg px-3 py-2 tabular-nums" />
+              </div>
+              <div>
+                <label class="block font-bold text-slate-700 mb-1">Col 77: SP Investigation Approval Date</label>
+                <input type="date" id="f-col77-spApprovalDate" class="w-full border border-emerald-400 rounded-lg px-3 py-2 tabular-nums" />
+              </div>
+              <div>
+                <label class="block font-bold text-slate-700 mb-1">Col 78: Approved Disposal Category</label>
+                <select id="f-col78-disposalCat" class="w-full border border-slate-300 rounded-lg px-3 py-2 font-semibold">
+                  <option value="Under Investigation">Under Investigation</option>
+                  <option value="Challan">Challan</option>
+                  <option value="A-Class">A-Class</option>
+                  <option value="B-Class">B-Class</option>
+                  <option value="C-Class">C-Class</option>
+                  <option value="Cancelled">Cancelled</option>
+                  <option value="Transfer">Transfer</option>
+                  <option value="Other District">Other District</option>
+                </select>
+              </div>
+              <div>
+                <label class="block font-bold text-slate-700 mb-1">Col 79: Challan / FRT No.</label>
+                <input type="text" id="f-col79-challanNo" placeholder="Challan / FRT no." class="w-full border border-slate-300 rounded-lg px-3 py-2 tabular-nums" />
+              </div>
+              <div class="sm:col-span-2">
+                <label class="block font-bold text-slate-700 mb-1">Col 80: Challan / FRT Cut Date</label>
+                <input type="date" id="f-col80-challanCutDate" class="w-full border border-slate-300 rounded-lg px-3 py-2 tabular-nums" />
+              </div>
+            </div>
+          </div>
+
+          <!-- Section 9 (Cols 81-90) -->
+          <div id="fsec-9" class="fsec-panel hidden space-y-3">
+            <h4 class="text-sm font-extrabold text-[#023e8a] border-b border-slate-200 pb-1.5">Section 9: Prosecution, Court Submission &amp; Final Outcome (Columns 81–90)</h4>
+            <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3">
+              <div>
+                <label class="block font-bold text-slate-700 mb-1">Col 81: Sent to Prosecution Date</label>
+                <input type="date" id="f-col81-prosDate" class="w-full border border-slate-300 rounded-lg px-3 py-2 tabular-nums" />
+              </div>
+              <div>
+                <label class="block font-bold text-slate-700 mb-1">Col 82: Prosecution Clearance Date</label>
+                <input type="date" id="f-col82-prosClearDate" class="w-full border border-slate-300 rounded-lg px-3 py-2 tabular-nums" />
+              </div>
+              <div>
+                <label class="block font-bold text-slate-700 mb-1">Col 83: Submitted in Court Date</label>
+                <input type="date" id="f-col83-courtSubmitDate" class="w-full border border-sky-300 rounded-lg px-3 py-2 tabular-nums" />
+              </div>
+              <div>
+                <label class="block font-bold text-slate-700 mb-1">Col 84: Court Approval / Cognizance</label>
+                <input type="date" id="f-col84-courtApprovalDate" class="w-full border border-emerald-400 rounded-lg px-3 py-2 tabular-nums" />
+              </div>
+              <div>
+                <label class="block font-bold text-slate-700 mb-1">Col 85: Court Name &amp; Case No.</label>
+                <input type="text" id="f-col85-courtCaseNo" placeholder="Court &amp; criminal case no." class="w-full border border-slate-300 rounded-lg px-3 py-2" />
+              </div>
+              <div>
+                <label class="block font-bold text-slate-700 mb-1">Col 86: Trial Stage</label>
+                <input type="text" id="f-col86-trialStage" placeholder="Charge / Evidence / 342 / Arguments" class="w-full border border-slate-300 rounded-lg px-3 py-2" />
+              </div>
+              <div>
+                <label class="block font-bold text-slate-700 mb-1">Col 87: Next Hearing Date</label>
+                <input type="date" id="f-col87-nextHearingDate" class="w-full border border-slate-300 rounded-lg px-3 py-2 tabular-nums" />
+              </div>
+              <div>
+                <label class="block font-bold text-slate-700 mb-1">Col 88: Final Judgment</label>
+                <select id="f-col88-finalJudgment" class="w-full border border-slate-300 rounded-lg px-3 py-2">
+                  <option value="">Pending / Under Trial</option>
+                  <option value="Convicted">Convicted</option>
+                  <option value="Acquitted">Acquitted</option>
+                  <option value="Compromised u/s 345 CrPC">Compromised u/s 345 CrPC</option>
+                  <option value="Disposed / Finalized">Disposed / Finalized</option>
+                </select>
+              </div>
+              <div>
+                <label class="block font-bold text-slate-700 mb-1">Col 89: Judgment &amp; Sentence Details</label>
+                <input type="text" id="f-col89-judgmentDetails" placeholder="Judgment date &amp; details" class="w-full border border-slate-300 rounded-lg px-3 py-2" />
+              </div>
+              <div>
+                <label class="block font-bold text-slate-700 mb-1">Col 90: Sorted I/O Name (Inv Branch) *</label>
+                <input type="text" id="f-col90-sortedIo" list="io-name-datalist" placeholder="Defaults to I/O if blank" class="w-full border border-sky-300 rounded-lg px-3 py-2 font-bold" />
+              </div>
+            </div>
+
+            <div class="bg-amber-50/70 border border-amber-200 rounded-xl p-3 mt-2">
+              <label class="block font-bold text-amber-950 mb-1">Progress Update Note (Audit Log)</label>
+              <input type="text" id="f-progress-note" placeholder="e.g. SP approval received, challan submitted in court..." class="w-full bg-white border border-amber-300 rounded-lg px-3 py-2" />
+              <div id="editor-history-list" class="mt-2 space-y-1 text-[11px] text-slate-700 max-h-28 overflow-y-auto"></div>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-slate-200">
+            <div class="flex items-center gap-2">
+              <button type="button" id="prev-sec-btn" class="px-3.5 py-2 rounded-xl border border-slate-300 text-slate-700 font-semibold hover:bg-slate-100">
+                &larr; Prev
+              </button>
+              <button type="button" id="next-sec-btn" class="px-3.5 py-2 rounded-xl border border-slate-300 text-slate-700 font-semibold hover:bg-slate-100">
+                Next &rarr;
+              </button>
+            </div>
+            <div class="flex items-center gap-2.5">
+              <button type="button" id="cancel-editor-modal-btn" class="px-4 py-2 rounded-xl border border-slate-300 text-slate-700 font-semibold hover:bg-slate-100">
+                Cancel
+              </button>
+              <button type="submit" class="px-6 py-2.5 rounded-xl bg-[#0077b6] hover:bg-[#023e8a] text-white font-bold shadow-md flex items-center gap-2">
+                <i class="fa-solid fa-floppy-disk"></i>
+                <span>Save FIR &amp; Progress</span>
+              </button>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- ==================== MODAL 2: CASE 90-COLUMN INSPECTOR ==================== -->
+    <div id="case-detail-modal" class="no-print fixed inset-0 bg-slate-900/65 backdrop-blur-sm z-50 hidden items-center justify-center p-3 overflow-y-auto">
+      <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-5xl max-h-[92vh] flex flex-col overflow-hidden my-auto">
+        <div class="bg-[#023e8a] text-white px-5 py-3.5 flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2.5">
+            <button onclick="closeDetailModal()" class="bg-white/15 hover:bg-white/25 text-white text-xs font-bold px-3 py-1.5 rounded-lg flex items-center gap-1">
+              <i class="fa-solid fa-arrow-left"></i>
+              <span>Back</span>
+            </button>
+            <h3 id="detail-modal-title" class="text-sm sm:text-lg font-extrabold">Complete 90-Column Record</h3>
+          </div>
+          <button onclick="closeDetailModal()" class="text-white/80 hover:text-white text-xl px-2"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        <div id="detail-modal-body" class="p-5 overflow-y-auto space-y-4 text-xs"></div>
+        <div class="bg-slate-50 px-5 py-3 border-t border-slate-200 flex flex-wrap justify-between items-center gap-2">
+          <button onclick="closeDetailModal()" class="px-4 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold text-xs">
+            &larr; Back to Register
+          </button>
+          <button id="detail-edit-btn" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-bold text-xs">
+            <i class="fa-solid fa-pen-to-square mr-1"></i>Update Investigation Progress
           </button>
         </div>
-      </form>
+      </div>
     </div>
+
+    <!-- ==================== MODAL 3: MEETING & CUSTOM PRINT BUILDER ==================== -->
+    <div id="custom-print-modal" class="no-print fixed inset-0 bg-slate-900/65 backdrop-blur-sm z-50 hidden items-center justify-center p-3 overflow-y-auto">
+      <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-2xl overflow-hidden my-auto">
+        <div class="bg-[#023e8a] text-white px-5 py-3.5 flex items-center justify-between">
+          <div class="flex items-center gap-2.5">
+            <button onclick="closeCustomPrintModal()" class="bg-white/15 hover:bg-white/25 text-white text-xs font-bold px-3 py-1.5 rounded-lg flex items-center gap-1">
+              <i class="fa-solid fa-arrow-left"></i>
+              <span>Back</span>
+            </button>
+            <h3 class="text-sm sm:text-base font-extrabold">Meeting &amp; Custom Print Builder</h3>
+          </div>
+          <button onclick="closeCustomPrintModal()" class="text-white/80 hover:text-white text-xl"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        <div class="p-5 space-y-4 text-xs">
+          <div>
+            <label class="block font-bold text-slate-800 mb-1.5">Report / Meeting Title</label>
+            <input type="text" id="cprint-title-input" value="SP Investigation Meeting — Crime Register &amp; 14-Day Disposal Brief" class="w-full border border-slate-300 rounded-xl px-3 py-2 font-semibold" />
+          </div>
+
+          <div>
+            <label class="block font-bold text-slate-800 mb-2">1. Select Rows to Print</label>
+            <div class="space-y-2">
+              <label class="flex items-center gap-2 p-2.5 rounded-xl border border-slate-200 cursor-pointer hover:bg-slate-50">
+                <input type="radio" name="printRowScope" value="FILTERED" checked />
+                <span><strong>All Currently Filtered Rows</strong> (<span id="cprint-filtered-cnt" class="font-bold tabular-nums">0</span> rows)</span>
+              </label>
+              <label class="flex items-center gap-2 p-2.5 rounded-xl border border-slate-200 cursor-pointer hover:bg-slate-50">
+                <input type="radio" name="printRowScope" value="SELECTED" />
+                <span><strong>Manually Checked Rows Only</strong> (<span id="cprint-selected-cnt" class="font-bold tabular-nums">0</span> checked)</span>
+              </label>
+            </div>
+          </div>
+
+          <div>
+            <div class="flex items-center justify-between mb-2">
+              <label class="font-bold text-slate-800">2. Select Column Groups / Heads for Meeting</label>
+              <div class="space-x-2">
+                <button type="button" onclick="toggleAllPrintColGroups(true)" class="text-[#0077b6] hover:underline font-semibold">All</button>
+                <button type="button" onclick="toggleAllPrintColGroups(false)" class="text-slate-500 hover:underline">None</button>
+              </div>
+            </div>
+            <div id="print-col-groups-box" class="grid grid-cols-1 sm:grid-cols-2 gap-2 bg-slate-50 p-3 rounded-xl border border-slate-200"></div>
+          </div>
+        </div>
+        <div class="bg-slate-50 px-5 py-3 border-t border-slate-200 flex justify-between items-center gap-2">
+          <button onclick="closeCustomPrintModal()" class="px-4 py-2 rounded-xl border border-slate-300 text-slate-700 font-semibold text-xs">
+            &larr; Back
+          </button>
+          <button id="execute-custom-print-btn" class="px-5 py-2 rounded-xl bg-[#0077b6] hover:bg-[#023e8a] text-white font-bold text-xs shadow">
+            <i class="fa-solid fa-print mr-1"></i>Print Meeting Sheet
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== MODAL 4: CLOSE YEAR & START NEW YEAR ==================== -->
+    <div id="rollover-modal" class="no-print fixed inset-0 bg-slate-900/65 backdrop-blur-sm z-50 hidden items-center justify-center p-3">
+      <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-md overflow-hidden">
+        <div class="bg-emerald-700 text-white px-5 py-3.5 flex items-center justify-between">
+          <div class="flex items-center gap-2">
+            <button onclick="closeRolloverModal()" class="bg-white/15 hover:bg-white/25 text-white text-xs font-bold px-2.5 py-1 rounded-lg">
+              <i class="fa-solid fa-arrow-left"></i>
+            </button>
+            <h3 class="text-sm sm:text-base font-extrabold">Close Year &amp; Start New Register</h3>
+          </div>
+          <button onclick="closeRolloverModal()" class="text-white/80 hover:text-white text-lg"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        <form id="rollover-form" class="p-5 space-y-4 text-xs sm:text-sm">
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">New Register Year (e.g. 2027)</label>
+            <input type="number" id="rollover-new-year" min="2020" max="2099" required class="w-full border border-slate-300 rounded-xl px-3 py-2 font-bold tabular-nums" />
+          </div>
+          <label class="flex items-start gap-2.5 bg-amber-50 border border-amber-200 p-3 rounded-xl cursor-pointer text-xs">
+            <input type="checkbox" id="rollover-close-current" checked class="mt-0.5 rounded text-amber-600" />
+            <span class="text-amber-950 leading-relaxed">
+              <strong>Close current year (<span id="rollover-curr-year-span" class="font-bold tabular-nums">2026</span>) register:</strong> Keeps all records of the completed year safely isolated and starts a fresh register for the new year.
+            </span>
+          </label>
+          <div class="flex justify-between items-center gap-2 pt-2">
+            <button type="button" onclick="closeRolloverModal()" class="px-4 py-2 rounded-xl border border-slate-300 text-slate-700 font-semibold text-xs">&larr; Back</button>
+            <button type="submit" class="px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow">
+              Start New Year Register
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Custom Confirm Modal -->
+    <div id="confirm-dialog-modal" class="no-print fixed inset-0 bg-slate-900/65 backdrop-blur-sm z-50 hidden items-center justify-center p-3">
+      <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-md p-5">
+        <h4 id="cdialog-title" class="text-base font-extrabold text-slate-900 mb-2">Confirm Action</h4>
+        <p id="cdialog-msg" class="text-xs sm:text-sm text-slate-600 mb-5 leading-relaxed"></p>
+        <div class="flex justify-end gap-2">
+          <button id="cdialog-cancel" class="px-4 py-2 rounded-xl border border-slate-300 text-slate-700 text-xs font-semibold hover:bg-slate-100">Back / Cancel</button>
+          <button id="cdialog-ok" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold">Confirm</button>
+        </div>
+      </div>
+    </div>
+
   </div>
 
-  <!-- ==================== MODAL 5: FIREBASE FIRESTORE FREE-TIER SETUP ==================== -->
-  <div id="firestore-config-modal" class="no-print fixed inset-0 bg-slate-900/65 backdrop-blur-sm z-50 hidden items-center justify-center p-3 overflow-y-auto">
+  <!-- ==================== MODAL 5: FIREBASE CONFIG (ACCESSIBLE ON LOGIN & IN APP) ==================== -->
+  <div id="firestore-config-modal" class="no-print fixed inset-0 bg-slate-900/65 backdrop-blur-sm z-[60] hidden items-center justify-center p-3 overflow-y-auto">
     <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-lg overflow-hidden my-auto">
       <div class="bg-[#023e8a] text-white px-5 py-3.5 flex items-center justify-between">
         <div class="flex items-center gap-2">
           <button onclick="closeFirestoreModal()" class="bg-white/15 hover:bg-white/25 text-white text-xs font-bold px-2.5 py-1 rounded-lg">
             <i class="fa-solid fa-arrow-left"></i>
           </button>
-          <h3 class="text-sm sm:text-base font-extrabold">Firebase Firestore Cloud Sync (Free Tier)</h3>
+          <h3 class="text-sm sm:text-base font-extrabold">Firebase Config &amp; Firestore Sync</h3>
         </div>
         <button onclick="closeFirestoreModal()" class="text-white/80 hover:text-white text-lg"><i class="fa-solid fa-xmark"></i></button>
       </div>
@@ -1371,12 +1444,12 @@
         <textarea id="firestore-json-input" rows="7" placeholder='{"apiKey":"...","authDomain":"...","projectId":"...","appId":"..."}' class="w-full border border-slate-300 rounded-xl p-3 font-mono text-[11px] bg-slate-50"></textarea>
         <div class="flex justify-between items-center pt-2">
           <button type="button" id="clear-firestore-cfg-btn" class="px-3 py-2 rounded-xl bg-rose-50 text-rose-700 font-bold hover:bg-rose-100">
-            Use Offline Local Store
+            Reset Default Config
           </button>
           <div class="flex gap-2">
             <button type="button" onclick="closeFirestoreModal()" class="px-4 py-2 rounded-xl border border-slate-300 font-semibold">&larr; Back</button>
             <button type="button" id="save-firestore-cfg-btn" class="px-4 py-2 rounded-xl bg-[#0077b6] hover:bg-[#023e8a] text-white font-bold shadow">
-              Save &amp; Connect
+              Save &amp; Reconnect
             </button>
           </div>
         </div>
@@ -1384,25 +1457,14 @@
     </div>
   </div>
 
-  <!-- Custom Confirm Modal -->
-  <div id="confirm-dialog-modal" class="no-print fixed inset-0 bg-slate-900/65 backdrop-blur-sm z-50 hidden items-center justify-center p-3">
-    <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-md p-5">
-      <h4 id="cdialog-title" class="text-base font-extrabold text-slate-900 mb-2">Confirm Action</h4>
-      <p id="cdialog-msg" class="text-xs sm:text-sm text-slate-600 mb-5 leading-relaxed"></p>
-      <div class="flex justify-end gap-2">
-        <button id="cdialog-cancel" class="px-4 py-2 rounded-xl border border-slate-300 text-slate-700 text-xs font-semibold hover:bg-slate-100">Back / Cancel</button>
-        <button id="cdialog-ok" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold">Confirm</button>
-      </div>
-    </div>
-  </div>
-
   <!-- Toast Container -->
-  <div id="toast-box" class="no-print fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm"></div>
+  <div id="toast-box" class="no-print fixed bottom-4 right-4 z-[70] flex flex-col gap-2 max-w-sm"></div>
 
-  <!-- Application Module (Firebase Firestore + Analytics + localStorage + PWA) -->
+  <!-- Application Module (Firebase Auth + Firestore + Analytics + localStorage + PWA) -->
   <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { initializeApp, getApps, getApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
     import { getAnalytics, isSupported as isAnalyticsSupported } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-analytics.js";
+    import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
     import { getFirestore, doc, setDoc, addDoc, updateDoc, deleteDoc, onSnapshot, collection, getDocs } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
     const DEFAULT_FIREBASE_CONFIG = {
@@ -1536,8 +1598,13 @@
 
     let firebaseApp = null;
     let analyticsInstance = null;
+    let auth = null;
     let db = null;
+    let currentUser = null;
     let useCloudFirestore = false;
+    let unsubCases = null;
+    let unsubYears = null;
+
     let casesData = [];
     let yearsMap = {
       "2026": { year: "2026", status: "OPEN" },
@@ -2244,16 +2311,48 @@
       return DEFAULT_FIREBASE_CONFIG;
     }
 
-    async function connectFirestoreIfConfigured() {
-      const cfg = getActiveFirebaseConfig();
-      if (!cfg || !cfg.projectId) {
-        useCloudFirestore = false;
-        document.getElementById("storage-mode-badge").innerHTML = `<i class="fa-solid fa-hard-drive text-emerald-300"></i><span>Local / Offline Store Active</span>`;
-        return;
+    function detachFirestoreListeners() {
+      if (typeof unsubCases === "function") {
+        unsubCases();
+        unsubCases = null;
       }
+      if (typeof unsubYears === "function") {
+        unsubYears();
+        unsubYears = null;
+      }
+    }
+
+    function setAuthGateState(user) {
+      currentUser = user || null;
+      const loginScreen = document.getElementById("auth-login-screen");
+      const shell = document.getElementById("app-protected-shell");
+      const emailEl = document.getElementById("header-user-email");
+
+      if (currentUser) {
+        loginScreen.classList.add("hidden");
+        shell.classList.remove("hidden");
+        shell.classList.add("flex");
+        if (emailEl) emailEl.textContent = currentUser.email || "Authenticated Officer";
+      } else {
+        detachFirestoreListeners();
+        useCloudFirestore = false;
+        shell.classList.add("hidden");
+        shell.classList.remove("flex");
+        loginScreen.classList.remove("hidden");
+      }
+    }
+
+    async function initFirebaseAuthAndServices() {
+      const cfg = getActiveFirebaseConfig();
+      const statusBanner = document.getElementById("auth-status-banner");
 
       try {
-        firebaseApp = initializeApp(cfg);
+        const appName = `psrms-${cfg.projectId}`;
+        firebaseApp = getApps().some((a) => a.name === appName)
+          ? getApp(appName)
+          : initializeApp(cfg, appName);
+
+        auth = getAuth(firebaseApp);
         db = getFirestore(firebaseApp);
 
         if (cfg.measurementId) {
@@ -2264,12 +2363,38 @@
             .catch(() => {});
         }
 
-        const casesCol = collection(db, "crime_register");
-        const yearsCol = collection(db, "crime_register_years");
+        if (statusBanner) {
+          statusBanner.textContent = `Firebase Auth ready (${cfg.projectId}). Sign in with your registered email & password.`;
+        }
 
+        onAuthStateChanged(auth, async (user) => {
+          setAuthGateState(user);
+          if (user) {
+            renderAll();
+            await connectFirestoreForAuthenticatedUser();
+          }
+        });
+      } catch (err) {
+        console.error("Firebase initialization error:", err);
+        if (statusBanner) {
+          statusBanner.textContent = "Firebase config error. Click 'Firebase Config' below to verify.";
+        }
+      }
+    }
+
+    async function connectFirestoreForAuthenticatedUser() {
+      if (!db || !currentUser) return;
+      detachFirestoreListeners();
+
+      const cfg = getActiveFirebaseConfig();
+      const badge = document.getElementById("storage-mode-badge");
+      const casesCol = collection(db, "crime_register");
+      const yearsCol = collection(db, "crime_register_years");
+
+      try {
         const snap = await getDocs(casesCol);
         useCloudFirestore = true;
-        document.getElementById("storage-mode-badge").innerHTML = `<i class="fa-solid fa-cloud-check text-emerald-300"></i><span>Firestore Connected (${cfg.projectId})</span>`;
+        badge.innerHTML = `<i class="fa-solid fa-cloud-check text-emerald-300"></i><span>Firestore Connected (${cfg.projectId})</span>`;
 
         if (snap.empty) {
           for (const yrKey of Object.keys(yearsMap)) {
@@ -2281,7 +2406,7 @@
           }
         }
 
-        onSnapshot(
+        unsubYears = onSnapshot(
           yearsCol,
           (ys) => {
             const next = {};
@@ -2302,7 +2427,7 @@
           }
         );
 
-        onSnapshot(
+        unsubCases = onSnapshot(
           casesCol,
           (cs) => {
             const list = [];
@@ -2322,7 +2447,7 @@
       } catch (err) {
         console.error("Firestore connection fallback:", err);
         useCloudFirestore = false;
-        document.getElementById("storage-mode-badge").innerHTML = `<i class="fa-solid fa-hard-drive text-amber-300"></i><span>Local Store Active (Check Rules)</span>`;
+        badge.innerHTML = `<i class="fa-solid fa-hard-drive text-amber-300"></i><span>Local Store Active (Check Rules)</span>`;
         showToast("Firestore sync check failed; continuing with Local Store.", "warning");
       }
     }
@@ -2986,6 +3111,7 @@
 
       const record = {
         year: String(document.getElementById("f-col6-firYear").value || activeYear),
+        updatedBy: currentUser?.email || "system",
         progressLog: existingObj && Array.isArray(existingObj.progressLog) ? [...existingObj.progressLog] : []
       };
 
@@ -3001,7 +3127,7 @@
 
       const noteText = document.getElementById("f-progress-note").value.trim();
       const stamp = new Date().toISOString().replace("T", " ").slice(0, 16);
-      if (noteText) record.progressLog.push({ at: stamp, note: noteText });
+      if (noteText) record.progressLog.push({ at: stamp, note: `${noteText} (${currentUser?.email || "user"})` });
       else if (!existingId) record.progressLog.push({ at: stamp, note: `Day-1 FIR registered (${record.col5_firNo}); 14-day disposal timer started.` });
 
       try {
@@ -3014,7 +3140,7 @@
         saveLocalState();
         renderAll();
 
-        if (useCloudFirestore && db) {
+        if (useCloudFirestore && db && currentUser) {
           const colRef = collection(db, "crime_register");
           if (existingId && !existingId.startsWith("fir-") && !existingId.startsWith("seed-")) {
             await updateDoc(doc(colRef, existingId), record);
@@ -3040,7 +3166,7 @@
         saveLocalState();
         renderAll();
 
-        if (useCloudFirestore && db && !id.startsWith("fir-") && !id.startsWith("seed-")) {
+        if (useCloudFirestore && db && currentUser && !id.startsWith("fir-") && !id.startsWith("seed-")) {
           await deleteDoc(doc(db, "crime_register", id));
         }
         showToast(`FIR # ${firNo} deleted.`, "info");
@@ -3231,7 +3357,7 @@
         saveLocalState();
         renderAll();
 
-        if (useCloudFirestore && db) {
+        if (useCloudFirestore && db && currentUser) {
           const yCol = collection(db, "crime_register_years");
           if (closeCurrent && activeYear !== nextYear) {
             await setDoc(doc(yCol, activeYear), yearsMap[activeYear], { merge: true });
@@ -3259,7 +3385,7 @@
         saveLocalState();
         renderAll();
 
-        if (useCloudFirestore && db) {
+        if (useCloudFirestore && db && currentUser) {
           await setDoc(doc(db, "crime_register_years", yr), { year: yr, status: targetStatus }, { merge: true });
         }
         showToast(`Register Year ${yr} marked ${targetStatus}.`, "success");
@@ -3280,9 +3406,76 @@
       setupPWA();
       updateClock();
       setInterval(updateClock, 60000);
-      renderAll();
-      await connectFirestoreIfConfigured();
 
+      // Login form handlers
+      const loginForm = document.getElementById("firebase-login-form");
+      const loginErrorBox = document.getElementById("login-error-box");
+      const loginSubmitBtn = document.getElementById("firebase-login-submit-btn");
+
+      document.getElementById("toggle-login-pass-btn").addEventListener("click", () => {
+        const inp = document.getElementById("login-password");
+        const icon = document.querySelector("#toggle-login-pass-btn i");
+        if (inp.type === "password") {
+          inp.type = "text";
+          icon.className = "fa-solid fa-eye-slash";
+        } else {
+          inp.type = "password";
+          icon.className = "fa-solid fa-eye";
+        }
+      });
+
+      loginForm.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        loginErrorBox.classList.add("hidden");
+        loginErrorBox.textContent = "";
+
+        if (!auth) {
+          loginErrorBox.textContent = "Firebase Auth is not initialized yet. Check Firebase Config.";
+          loginErrorBox.classList.remove("hidden");
+          return;
+        }
+
+        const email = document.getElementById("login-email").value.trim();
+        const password = document.getElementById("login-password").value;
+
+        loginSubmitBtn.disabled = true;
+        loginSubmitBtn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i><span>Signing In...</span>`;
+
+        try {
+          await signInWithEmailAndPassword(auth, email, password);
+          document.getElementById("login-password").value = "";
+          showToast(`Signed in as ${email}`, "success");
+        } catch (err) {
+          console.error("Sign-in error:", err);
+          let friendly = "Invalid email or password.";
+          if (err?.code === "auth/user-not-found" || err?.code === "auth/invalid-credential") {
+            friendly = "Invalid credentials. Make sure this user exists in Firebase Authentication > Users.";
+          } else if (err?.code === "auth/too-many-requests") {
+            friendly = "Too many failed attempts. Please wait a moment and try again.";
+          } else if (err?.code === "auth/network-request-failed") {
+            friendly = "Network error. Check internet connection.";
+          } else if (err?.message) {
+            friendly = err.message;
+          }
+          loginErrorBox.textContent = friendly;
+          loginErrorBox.classList.remove("hidden");
+        } finally {
+          loginSubmitBtn.disabled = false;
+          loginSubmitBtn.innerHTML = `<i class="fa-solid fa-right-to-bracket"></i><span>Sign In to Crime Register</span>`;
+        }
+      });
+
+      document.getElementById("firebase-logout-btn").addEventListener("click", async () => {
+        try {
+          if (auth) await signOut(auth);
+          showToast("Logged out securely.", "info");
+        } catch (err) {
+          console.error("Logout error:", err);
+          showToast("Could not log out cleanly.", "error");
+        }
+      });
+
+      // UI & Register handlers
       document.getElementById("toggle-sidebar-btn").addEventListener("click", () => {
         document.getElementById("left-sidebar").classList.toggle("hidden");
       });
@@ -3381,12 +3574,15 @@
       document.getElementById("open-rollover-modal-btn").addEventListener("click", openRolloverModal);
       document.getElementById("rollover-form").addEventListener("submit", handleRolloverSubmit);
 
-      document.getElementById("open-firestore-modal-btn").addEventListener("click", () => {
+      const openCfgModal = () => {
         document.getElementById("firestore-json-input").value = JSON.stringify(getActiveFirebaseConfig(), null, 2);
         const modal = document.getElementById("firestore-config-modal");
         modal.classList.remove("hidden");
         modal.classList.add("flex");
-      });
+      };
+
+      document.getElementById("open-firestore-modal-btn").addEventListener("click", openCfgModal);
+      document.getElementById("auth-screen-cfg-btn").addEventListener("click", openCfgModal);
 
       document.getElementById("save-firestore-cfg-btn").addEventListener("click", async () => {
         const raw = document.getElementById("firestore-json-input").value.trim();
@@ -3395,20 +3591,21 @@
           if (!parsed.projectId) throw new Error("Missing projectId");
           localStorage.setItem(FIRESTORE_CFG_KEY, JSON.stringify(parsed));
           closeFirestoreModal();
-          await connectFirestoreIfConfigured();
-          showToast("Connected to Firebase Firestore.", "success");
+          await initFirebaseAuthAndServices();
+          showToast("Firebase configuration updated.", "success");
         } catch (err) {
           showToast("Please paste valid Firebase Web Config JSON.", "error");
         }
       });
 
-      document.getElementById("clear-firestore-cfg-btn").addEventListener("click", () => {
+      document.getElementById("clear-firestore-cfg-btn").addEventListener("click", async () => {
         localStorage.removeItem(FIRESTORE_CFG_KEY);
-        useCloudFirestore = false;
         closeFirestoreModal();
-        document.getElementById("storage-mode-badge").innerHTML = `<i class="fa-solid fa-hard-drive text-emerald-300"></i><span>Local / Offline Store Active</span>`;
-        showToast("Switched to free Offline Local Store.", "info");
+        await initFirebaseAuthAndServices();
+        showToast("Reset to default Firebase project config.", "info");
       });
+
+      await initFirebaseAuthAndServices();
     });
   </script>
 </body>
