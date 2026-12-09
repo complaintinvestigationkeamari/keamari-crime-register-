@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="ur" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PSRMS - ڈسٹرکٹ کیماڑی کرائم رجسٹر</title>
+  <style>
+    :root {
+      --primary: #102a43;
+      --accent: #1d4ed8;
+      --bg: #f0f4f8;
+      --card: #ffffff;
+      --border: #cbd5e1;
+      --text: #0f172a;
+      --muted: #475569;
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Nastaliq Urdu", sans-serif;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+
+    header {
+      background: var(--primary);
+      color: #fff;
+      padding: 18px 20px;
+      text-align: center;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: 1.35rem;
+    }
+
+    header p {
+      margin: 4px 0 0;
+      font-size: 0.9rem;
+      color: #cbd5e1;
+    }
+
+    .container {
+      max-width: 980px;
+      margin: 20px auto;
+      padding: 0 14px 40px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 18px;
+      margin-bottom: 18px;
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.06);
+    }
+
+    .card h2 {
+      margin: 0 0 14px;
+      font-size: 1.1rem;
+      color: var(--primary);
+      border-bottom: 1px solid #e2e8f0;
+      padding-bottom: 8px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 12px;
+    }
+
+    label {
+      display: block;
+      font-size: 0.88rem;
+      font-weight: 600;
+      margin-bottom: 5px;
+      color: var(--muted);
+    }
+
+    input, select, textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      font-size: 0.95rem;
+      background: #fff;
+      color: var(--text);
+    }
+
+    textarea {
+      min-height: 75px;
+      resize: vertical;
+    }
+
+    .actions {
+      margin-top: 14px;
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    button {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      padding: 10px 18px;
+      border-radius: 7px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    button:hover {
+      opacity: 0.92;
+    }
+
+    .status {
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+
+    .toolbar {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+
+    .toolbar input, .toolbar select {
+      flex: 1;
+      min-width: 180px;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+    }
+
+    th, td {
+      border: 1px solid #e2e8f0;
+      padding: 9px 10px;
+      text-align: right;
+      vertical-align: top;
+    }
+
+    th {
+      background: #f8fafc;
+      color: var(--primary);
+      white-space: nowrap;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 12px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      background: #e0f2fe;
+      color: #0369a1;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>پولیس کرائم رجسٹر و انوسٹی گیشن مینجمنٹ سسٹم (PSRMS)</h1>
+    <p>لیگل برانچ — ڈسٹرکٹ کیماڑی، کراچی</p>
+  </header>
+
+  <div class="container">
+    <div class="card">
+      <h2>نیا مقدمہ / کیس ریکارڈ درج کریں</h2>
+      <form id="caseForm">
+        <div class="grid">
+          <div>
+            <label for="firNo">ایف آئی آر نمبر (FIR No.)</label>
+            <input type="text" id="firNo" placeholder="مثلاً 145/2026" required />
+          </div>
+          <div>
+            <label for="policeStation">تھانہ (Police Station)</label>
+            <input type="text" id="policeStation" placeholder="تھانے کا نام لکھیں" required />
+          </div>
+          <div>
+            <label for="sections">دفعات (Sections)</label>
+            <input type="text" id="sections" placeholder="مثلاً 392/34 PPC" required />
+          </div>
+          <div>
+            <label for="ioName">تفتیشی افسر (IO Name)</label>
+            <input type="text" id="ioName" placeholder="انوسٹی گیشن آفیسر کا نام" />
+          </div>
+          <div>
+            <label for="caseStatus">موجودہ اسٹیٹس</label>
+            <select id="caseStatus">
+              <option value="Under Investigation">زیرِ تفتیش</option>
+              <option value="Challan Submitted">چالان جمع</option>
+              <option value="Court Trial">عدالت میں زیرِ سماعت</option>
+              <option value="Disposed">نمٹا دیا گیا</option>
+            </select>
+          </div>
+        </div>
+
+        <div style="margin-top: 12px;">
+          <label for="remarks">تفصیل / لیگل نوٹس</label>
+          <textarea id="remarks" placeholder="کیس کی مختصر تفصیل یا پیش رفت لکھیں..."></textarea>
+        </div>
+
+        <div class="actions">
+          <button type="submit" id="saveBtn">ریکارڈ محفوظ کریں</button>
+          <span id="formStatus" class="status"></span>
+        </div>
+      </form>
+    </div>
+
+    <div class="card">
+      <h2>محفوظ شدہ ریکارڈز</h2>
+      <div class="toolbar">
+        <input type="text" id="searchInput" placeholder="FIR نمبر، تھانے یا افسر کے نام سے تلاش کریں..." />
+        <select id="statusFilter">
+          <option value="ALL">تمام اسٹیٹس</option>
+          <option value="Under Investigation">زیرِ تفتیش</option>
+          <option value="Challan Submitted">چالان جمع</option>
+          <option value="Court Trial">عدالت میں زیرِ سماعت</option>
+          <option value="Disposed">نمٹا دیا گیا</option>
+        </select>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>FIR نمبر</th>
+              <th>تھانہ</th>
+              <th>دفعات</th>
+              <th>تفتیشی افسر</th>
+              <th>اسٹیٹس</th>
+              <th>تفصیل</th>
+            </tr>
+          </thead>
+          <tbody id="recordsBody">
+            <tr>
+              <td colspan="6" style="text-align: center;">ریکارڈ لوڈ ہو رہا ہے...</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
+    import {
+      getFirestore,
+      collection,
+      addDoc,
+      query,
+      orderBy,
+      onSnapshot,
+      serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyAE7nOKoAK6dgyZ0zIhM5XzOkRHThBdDEY",
+      authDomain: "keamari-crime-register.firebaseapp.com",
+      projectId: "keamari-crime-register",
+      storageBucket: "keamari-crime-register.firebasestorage.app",
+      messagingSenderId: "43551145149",
+      appId: "1:43551145149:web:73b75398baf11ff6258bd4",
+      measurementId: "G-82SB6GZ4SR"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+    const crimeCollection = collection(db, "crime_register");
+
+    const caseForm = document.getElementById("caseForm");
+    const formStatus = document.getElementById("formStatus");
+    const saveBtn = document.getElementById("saveBtn");
+    const recordsBody = document.getElementById("recordsBody");
+    const searchInput = document.getElementById("searchInput");
+    const statusFilter = document.getElementById("statusFilter");
+
+    let allRecords = [];
+
+    function renderTable() {
+      const term = searchInput.value.trim().toLowerCase();
+      const selectedStatus = statusFilter.value;
+
+      const filtered = allRecords.filter((item) => {
+        const matchesStatus = selectedStatus === "ALL" || item.status === selectedStatus;
+        const haystack = `${item.firNo || ""} ${item.policeStation || ""} ${item.sections || ""} ${item.ioName || ""} ${item.remarks || ""}`.toLowerCase();
+        const matchesSearch = !term || haystack.includes(term);
+        return matchesStatus && matchesSearch;
+      });
+
+      if (filtered.length === 0) {
+        recordsBody.innerHTML = `<tr><td colspan="6" style="text-align: center;">کوئی ریکارڈ نہیں ملا۔</td></tr>`;
+        return;
+      }
+
+      recordsBody.innerHTML = filtered
+        .map(
+          (item) => `
+          <tr>
+            <td><strong>${escapeHtml(item.firNo || "")}</strong></td>
+            <td>${escapeHtml(item.policeStation || "")}</td>
+            <td>${escapeHtml(item.sections || "")}</td>
+            <td>${escapeHtml(item.ioName || "-")}</td>
+            <td><span class="badge">${escapeHtml(item.status || "")}</span></td>
+            <td>${escapeHtml(item.remarks || "-")}</td>
+          </tr>
+        `
+        )
+        .join("");
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    caseForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      saveBtn.disabled = true;
+      formStatus.style.color = "#1d4ed8";
+      formStatus.textContent = "محفوظ کیا جا رہا ہے...";
+
+      try {
+        await addDoc(crimeCollection, {
+          firNo: document.getElementById("firNo").value.trim(),
+          policeStation: document.getElementById("policeStation").value.trim(),
+          sections: document.getElementById("sections").value.trim(),
+          ioName: document.getElementById("ioName").value.trim(),
+          status: document.getElementById("caseStatus").value,
+          remarks: document.getElementById("remarks").value.trim(),
+          createdAt: serverTimestamp()
+        });
+
+        caseForm.reset();
+        formStatus.style.color = "#15803d";
+        formStatus.textContent = "ریکارڈ کامیابی سے محفوظ ہو گیا۔";
+      } catch (err) {
+        console.error(err);
+        formStatus.style.color = "#b91c1c";
+        formStatus.textContent = "محفوظ کرنے میں مسئلہ آیا: " + err.message;
+      } finally {
+        saveBtn.disabled = false;
+      }
+    });
+
+    const q = query(crimeCollection, orderBy("createdAt", "desc"));
+    onSnapshot(
+      q,
+      (snapshot) => {
+        allRecords = snapshot.docs.map((doc) => ({ id: doc.id, ...doc.data() }));
+        renderTable();
+      },
+      (err) => {
+        console.error(err);
+        recordsBody.innerHTML = `<tr><td colspan="6" style="text-align: center; color: #b91c1c;">ڈیٹا لوڈ نہیں ہو سکا۔</td></tr>`;
+      }
+    );
+
+    searchInput.addEventListener("input", renderTable);
+    statusFilter.addEventListener("change", renderTable);
+  </script>
+</body>
+</html>
