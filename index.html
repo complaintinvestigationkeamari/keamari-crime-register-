@@ -1,275 +1,1411 @@
 <!DOCTYPE html>
-<html lang="ur" dir="rtl">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>PSRMS - ڈسٹرکٹ کیماڑی کرائم رجسٹر</title>
+  <meta name="theme-color" content="#023e8a" />
+  <title>PSRMS — Crime Register &amp; Investigation Management (District Keamari)</title>
+
+  <!-- Free Tailwind CSS & Font Awesome -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
   <style>
     :root {
-      --primary: #102a43;
-      --accent: #1d4ed8;
-      --bg: #f0f4f8;
-      --card: #ffffff;
-      --border: #cbd5e1;
-      --text: #0f172a;
-      --muted: #475569;
-    }
-
-    * {
-      box-sizing: border-box;
-      font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Nastaliq Urdu", sans-serif;
+      --psrms-navy: #023e8a;
+      --psrms-blue: #0077b6;
+      --psrms-sky: #0096c7;
     }
 
     body {
-      margin: 0;
-      background: var(--bg);
-      color: var(--text);
-      line-height: 1.6;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: #f1f5f9;
+      color: #0f172a;
+      overflow-x: hidden;
     }
 
-    header {
-      background: var(--primary);
-      color: #fff;
-      padding: 18px 20px;
-      text-align: center;
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
     }
 
-    header h1 {
-      margin: 0;
-      font-size: 1.35rem;
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #e2e8f0;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #0077b6;
+      border-radius: 4px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #023e8a;
     }
 
-    header p {
-      margin: 4px 0 0;
-      font-size: 0.9rem;
-      color: #cbd5e1;
-    }
-
-    .container {
-      max-width: 980px;
-      margin: 20px auto;
-      padding: 0 14px 40px;
-    }
-
-    .card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 18px;
-      margin-bottom: 18px;
-      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.06);
-    }
-
-    .card h2 {
-      margin: 0 0 14px;
-      font-size: 1.1rem;
-      color: var(--primary);
-      border-bottom: 1px solid #e2e8f0;
-      padding-bottom: 8px;
-    }
-
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-      gap: 12px;
-    }
-
-    label {
-      display: block;
-      font-size: 0.88rem;
-      font-weight: 600;
-      margin-bottom: 5px;
-      color: var(--muted);
-    }
-
-    input, select, textarea {
-      width: 100%;
-      padding: 10px 12px;
-      border: 1px solid var(--border);
-      border-radius: 7px;
-      font-size: 0.95rem;
-      background: #fff;
-      color: var(--text);
-    }
-
-    textarea {
-      min-height: 75px;
-      resize: vertical;
-    }
-
-    .actions {
-      margin-top: 14px;
-      display: flex;
-      gap: 10px;
-      flex-wrap: wrap;
-      align-items: center;
-    }
-
-    button {
-      background: var(--accent);
-      color: #fff;
-      border: none;
-      padding: 10px 18px;
-      border-radius: 7px;
-      font-size: 0.95rem;
-      font-weight: 600;
-      cursor: pointer;
-    }
-
-    button:hover {
-      opacity: 0.92;
-    }
-
-    .status {
-      font-size: 0.9rem;
-      font-weight: 600;
-    }
-
-    .toolbar {
-      display: flex;
-      gap: 10px;
-      flex-wrap: wrap;
-      margin-bottom: 14px;
-    }
-
-    .toolbar input, .toolbar select {
-      flex: 1;
-      min-width: 180px;
-    }
-
-    .table-wrap {
-      overflow-x: auto;
-    }
-
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 0.9rem;
-    }
-
-    th, td {
-      border: 1px solid #e2e8f0;
-      padding: 9px 10px;
-      text-align: right;
-      vertical-align: top;
-    }
-
-    th {
-      background: #f8fafc;
-      color: var(--primary);
-      white-space: nowrap;
-    }
-
-    .badge {
-      display: inline-block;
-      padding: 2px 8px;
-      border-radius: 12px;
-      font-size: 0.78rem;
-      font-weight: 600;
-      background: #e0f2fe;
-      color: #0369a1;
+    /* Official Landscape Print Styles for Filtered / Meeting Printouts */
+    @media print {
+      @page {
+        size: A4 landscape;
+        margin: 8mm;
+      }
+      body {
+        background: #ffffff !important;
+        color: #000000 !important;
+        font-size: 8.5pt !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+      .print-only {
+        display: block !important;
+      }
+      .print-wrapper {
+        overflow: visible !important;
+        box-shadow: none !important;
+        border: none !important;
+      }
+      table.register-print-table {
+        width: 100% !important;
+        border-collapse: collapse !important;
+        font-size: 7.5pt !important;
+      }
+      table.register-print-table th,
+      table.register-print-table td {
+        border: 1px solid #334155 !important;
+        padding: 3px 4px !important;
+        color: #000000 !important;
+        background: transparent !important;
+        vertical-align: top;
+      }
+      table.register-print-table th {
+        background-color: #e2e8f0 !important;
+        font-weight: 700 !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+      .print-exclude-row,
+      .print-exclude-col {
+        display: none !important;
+      }
     }
   </style>
 </head>
-<body>
-  <header>
-    <h1>پولیس کرائم رجسٹر و انوسٹی گیشن مینجمنٹ سسٹم (PSRMS)</h1>
-    <p>لیگل برانچ — ڈسٹرکٹ کیماڑی، کراچی</p>
-  </header>
+<body class="min-h-screen flex flex-col">
 
-  <div class="container">
-    <div class="card">
-      <h2>نیا مقدمہ / کیس ریکارڈ درج کریں</h2>
-      <form id="caseForm">
-        <div class="grid">
-          <div>
-            <label for="firNo">ایف آئی آر نمبر (FIR No.)</label>
-            <input type="text" id="firNo" placeholder="مثلاً 145/2026" required />
-          </div>
-          <div>
-            <label for="policeStation">تھانہ (Police Station)</label>
-            <input type="text" id="policeStation" placeholder="تھانے کا نام لکھیں" required />
-          </div>
-          <div>
-            <label for="sections">دفعات (Sections)</label>
-            <input type="text" id="sections" placeholder="مثلاً 392/34 PPC" required />
-          </div>
-          <div>
-            <label for="ioName">تفتیشی افسر (IO Name)</label>
-            <input type="text" id="ioName" placeholder="انوسٹی گیشن آفیسر کا نام" />
-          </div>
-          <div>
-            <label for="caseStatus">موجودہ اسٹیٹس</label>
-            <select id="caseStatus">
-              <option value="Under Investigation">زیرِ تفتیش</option>
-              <option value="Challan Submitted">چالان جمع</option>
-              <option value="Court Trial">عدالت میں زیرِ سماعت</option>
-              <option value="Disposed">نمٹا دیا گیا</option>
-            </select>
-          </div>
-        </div>
-
-        <div style="margin-top: 12px;">
-          <label for="remarks">تفصیل / لیگل نوٹس</label>
-          <textarea id="remarks" placeholder="کیس کی مختصر تفصیل یا پیش رفت لکھیں..."></textarea>
-        </div>
-
-        <div class="actions">
-          <button type="submit" id="saveBtn">ریکارڈ محفوظ کریں</button>
-          <span id="formStatus" class="status"></span>
-        </div>
-      </form>
-    </div>
-
-    <div class="card">
-      <h2>محفوظ شدہ ریکارڈز</h2>
-      <div class="toolbar">
-        <input type="text" id="searchInput" placeholder="FIR نمبر، تھانے یا افسر کے نام سے تلاش کریں..." />
-        <select id="statusFilter">
-          <option value="ALL">تمام اسٹیٹس</option>
-          <option value="Under Investigation">زیرِ تفتیش</option>
-          <option value="Challan Submitted">چالان جمع</option>
-          <option value="Court Trial">عدالت میں زیرِ سماعت</option>
-          <option value="Disposed">نمٹا دیا گیا</option>
-        </select>
+  <!-- Official Print Header (Shown Only During Print) -->
+  <div id="print-banner" class="hidden print-only mb-3 border-b-2 border-slate-900 pb-2">
+    <div class="flex items-center justify-between gap-4">
+      <div>
+        <h1 class="text-base font-extrabold uppercase tracking-wide text-slate-900">
+          SINDH POLICE — OFFICE OF THE SP INVESTIGATION, DISTRICT KEAMARI (SOUTH ZONE, KARACHI)
+        </h1>
+        <p id="print-report-title" class="text-xs font-semibold text-slate-700 mt-0.5">
+          90-Column Crime Register &amp; 14-Day Investigation Disposal Report
+        </p>
       </div>
-
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th>FIR نمبر</th>
-              <th>تھانہ</th>
-              <th>دفعات</th>
-              <th>تفتیشی افسر</th>
-              <th>اسٹیٹس</th>
-              <th>تفصیل</th>
-            </tr>
-          </thead>
-          <tbody id="recordsBody">
-            <tr>
-              <td colspan="6" style="text-align: center;">ریکارڈ لوڈ ہو رہا ہے...</td>
-            </tr>
-          </tbody>
-        </table>
+      <div class="text-right text-xs tabular-nums">
+        <div><strong>Register Year:</strong> <span id="print-meta-year">2026</span></div>
+        <div><strong>Records Printed:</strong> <span id="print-meta-count">0</span></div>
+        <div><strong>Printed On:</strong> <span id="print-meta-date"></span></div>
       </div>
     </div>
   </div>
 
-  <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
-    import {
-      getFirestore,
-      collection,
-      addDoc,
-      query,
-      orderBy,
-      onSnapshot,
-      serverTimestamp
-    } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js";
+  <!-- Top Header & Navigation -->
+  <header class="no-print bg-gradient-to-r from-[#023e8a] via-[#0077b6] to-[#0096c7] text-white shadow-lg sticky top-0 z-40">
+    <div class="max-w-[1680px] mx-auto px-3 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5">
+        <button id="toggle-sidebar-btn" class="p-2.5 rounded-xl bg-white/15 hover:bg-white/25 transition text-white" title="Toggle Register Menu">
+          <i class="fa-solid fa-bars text-base"></i>
+        </button>
+        <div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <h1 class="text-sm sm:text-xl font-extrabold tracking-tight">
+              PSRMS — CRIME REGISTER &amp; INVESTIGATION SYSTEM
+            </h1>
+            <span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-amber-400 text-slate-950">
+              90 Columns • Free Tier
+            </span>
+          </div>
+          <p class="text-[11px] sm:text-xs text-sky-100">
+            Investigation Police District Keamari, South Zone, Karachi • 14-Day Disposal &amp; Continuous Case Progress
+          </p>
+        </div>
+      </div>
 
-    const firebaseConfig = {
+      <div class="flex items-center gap-2 sm:gap-3 flex-wrap">
+        <div class="flex items-center gap-1.5 bg-white/15 border border-white/25 rounded-xl px-2.5 py-1.5">
+          <label for="header-year-select" class="text-xs font-semibold text-sky-100 whitespace-nowrap">Year:</label>
+          <select id="header-year-select" class="bg-[#023e8a] text-white text-xs sm:text-sm font-bold rounded-lg px-2 py-1 border border-sky-300/40 focus:outline-none cursor-pointer tabular-nums"></select>
+          <span id="header-year-badge" class="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-emerald-400 text-slate-950">
+            OPEN
+          </span>
+        </div>
+
+        <button id="open-firestore-modal-btn" class="bg-white/15 hover:bg-white/25 border border-white/25 text-white text-xs font-bold px-3 py-2 rounded-xl flex items-center gap-1.5 transition" title="Configure Firebase Firestore Cloud Sync">
+          <i class="fa-solid fa-cloud-arrow-up"></i>
+          <span class="hidden sm:inline">Firestore Sync</span>
+        </button>
+
+        <button id="install-pwa-btn" class="hidden bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-extrabold px-3 py-2 rounded-xl shadow flex items-center gap-1.5 transition" title="Install App Shortcut on Home Screen">
+          <i class="fa-solid fa-mobile-screen-button"></i>
+          <span>Install App</span>
+        </button>
+
+        <div class="hidden xl:flex items-center gap-2.5 border-l border-white/20 pl-3">
+          <div class="text-right">
+            <div class="text-xs font-bold">Legal &amp; Investigation Branch</div>
+            <div id="header-clock" class="text-[11px] text-sky-100 tabular-nums"></div>
+          </div>
+          <div class="w-9 h-9 rounded-full bg-white p-1 flex items-center justify-center shadow">
+            <svg viewBox="0 0 100 100" class="w-full h-full">
+              <circle cx="50" cy="50" r="46" fill="#023e8a" stroke="#d97706" stroke-width="4" />
+              <circle cx="50" cy="50" r="35" fill="#ffffff" />
+              <polygon points="50,18 58,38 80,38 62,51 69,72 50,59 31,72 38,51 20,38 42,38" fill="#0077b6" />
+              <circle cx="50" cy="48" r="9" fill="#d97706" />
+              <text x="50" y="85" text-anchor="middle" font-size="8.5" font-weight="800" fill="#023e8a">KEAMARI</text>
+            </svg>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Navigation Bar -->
+    <nav class="bg-[#005f99] border-t border-white/15">
+      <div class="max-w-[1680px] mx-auto px-3 sm:px-6 py-1.5 flex flex-wrap items-center justify-between gap-2">
+        <div class="flex flex-wrap items-center gap-1.5">
+          <button data-view="dashboard" class="nav-btn px-3 py-2 rounded-lg text-xs sm:text-sm font-bold bg-white text-[#023e8a] shadow flex items-center gap-1.5 transition">
+            <i class="fa-solid fa-gauge-high"></i>
+            <span>Dashboard</span>
+          </button>
+          <button data-view="register" class="nav-btn px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold text-white hover:bg-white/15 flex items-center gap-1.5 transition">
+            <i class="fa-solid fa-table-list"></i>
+            <span>Crime Register (90 Cols)</span>
+          </button>
+          <button id="top-new-fir-btn" class="px-3 py-2 rounded-lg text-xs sm:text-sm font-bold bg-emerald-500 hover:bg-emerald-600 text-white shadow flex items-center gap-1.5 transition">
+            <i class="fa-solid fa-plus-circle"></i>
+            <span>Register New FIR (Day 1)</span>
+          </button>
+          <button data-view="officers" class="nav-btn px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold text-white hover:bg-white/15 flex items-center gap-1.5 transition">
+            <i class="fa-solid fa-user-check"></i>
+            <span>I/O Case Counts</span>
+          </button>
+          <button data-view="years" class="nav-btn px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold text-white hover:bg-white/15 flex items-center gap-1.5 transition">
+            <i class="fa-solid fa-calendar-days"></i>
+            <span>Year Registers</span>
+          </button>
+        </div>
+
+        <div class="flex items-center gap-2 text-xs">
+          <span id="storage-mode-badge" class="bg-sky-950/60 text-sky-100 px-3 py-1 rounded-full flex items-center gap-1.5">
+            <i class="fa-solid fa-hard-drive text-emerald-300"></i>
+            <span>Connecting Firestore...</span>
+          </span>
+        </div>
+      </div>
+    </nav>
+  </header>
+
+  <!-- Main Workspace -->
+  <div class="flex-1 flex max-w-[1680px] w-full mx-auto relative">
+
+    <!-- Left Collapsible Sidebar -->
+    <aside id="left-sidebar" class="no-print w-64 bg-white border-r border-slate-200 shadow-sm p-4 shrink-0 hidden lg:block">
+      <div class="mb-6">
+        <div class="flex items-center justify-between border-b border-slate-200 pb-2 mb-3">
+          <h2 class="text-xs font-extrabold uppercase tracking-wider text-[#023e8a]">
+            <i class="fa-solid fa-book mr-1.5 text-[#0077b6]"></i>Register Years
+          </h2>
+          <button id="sidebar-add-year-btn" class="text-[11px] font-bold bg-sky-100 hover:bg-sky-200 text-[#023e8a] px-2 py-0.5 rounded-md">
+            + New Year
+          </button>
+        </div>
+        <div id="sidebar-years-list" class="space-y-1.5"></div>
+      </div>
+
+      <div class="mb-6">
+        <h2 class="text-xs font-extrabold uppercase tracking-wider text-[#023e8a] border-b border-slate-200 pb-2 mb-3">
+          <i class="fa-solid fa-clock-rotate-left mr-1.5 text-[#0077b6]"></i>Quick Status Filter
+        </h2>
+        <div class="space-y-1 text-xs">
+          <button onclick="applyQuickStatusFilter('ALL')" class="w-full flex items-center justify-between px-3 py-2 rounded-lg hover:bg-slate-100 font-semibold text-slate-700">
+            <span>Total Registered</span>
+            <span id="sb-cnt-all" class="bg-slate-200 text-slate-800 px-2 py-0.5 rounded-full font-bold tabular-nums">0</span>
+          </button>
+          <button onclick="applyQuickStatusFilter('UNDER_TIME')" class="w-full flex items-center justify-between px-3 py-2 rounded-lg hover:bg-emerald-50 font-semibold text-emerald-800">
+            <span>Under Time (&le; 14d)</span>
+            <span id="sb-cnt-undertime" class="bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-full font-bold tabular-nums">0</span>
+          </button>
+          <button onclick="applyQuickStatusFilter('OVERDUE')" class="w-full flex items-center justify-between px-3 py-2 rounded-lg hover:bg-rose-50 font-semibold text-rose-800">
+            <span>Overdue (&gt; 14d)</span>
+            <span id="sb-cnt-overdue" class="bg-rose-100 text-rose-700 px-2 py-0.5 rounded-full font-bold tabular-nums">0</span>
+          </button>
+          <button onclick="applyQuickStatusFilter('OTHER_DISTRICT')" class="w-full flex items-center justify-between px-3 py-2 rounded-lg hover:bg-purple-50 font-semibold text-purple-800">
+            <span>Other District</span>
+            <span id="sb-cnt-otherdist" class="bg-purple-100 text-purple-800 px-2 py-0.5 rounded-full font-bold tabular-nums">0</span>
+          </button>
+          <button onclick="applyQuickStatusFilter('PENDING')" class="w-full flex items-center justify-between px-3 py-2 rounded-lg hover:bg-amber-50 font-semibold text-amber-800">
+            <span>Pending / In Progress</span>
+            <span id="sb-cnt-pending" class="bg-amber-100 text-amber-800 px-2 py-0.5 rounded-full font-bold tabular-nums">0</span>
+          </button>
+          <button onclick="applyQuickStatusFilter('DISPOSED')" class="w-full flex items-center justify-between px-3 py-2 rounded-lg hover:bg-sky-50 font-semibold text-sky-900">
+            <span>Disposed / Completed</span>
+            <span id="sb-cnt-disposed" class="bg-sky-100 text-sky-900 px-2 py-0.5 rounded-full font-bold tabular-nums">0</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="bg-sky-50 border border-sky-200 rounded-xl p-3 text-[11px] text-slate-700 space-y-1.5">
+        <div class="font-bold text-[#023e8a] flex items-center gap-1.5">
+          <i class="fa-solid fa-unlock-keyhole text-[#0077b6]"></i>
+          <span>Open Investigation Updates</span>
+        </div>
+        <p class="leading-relaxed">
+          Day-1 FIR starts the <strong>14-day disposal timer</strong>. Cases remain editable at any stage so SP approval, challan, prosecution, court dates, and final judgment can be added continuously.
+        </p>
+      </div>
+    </aside>
+
+    <!-- Main View Container -->
+    <main class="flex-1 p-3 sm:p-5 overflow-x-hidden space-y-5">
+
+      <!-- Archived / Closed Year Banner -->
+      <div id="year-closed-banner" class="no-print hidden bg-amber-50 border-l-4 border-amber-500 text-amber-950 rounded-xl p-3.5 shadow-sm flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-2.5 text-xs sm:text-sm">
+          <i class="fa-solid fa-lock text-amber-600 text-lg"></i>
+          <div>
+            <strong>Register Year <span id="banner-closed-year" class="tabular-nums"></span> is Closed / Archived.</strong>
+            <span>New Day-1 FIR entries are paused for this closed year; existing records can still be searched, updated for ongoing progress, printed for meetings, and exported.</span>
+          </div>
+        </div>
+        <button onclick="switchView('years')" class="bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold px-3 py-1.5 rounded-lg">
+          Manage Years
+        </button>
+      </div>
+
+      <!-- ==================== VIEW 1: DASHBOARD ==================== -->
+      <section id="view-dashboard" class="app-view space-y-5">
+        <!-- Top Action & Scope Panel -->
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="text-[11px] font-extrabold uppercase tracking-wider bg-sky-100 text-[#023e8a] px-2.5 py-0.5 rounded-full">
+                Investigation Police • District Keamari
+              </span>
+              <span class="text-xs text-slate-500 tabular-nums">Register Year: <strong id="dash-year-label">2026</strong></span>
+            </div>
+            <h2 class="text-lg sm:text-xl font-extrabold text-[#023e8a] mt-1">
+              Crime Register &amp; 14-Day Disposal Dashboard
+            </h2>
+            <p class="text-xs text-slate-500">
+              Click any dashboard card or quick filter chip below to filter cases and view the register with a Back button to return.
+            </p>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <select id="dash-year-select" class="bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs sm:text-sm font-bold text-slate-900 tabular-nums"></select>
+            <select id="dash-ps-select" class="bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs sm:text-sm font-semibold text-slate-900">
+              <option value="">All Police Stations (Keamari)</option>
+            </select>
+            <button onclick="openNewCaseModal()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-3.5 py-2.5 rounded-xl shadow flex items-center gap-1.5">
+              <i class="fa-solid fa-plus"></i>
+              <span>New FIR</span>
+            </button>
+            <button onclick="openCustomPrintModal()" class="bg-[#0077b6] hover:bg-[#023e8a] text-white text-xs font-bold px-3.5 py-2.5 rounded-xl shadow flex items-center gap-1.5">
+              <i class="fa-solid fa-print"></i>
+              <span>Meeting Print</span>
+            </button>
+            <button onclick="exportCurrentFilteredCSV()" class="bg-slate-700 hover:bg-slate-800 text-white text-xs font-bold px-3.5 py-2.5 rounded-xl shadow flex items-center gap-1.5">
+              <i class="fa-solid fa-file-csv"></i>
+              <span>Export CSV</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- 6 Clickable & Filterable Dashboard Cards -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          <div onclick="applyQuickStatusFilter('ALL')" class="cursor-pointer group bg-white border border-slate-200 hover:border-[#0077b6] rounded-2xl p-4 shadow-sm hover:shadow-md transition">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-extrabold uppercase tracking-wider text-slate-700">TOTAL CASES REGISTERED</span>
+              <span class="w-8 h-8 rounded-lg bg-sky-100 text-[#023e8a] flex items-center justify-center"><i class="fa-solid fa-folder-open"></i></span>
+            </div>
+            <div id="kpi-total" class="text-3xl font-extrabold text-slate-900 mt-2 tabular-nums">0</div>
+            <div class="text-xs font-semibold text-[#0077b6] mt-1.5 group-hover:underline">Click to view all records &rarr;</div>
+          </div>
+
+          <div onclick="applyQuickStatusFilter('UNDER_TIME')" class="cursor-pointer group bg-white border border-slate-200 hover:border-emerald-500 rounded-2xl p-4 shadow-sm hover:shadow-md transition">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-extrabold uppercase tracking-wider text-slate-700">UNDER TIME (IN TIME &le; 14D)</span>
+              <span class="w-8 h-8 rounded-lg bg-emerald-100 text-emerald-700 flex items-center justify-center"><i class="fa-solid fa-clock-check"></i></span>
+            </div>
+            <div id="kpi-undertime" class="text-3xl font-extrabold text-blue-700 mt-2 tabular-nums">0</div>
+            <div class="text-xs font-semibold text-emerald-700 mt-1.5 group-hover:underline">Click to view within 14 days &rarr;</div>
+          </div>
+
+          <div onclick="applyQuickStatusFilter('OVERDUE')" class="cursor-pointer group bg-white border border-slate-200 hover:border-rose-500 rounded-2xl p-4 shadow-sm hover:shadow-md transition">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-extrabold uppercase tracking-wider text-slate-700">OVERDUE CASES (&gt; 14D)</span>
+              <span class="w-8 h-8 rounded-lg bg-rose-100 text-rose-600 flex items-center justify-center"><i class="fa-solid fa-circle-exclamation"></i></span>
+            </div>
+            <div id="kpi-overdue" class="text-3xl font-extrabold text-rose-600 mt-2 tabular-nums">0</div>
+            <div class="text-xs font-semibold text-rose-600 mt-1.5 group-hover:underline">Click to view overdue cases &rarr;</div>
+          </div>
+
+          <div onclick="applyQuickStatusFilter('OTHER_DISTRICT')" class="cursor-pointer group bg-white border border-slate-200 hover:border-purple-500 rounded-2xl p-4 shadow-sm hover:shadow-md transition">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-extrabold uppercase tracking-wider text-slate-700">OTHER DISTRICT / TRANSFERRED</span>
+              <span class="w-8 h-8 rounded-lg bg-purple-100 text-purple-700 flex items-center justify-center"><i class="fa-solid fa-arrow-right-arrow-left"></i></span>
+            </div>
+            <div id="kpi-otherdist" class="text-3xl font-extrabold text-purple-700 mt-2 tabular-nums">0</div>
+            <div class="text-xs font-semibold text-purple-700 mt-1.5 group-hover:underline">Click to view other district cases &rarr;</div>
+          </div>
+
+          <div onclick="applyQuickStatusFilter('PENDING')" class="cursor-pointer group bg-white border border-slate-200 hover:border-amber-500 rounded-2xl p-4 shadow-sm hover:shadow-md transition">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-extrabold uppercase tracking-wider text-slate-700">PENDING / IN PROGRESS</span>
+              <span class="w-8 h-8 rounded-lg bg-amber-100 text-amber-700 flex items-center justify-center"><i class="fa-solid fa-hourglass-half"></i></span>
+            </div>
+            <div id="kpi-pending" class="text-3xl font-extrabold text-amber-600 mt-2 tabular-nums">0</div>
+            <div class="text-xs font-semibold text-amber-700 mt-1.5 group-hover:underline">Click to view active / SP pending &rarr;</div>
+          </div>
+
+          <div onclick="applyQuickStatusFilter('DISPOSED')" class="cursor-pointer group bg-white border border-slate-200 hover:border-sky-600 rounded-2xl p-4 shadow-sm hover:shadow-md transition">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-extrabold uppercase tracking-wider text-slate-700">DISPOSED / COMPLETED</span>
+              <span class="w-8 h-8 rounded-lg bg-sky-100 text-[#023e8a] flex items-center justify-center"><i class="fa-solid fa-gavel"></i></span>
+            </div>
+            <div id="kpi-disposed" class="text-3xl font-extrabold text-emerald-700 mt-2 tabular-nums">0</div>
+            <div class="text-xs font-semibold text-[#0077b6] mt-1.5 group-hover:underline">Click to view challan / disposed &rarr;</div>
+          </div>
+        </div>
+
+        <!-- Clickable Filter Chips Bar -->
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-3.5 flex flex-wrap items-center gap-2 text-xs">
+          <span class="font-bold text-slate-600 mr-1">Quick Chips:</span>
+          <button onclick="applyQuickStatusFilter('ALL')" class="px-3 py-1.5 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold tabular-nums">
+            All (<span id="chip-all">0</span>)
+          </button>
+          <button onclick="applyQuickStatusFilter('UNDER_TIME')" class="px-3 py-1.5 rounded-full bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 font-bold tabular-nums">
+            Under Time (<span id="chip-undertime">0</span>)
+          </button>
+          <button onclick="applyQuickStatusFilter('OVERDUE')" class="px-3 py-1.5 rounded-full bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-bold tabular-nums">
+            Overdue Only (<span id="chip-overdue">0</span>)
+          </button>
+          <button onclick="applyQuickStatusFilter('OTHER_DISTRICT')" class="px-3 py-1.5 rounded-full bg-purple-50 hover:bg-purple-100 text-purple-800 border border-purple-200 font-bold tabular-nums">
+            Other District (<span id="chip-otherdist">0</span>)
+          </button>
+          <button onclick="applyQuickStatusFilter('SP_PENDING')" class="px-3 py-1.5 rounded-full bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 font-bold tabular-nums">
+            SP Office Pending (<span id="chip-sp">0</span>)
+          </button>
+          <button onclick="applyQuickStatusFilter('CHALLAN_COURT')" class="px-3 py-1.5 rounded-full bg-sky-50 hover:bg-sky-100 text-[#023e8a] border border-sky-200 font-bold tabular-nums">
+            Challan / Court (<span id="chip-challan">0</span>)
+          </button>
+        </div>
+
+        <!-- Police Station & I/O Workload Overview -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+          <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-3 mb-3">
+              <h3 class="text-sm sm:text-base font-bold text-[#023e8a]">
+                <i class="fa-solid fa-building-shield mr-1.5 text-[#0077b6]"></i>Police Station Breakdown (Click to Filter)
+              </h3>
+              <button onclick="runPrintJob('FILTERED', null)" class="text-xs font-bold text-[#0077b6] hover:underline">
+                <i class="fa-solid fa-print mr-1"></i>Print
+              </button>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-xs text-left">
+                <thead class="bg-slate-100 text-slate-700">
+                  <tr>
+                    <th class="p-2.5 rounded-l-lg">Police Station</th>
+                    <th class="p-2.5 text-center">Total</th>
+                    <th class="p-2.5 text-center text-emerald-700">Under 14d</th>
+                    <th class="p-2.5 text-center text-rose-600">Overdue</th>
+                    <th class="p-2.5 text-center text-sky-900 rounded-r-lg">Challan/Done</th>
+                  </tr>
+                </thead>
+                <tbody id="dash-ps-tbody" class="divide-y divide-slate-100"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-3 mb-3">
+              <h3 class="text-sm sm:text-base font-bold text-[#023e8a]">
+                <i class="fa-solid fa-user-tie mr-1.5 text-[#0077b6]"></i>I/O Case Counts (Auto-Incremented)
+              </h3>
+              <button onclick="switchView('officers')" class="text-xs font-bold text-[#0077b6] hover:underline">
+                All I/Os &rarr;
+              </button>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-xs text-left">
+                <thead class="bg-slate-100 text-slate-700">
+                  <tr>
+                    <th class="p-2.5 rounded-l-lg">I/O / Sorted I/O</th>
+                    <th class="p-2.5 text-center">Cases</th>
+                    <th class="p-2.5 text-center text-emerald-700">Under 14d</th>
+                    <th class="p-2.5 text-center text-rose-600">Overdue</th>
+                    <th class="p-2.5 text-center text-sky-900 rounded-r-lg">Finalized</th>
+                  </tr>
+                </thead>
+                <tbody id="dash-io-tbody" class="divide-y divide-slate-100"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== VIEW 2: FULL 90-COLUMN CRIME REGISTER ==================== -->
+      <section id="view-register" class="app-view hidden space-y-4">
+
+        <!-- Back Button Bar -->
+        <div class="no-print flex flex-wrap items-center justify-between gap-2 bg-white border border-slate-200 rounded-2xl px-4 py-2.5 shadow-sm">
+          <div class="flex items-center gap-2.5">
+            <button onclick="goBackFromRegister()" class="bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold px-3.5 py-2 rounded-xl flex items-center gap-1.5 shadow-sm">
+              <i class="fa-solid fa-arrow-left"></i>
+              <span>Back to Dashboard</span>
+            </button>
+            <span id="active-filter-indicator" class="text-xs font-bold text-[#023e8a] bg-sky-50 border border-sky-200 px-3 py-1 rounded-full">
+              Showing: All Cases
+            </span>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <button onclick="openNewCaseModal()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-3.5 py-2 rounded-xl flex items-center gap-1.5">
+              <i class="fa-solid fa-plus-circle"></i>
+              <span>New FIR (Day 1)</span>
+            </button>
+            <button onclick="openCustomPrintModal()" class="bg-[#0077b6] hover:bg-[#023e8a] text-white text-xs font-bold px-3.5 py-2 rounded-xl flex items-center gap-1.5">
+              <i class="fa-solid fa-sliders"></i>
+              <span>Meeting / Custom Print (<span id="selected-rows-count-btn" class="tabular-nums">0</span>)</span>
+            </button>
+            <button onclick="runPrintJob('FILTERED', null)" class="bg-slate-700 hover:bg-slate-800 text-white text-xs font-bold px-3.5 py-2 rounded-xl flex items-center gap-1.5">
+              <i class="fa-solid fa-print"></i>
+              <span>Print Filtered</span>
+            </button>
+            <button onclick="exportCurrentFilteredCSV()" class="bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold px-3.5 py-2 rounded-xl flex items-center gap-1.5">
+              <i class="fa-solid fa-file-excel"></i>
+              <span>Export CSV</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Comprehensive Multi-Field Filter Box -->
+        <div class="no-print bg-white rounded-2xl shadow-sm border border-slate-200 p-4 space-y-3 text-xs">
+          <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-2.5">
+            <div>
+              <label class="block font-bold text-slate-600 mb-1">Register Year</label>
+              <select id="flt-year" class="w-full bg-slate-50 border border-slate-300 rounded-lg px-2.5 py-1.5 font-bold tabular-nums"></select>
+            </div>
+            <div>
+              <label class="block font-bold text-slate-600 mb-1">Month</label>
+              <select id="flt-month" class="w-full bg-slate-50 border border-slate-300 rounded-lg px-2.5 py-1.5">
+                <option value="">All Months</option>
+                <option value="01">January</option>
+                <option value="02">February</option>
+                <option value="03">March</option>
+                <option value="04">April</option>
+                <option value="05">May</option>
+                <option value="06">June</option>
+                <option value="07">July</option>
+                <option value="08">August</option>
+                <option value="09">September</option>
+                <option value="10">October</option>
+                <option value="11">November</option>
+                <option value="12">December</option>
+              </select>
+            </div>
+            <div>
+              <label class="block font-bold text-slate-600 mb-1">Sub-Division</label>
+              <select id="flt-subdiv" class="w-full bg-slate-50 border border-slate-300 rounded-lg px-2.5 py-1.5">
+                <option value="">All Sub-Divisions</option>
+                <option value="Keamari Sub-Division">Keamari Sub-Division</option>
+                <option value="Baldia Sub-Division">Baldia Sub-Division</option>
+                <option value="SITE Sub-Division">SITE Sub-Division</option>
+                <option value="Mauripur Sub-Division">Mauripur Sub-Division</option>
+              </select>
+            </div>
+            <div>
+              <label class="block font-bold text-slate-600 mb-1">Police Station</label>
+              <select id="flt-ps" class="w-full bg-slate-50 border border-slate-300 rounded-lg px-2.5 py-1.5">
+                <option value="">All Police Stations</option>
+              </select>
+            </div>
+            <div>
+              <label class="block font-bold text-slate-600 mb-1">Status / 14d Disposal</label>
+              <select id="flt-status" class="w-full bg-slate-50 border border-slate-300 rounded-lg px-2.5 py-1.5 font-semibold">
+                <option value="ALL">All Cases</option>
+                <option value="UNDER_TIME">Under Time (&le; 14 Days)</option>
+                <option value="OVERDUE">Overdue (&gt; 14 Days)</option>
+                <option value="OTHER_DISTRICT">Other District / Transfer</option>
+                <option value="PENDING">Pending / In Progress</option>
+                <option value="SP_PENDING">SP Office Pending</option>
+                <option value="CHALLAN_COURT">Challan / In Court</option>
+                <option value="DISPOSED">Disposed / Completed</option>
+              </select>
+            </div>
+            <div>
+              <label class="block font-bold text-slate-600 mb-1">Crime Head</label>
+              <select id="flt-crime-head" class="w-full bg-slate-50 border border-slate-300 rounded-lg px-2.5 py-1.5">
+                <option value="">All Crime Heads</option>
+                <option value="Narcotics (CNSA)">Narcotics (CNSA)</option>
+                <option value="Sindh Arms Act (SAA)">Sindh Arms Act (SAA)</option>
+                <option value="Robbery / Street Crime">Robbery / Street Crime</option>
+                <option value="Vehicle / Motorcycle Theft">Vehicle / Motorcycle Theft</option>
+                <option value="Murder / Hurt (Person)">Murder / Hurt (Person)</option>
+                <option value="Property / Burglary">Property / Burglary</option>
+                <option value="Fraud / Cheque (489-F)">Fraud / Cheque (489-F)</option>
+                <option value="Gutka / Mawa / Local Laws">Gutka / Mawa / Local Laws</option>
+                <option value="Other Offences">Other Offences</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-2.5">
+            <div>
+              <label class="block font-bold text-slate-600 mb-1">FIR No.</label>
+              <input type="text" id="flt-fir-no" placeholder="e.g. 293/2026" class="w-full bg-slate-50 border border-slate-300 rounded-lg px-2.5 py-1.5 tabular-nums" />
+            </div>
+            <div>
+              <label class="block font-bold text-slate-600 mb-1">I/O Name</label>
+              <input type="text" id="flt-io" list="io-name-datalist" placeholder="e.g. Arshad SI" class="w-full bg-slate-50 border border-slate-300 rounded-lg px-2.5 py-1.5" />
+            </div>
+            <div>
+              <label class="block font-bold text-slate-600 mb-1">Accused / CNIC</label>
+              <input type="text" id="flt-accused" placeholder="Name or CNIC" class="w-full bg-slate-50 border border-slate-300 rounded-lg px-2.5 py-1.5" />
+            </div>
+            <div>
+              <label class="block font-bold text-slate-600 mb-1">Complainant / CNIC</label>
+              <input type="text" id="flt-complainant" placeholder="Name, CNIC or phone" class="w-full bg-slate-50 border border-slate-300 rounded-lg px-2.5 py-1.5" />
+            </div>
+            <div>
+              <label class="block font-bold text-slate-600 mb-1">FIR Date From</label>
+              <input type="date" id="flt-date-from" class="w-full bg-slate-50 border border-slate-300 rounded-lg px-2.5 py-1.5 tabular-nums" />
+            </div>
+            <div>
+              <label class="block font-bold text-slate-600 mb-1">FIR Date To</label>
+              <input type="date" id="flt-date-to" class="w-full bg-slate-50 border border-slate-300 rounded-lg px-2.5 py-1.5 tabular-nums" />
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <input type="text" id="flt-global-search" placeholder="Search across all 90 columns (Sections, District, Recovery, Weapon, Narcotics, Court No., SP Approval, Remarks...)" class="flex-1 min-w-[230px] bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2 text-xs" />
+            <div class="flex items-center gap-2">
+              <button id="select-filtered-btn" class="px-3 py-2 rounded-xl bg-sky-50 hover:bg-sky-100 text-[#023e8a] font-bold">Select Filtered</button>
+              <button id="clear-selection-btn" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold">Clear Selection</button>
+              <button id="flt-reset-btn" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold">Reset Filters</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Visible & Selected Row Counts -->
+        <div class="no-print flex items-center justify-between px-1 text-xs text-slate-600">
+          <div>
+            Matching FIRs: <strong id="register-visible-count" class="text-[#023e8a] text-sm tabular-nums">0</strong>
+            <span class="mx-2">|</span>
+            Selected for Meeting/Custom Print: <strong id="register-selected-count" class="text-emerald-700 tabular-nums">0</strong>
+          </div>
+        </div>
+
+        <!-- Scrollable 90-Column Register Table -->
+        <div class="print-wrapper bg-white rounded-2xl shadow-sm border border-slate-200 overflow-x-auto">
+          <table id="crime-register-table" class="register-print-table w-full text-[11px] text-left border-collapse">
+            <thead>
+              <tr id="register-thead-row" class="bg-[#0077b6] text-white whitespace-nowrap"></tr>
+            </thead>
+            <tbody id="crime-register-tbody" class="divide-y divide-slate-200"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ==================== VIEW 3: I/O WORKLOAD & AUTO COUNT ==================== -->
+      <section id="view-officers" class="app-view hidden space-y-4">
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 flex flex-wrap items-center justify-between gap-4">
+          <div class="flex items-center gap-3">
+            <button onclick="switchView('dashboard')" class="bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold px-3.5 py-2 rounded-xl flex items-center gap-1.5">
+              <i class="fa-solid fa-arrow-left"></i>
+              <span>Back</span>
+            </button>
+            <div>
+              <h2 class="text-base sm:text-xl font-extrabold text-[#023e8a]">
+                I/O Case Counts &amp; Workload — Year <span id="io-view-year" class="tabular-nums">2026</span>
+              </h2>
+              <p class="text-xs text-slate-500">
+                Automatically counts how many cases each Investigation Officer has been assigned as records are added or updated.
+              </p>
+            </div>
+          </div>
+          <div class="flex items-center gap-2 w-full sm:w-auto">
+            <input type="text" id="io-table-search" placeholder="Search I/O name..." class="flex-1 sm:w-64 bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs sm:text-sm" />
+            <button onclick="window.print()" class="bg-[#0077b6] hover:bg-[#023e8a] text-white text-xs font-bold px-3.5 py-2.5 rounded-xl">
+              <i class="fa-solid fa-print mr-1"></i>Print
+            </button>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-x-auto">
+          <table class="w-full text-xs sm:text-sm text-left">
+            <thead class="bg-[#0077b6] text-white">
+              <tr>
+                <th class="p-3 rounded-tl-xl">#</th>
+                <th class="p-3">Investigation Officer (I/O)</th>
+                <th class="p-3">Police Stations</th>
+                <th class="p-3 text-center">Assigned Cases</th>
+                <th class="p-3 text-center">Under 14d</th>
+                <th class="p-3 text-center">Overdue</th>
+                <th class="p-3 text-center">SP Pending</th>
+                <th class="p-3 text-center">Challan/Court</th>
+                <th class="p-3 text-center rounded-tr-xl">Action</th>
+              </tr>
+            </thead>
+            <tbody id="io-workload-tbody" class="divide-y divide-slate-200"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ==================== VIEW 4: YEAR-WISE REGISTERS & ANNUAL CLOSING ==================== -->
+      <section id="view-years" class="app-view hidden space-y-4">
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5">
+          <div class="flex flex-wrap items-center justify-between gap-4 border-b border-slate-100 pb-4 mb-4">
+            <div class="flex items-center gap-3">
+              <button onclick="switchView('dashboard')" class="bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold px-3.5 py-2 rounded-xl flex items-center gap-1.5">
+                <i class="fa-solid fa-arrow-left"></i>
+                <span>Back</span>
+              </button>
+              <div>
+                <h2 class="text-base sm:text-xl font-extrabold text-[#023e8a]">
+                  Year-Wise Crime Registers &amp; Annual Closing
+                </h2>
+                <p class="text-xs text-slate-600 mt-0.5">
+                  Each year has a separate register so a completed year is archived cleanly and a new year starts fresh.
+                </p>
+              </div>
+            </div>
+            <button id="open-rollover-modal-btn" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold px-4 py-2.5 rounded-xl shadow flex items-center gap-2">
+              <i class="fa-solid fa-calendar-plus"></i>
+              <span>Close Year &amp; Start New Year</span>
+            </button>
+          </div>
+
+          <div id="years-management-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <datalist id="io-name-datalist"></datalist>
+
+  <!-- ==================== MODAL 1: 90-COLUMN FIR CREATE / CONTINUOUS UPDATE ==================== -->
+  <div id="case-editor-modal" class="no-print fixed inset-0 bg-slate-900/65 backdrop-blur-sm z-50 hidden items-center justify-center p-2 sm:p-4 overflow-y-auto">
+    <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-6xl max-h-[94vh] flex flex-col overflow-hidden my-auto">
+      <div class="bg-gradient-to-r from-[#023e8a] to-[#0077b6] text-white px-5 py-3.5 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <button type="button" id="back-from-editor-btn" class="bg-white/15 hover:bg-white/25 text-white text-xs font-bold px-3 py-1.5 rounded-lg flex items-center gap-1">
+            <i class="fa-solid fa-arrow-left"></i>
+            <span>Back</span>
+          </button>
+          <div>
+            <h3 id="editor-modal-title" class="text-sm sm:text-lg font-extrabold">Register New FIR (Day-1 Entry)</h3>
+            <p class="text-[11px] text-sky-100">
+              Non-locking form: enter Day-1 FIR details to start the 14-day disposal timer, then update SP approval, challan, court &amp; progress anytime.
+            </p>
+          </div>
+        </div>
+        <button id="close-editor-modal-btn" class="text-white/80 hover:text-white text-xl px-2">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <!-- Live 14-Day & I/O Count Banner -->
+      <div class="bg-sky-50 border-b border-sky-200 px-5 py-2.5 flex flex-wrap items-center justify-between gap-3 text-xs">
+        <div class="flex flex-wrap items-center gap-4">
+          <span><strong>14-Day Due Date:</strong> <span id="live-due-date" class="font-bold text-[#023e8a] tabular-nums">--</span></span>
+          <span><strong>Elapsed:</strong> <span id="live-elapsed-days" class="font-bold tabular-nums">0 days</span></span>
+          <span id="live-disposal-badge" class="px-2.5 py-0.5 rounded-full font-bold">--</span>
+        </div>
+        <span id="live-io-count-pill" class="bg-white border border-sky-300 text-[#023e8a] px-3 py-1 rounded-full font-bold tabular-nums">
+          I/O Case Count: 0
+        </span>
+      </div>
+
+      <!-- 9 Section Tabs -->
+      <div id="form-section-tabs" class="bg-slate-100 border-b border-slate-200 px-4 py-2 flex flex-wrap gap-1.5 text-xs">
+        <button type="button" data-fsec="1" class="fsec-btn px-3 py-1.5 rounded-lg font-bold bg-[#0077b6] text-white">1. FIR &amp; Offence (1-12)</button>
+        <button type="button" data-fsec="2" class="fsec-btn px-3 py-1.5 rounded-lg font-semibold bg-white text-slate-700 hover:bg-slate-200">2. Complainant &amp; Victim (13-20)</button>
+        <button type="button" data-fsec="3" class="fsec-btn px-3 py-1.5 rounded-lg font-semibold bg-white text-slate-700 hover:bg-slate-200">3. I/O Assignment (21-28)</button>
+        <button type="button" data-fsec="4" class="fsec-btn px-3 py-1.5 rounded-lg font-semibold bg-white text-slate-700 hover:bg-slate-200">4. Accused (29-46)</button>
+        <button type="button" data-fsec="5" class="fsec-btn px-3 py-1.5 rounded-lg font-semibold bg-white text-slate-700 hover:bg-slate-200">5. Absconders / PO (47-54)</button>
+        <button type="button" data-fsec="6" class="fsec-btn px-3 py-1.5 rounded-lg font-semibold bg-white text-slate-700 hover:bg-slate-200">6. Recovery (55-64)</button>
+        <button type="button" data-fsec="7" class="fsec-btn px-3 py-1.5 rounded-lg font-semibold bg-white text-slate-700 hover:bg-slate-200">7. Forensic &amp; Labs (65-70)</button>
+        <button type="button" data-fsec="8" class="fsec-btn px-3 py-1.5 rounded-lg font-semibold bg-white text-slate-700 hover:bg-slate-200">8. 14d &amp; SP Approval (71-80)</button>
+        <button type="button" data-fsec="9" class="fsec-btn px-3 py-1.5 rounded-lg font-semibold bg-white text-slate-700 hover:bg-slate-200">9. Court &amp; Outcome (81-90)</button>
+      </div>
+
+      <form id="case-editor-form" class="p-4 sm:p-5 overflow-y-auto flex-1 space-y-4 text-xs">
+        <input type="hidden" id="f-id" />
+
+        <!-- Section 1 (Cols 1-12) -->
+        <div id="fsec-1" class="fsec-panel space-y-3">
+          <h4 class="text-sm font-extrabold text-[#023e8a] border-b border-slate-200 pb-1.5">Section 1: Basic Case &amp; FIR Registration (Columns 1–12)</h4>
+          <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3">
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">Col 1: S # (Serial No.)</label>
+              <input type="text" id="f-col1-serial" placeholder="Auto serial if blank" class="w-full border border-slate-300 rounded-lg px-3 py-2 bg-slate-50 tabular-nums" />
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">Col 2: District / Zone *</label>
+              <input type="text" id="f-col2-district" required value="District Keamari (South Zone, Karachi)" class="w-full border border-slate-300 rounded-lg px-3 py-2" />
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">Col 3: Sub-Division *</label>
+              <select id="f-col3-subdiv" required class="w-full border border-slate-300 rounded-lg px-3 py-2">
+                <option value="Keamari Sub-Division">Keamari Sub-Division</option>
+                <option value="Baldia Sub-Division">Baldia Sub-Division</option>
+                <option value="SITE Sub-Division">SITE Sub-Division</option>
+                <option value="Mauripur Sub-Division">Mauripur Sub-Division</option>
+              </select>
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">Col 4: Police Station (PS) *</label>
+              <select id="f-col4-ps" required class="w-full border border-slate-300 rounded-lg px-3 py-2 font-semibold"></select>
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">Col 5: FIR No. *</label>
+              <input type="text" id="f-col5-firNo" required placeholder="e.g. 293/2026" class="w-full border border-slate-300 rounded-lg px-3 py-2 font-bold tabular-nums" />
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">Col 6: FIR Year *</label>
+              <input type="text" id="f-col6-firYear" required readonly class="w-full border border-slate-300 rounded-lg px-3 py-2 bg-slate-100 font-bold tabular-nums" />
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">Col 7: FIR Date (Starts 14d Timer) *</label>
+              <input type="date" id="f-col7-firDate" required class="w-full border border-sky-400 rounded-lg px-3 py-2 font-bold tabular-nums" />
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">Col 8: FIR Time</label>
+              <input type="time" id="f-col8-firTime" value="04:25" class="w-full border border-slate-300 rounded-lg px-3 py-2 tabular-nums" />
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">Col 9: Date &amp; Time of Occurrence</label>
+              <input type="text" id="f-col9-occurrenceDT" placeholder="e.g. 2026-12-09 03:45 AM" class="w-full border border-slate-300 rounded-lg px-3 py-2 tabular-nums" />
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">Col 10: Place of Occurrence</label>
+              <input type="text" id="f-col10-occurrencePlace" placeholder="Exact location / landmark" class="w-full border border-slate-300 rounded-lg px-3 py-2" />
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">Col 11: Crime Head / Offence *</label>
+              <select id="f-col11-crimeHead" required class="w-full border border-slate-300 rounded-lg px-3 py-2 font-semibold">
+                <option value="Narcotics (CNSA)">Narcotics (CNSA)</option>
+                <option value="Sindh Arms Act (SAA)">Sindh Arms Act (SAA)</option>
+                <option value="Robbery / Street Crime">Robbery / Street Crime</option>
+                <option value="Vehicle / Motorcycle Theft">Vehicle / Motorcycle Theft</option>
+                <option value="Murder / Hurt (Person)">Murder / Hurt (Person)</option>
+                <option value="Property / Burglary">Property / Burglary</option>
+                <option value="Fraud / Cheque (489-F)">Fraud / Cheque (489-F)</option>
+                <option value="Gutka / Mawa / Local Laws">Gutka / Mawa / Local Laws</option>
+                <option value="Other Offences">Other Offences</option>
+              </select>
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">Col 12: Under Sections of Law (U/S) *</label>
+              <input type="text" id="f-col12-sections" required placeholder="e.g. 9(2)3 CNSA / 392 PPC" class="w-full border border-slate-300 rounded-lg px-3 py-2 font-semibold" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Section 2 (Cols 13-20) -->
+        <div id="fsec-2" class="fsec-panel hidden space-y-3">
+          <h4 class="text-sm font-extrabold text-[#023e8a] border-b border-slate-200 pb-1.5">Section 2: Complainant &amp; Victim Information (Columns 13–20)</h4>
+          <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3">
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">Col 13: Complainant Name *</label>
+              <input type="text" id="f-col13-compName" required placeholder="Complainant name" class="w-full border border-slate-300 rounded-lg px-3 py-2" />
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">Col 14: Complainant Father/Husband</label>
+              <input type="text" id="f-col14-compFather" placeholder="Father / Husband name" class="w-full border border-slate-300 rounded-lg px-3 py-2" />
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">Col 15: Complainant CNIC No.</label>
+              <input type="text" id="f-col15-compCnic" placeholder="42401-0000000-0" class="w-full border border-slate-300 rounded-lg px-3 py-2 tabular-nums" />
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">Col 16: Complainant Contact No.</label>
+              <input type="text" id="f-col16-compPhone" placeholder="0300-0000000" class="w-full border border-slate-300 rounded-lg px-3 py-2 tabular-nums" />
+            </div>
+            <div class="sm:col-span-2">
+              <label class="block font-bold text-slate-700 mb-1">Col 17: Complainant Address</label>
+              <input type="text" id="f-col17-compAddress" placeholder="Residential address" class="w-full border border-slate-300 rounded-lg px-3 py-2" />
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">Col 18: Victim / Deceased / Injured</label>
+              <input type="text" id="f-col18-victimName" placeholder="Victim name(s)" class="w-full border border-slate-300 rounded-lg px-3 py-2" />
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">Col 19: Victim Father/Husband</label>
+              <input type="text" id="f-col19-victimFather" placeholder="Victim parent/spouse" class="w-full border border-slate-300 rounded-lg px-3 py-2" />
+            </div>
+            <div class="sm:col-span-2 md:col-span-4">
+              <label class="block font-bold text-slate-700 mb-1">Col 20: Relationship / Medical / Post-Mortem Status</label>
+              <input type="text" id="f-col20-victimRelMedical" placeholder="Relationship, MLC No., or Post-Mortem status" class="w-full border border-slate-300 rounded-lg px-3 py-2" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Section 3 (Cols 21-28) -->
+        <div id="fsec-3" class="fsec-panel hidden space-y-3">
+          <h4 class="text-sm font-extrabold text-[#023e8a] border-b border-slate-200 pb-1.5">Section 3: Investigation Officer (I/O) &amp; Assignment (Columns 21–28)</h4>
+          <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3">
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">Col 21: First I/O Name &amp; Rank *</label>
+              <input type="text" id="f-col21-firstIoName" list="io-name-datalist" required placeholder="e.g. Arshad SI" class="w-full border border-sky-300 rounded-lg px-3 py-2 font-bold" />
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">Col 22: First I/O Belt / Personnel No.</label>
+              <input type="text" id="f-col22-firstIoBelt" placeholder="Belt / P/No." class="w-full border border-slate-300 rounded-lg px-3 py-2 tabular-nums" />
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">Col 23: First I/O Contact No.</label>
+              <input type="text" id="f-col23-firstIoPhone" placeholder="0300-0000000" class="w-full border border-slate-300 rounded-lg px-3 py-2 tabular-nums" />
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">Col 24: Entrustment Date to First I/O</label>
+              <input type="date" id="f-col24-firstIoDate" class="w-full border border-slate-300 rounded-lg px-3 py-2 tabular-nums" />
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">Col 25: Current / Second I/O Name &amp; Rank</label>
+              <input type="text" id="f-col25-currIoName" list="io-name-datalist" placeholder="If transferred" class="w-full border border-slate-300 rounded-lg px-3 py-2" />
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">Col 26: Current I/O Belt No.</label>
+              <input type="text" id="f-col26-currIoBelt" placeholder="Current belt no." class="w-full border border-slate-300 rounded-lg px-3 py-2 tabular-nums" />
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">Col 27: Date of Transfer</label>
+              <input type="date" id="f-col27-transferDate" class="w-full border border-slate-300 rounded-lg px-3 py-2 tabular-nums" />
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">Col 28: Transfer Order / Other District Ref.</label>
+              <input type="text" id="f-col28-transferOrder" placeholder="Order ref. or Other District transfer" class="w-full border border-slate-300 rounded-lg px-3 py-2" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Section 4 (Cols 29-46) -->
+        <div id="fsec-4" class="fsec-panel hidden space-y-3">
+          <h4 class="text-sm font-extrabold text-[#023e8a] border-b border-slate-200 pb-1.5">Section 4: Accused Persons Details (Columns 29–46)</h4>
+          <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3">
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">Col 29: Nominated Accused Count</label>
+              <input type="number" id="f-col29-nomAccused" min="0" value="0" class="w-full border border-slate-300 rounded-lg px-3 py-2 tabular-nums" />
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">Col 30: Unknown Accused Count</label>
+              <input type="number" id="f-col30-unkAccused" min="0" value="0" class="w-full border border-slate-300 rounded-lg px-3 py-2 tabular-nums" />
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">Col 31: Accused Name</label>
+              <input type="text" id="f-col31-accName" placeholder="Accused name(s)" class="w-full border border-slate-300 rounded-lg px-3 py-2" />
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">Col 32: Accused Father Name</label>
+              <input type="text" id="f-col32-accFather" placeholder="Father name" class="w-full border border-slate-300 rounded-lg px-3 py-2" />
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">Col 33: Accused Alias (Urf)</label>
+              <input type="text" id="f-col33-accAlias" placeholder="Alias" class="w-full border border-slate-300 rounded-lg px-3 py-2" />
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">Col 34: Accused CNIC No.</label>
+              <input type="text" id="f-col34-accCnic" placeholder="42401-0000000-0" class="w-full border border-slate-300 rounded-lg px-3 py-2 tabular-nums" />
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">Col 35: Accused Age &amp; Gender</label>
+              <input type="text" id="f-col35-accAgeGender" placeholder="e.g. 28 Yrs / Male" class="w-full border border-slate-300 rounded-lg px-3 py-2" />
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">Col 36: Accused Address / Mohallah</label>
+              <input type="text" id="f-col36-accAddress" placeholder="Address" class="w-full border border-slate-300 rounded-lg px-3 py-2" />
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">Col 37: Accused Status</label>
+              <select id="f-col37-accStatus" class="w-full border border-slate-300 rounded-lg px-3 py-2">
+                <option value="">— Select —</option>
+                <option value="Arrested">Arrested</option>
+                <option value="On Bail">On Bail</option>
+                <option value="Absconder">Absconder</option>
+                <option value="PO (Proclaimed Offender)">PO (Proclaimed Offender)</option>
+                <option value="Discharged u/s 497/169 CrPC">Discharged u/s 497/169 CrPC</option>
+              </select>
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">Col 38: Date of Arrest</label>
+              <input type="date" id="f-col38-arrestDate" class="w-full border border-slate-300 rounded-lg px-3 py-2 tabular-nums" />
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">Col 39: Place of Arrest</label>
+              <input type="text" id="f-col39-arrestPlace" placeholder="Arrest location" class="w-full border border-slate-300 rounded-lg px-3 py-2" />
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">Col 40: Arresting Officer</label>
+              <input type="text" id="f-col40-arrestingOfficer" placeholder="Officer name &amp; rank" class="w-full border border-slate-300 rounded-lg px-3 py-2" />
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">Col 41: Physical Remand Period</label>
+              <input type="text" id="f-col41-remandPeriod" placeholder="From - To" class="w-full border border-slate-300 rounded-lg px-3 py-2 tabular-nums" />
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">Col 42: Sent to Judicial Custody (J/C)</label>
+              <input type="date" id="f-col42-jcDate" class="w-full border border-slate-300 rounded-lg px-3 py-2 tabular-nums" />
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">Col 43: CRO / Fingerprints Status</label>
+              <input type="text" id="f-col43-croStatus" placeholder="CRO / PRS status" class="w-full border border-slate-300 rounded-lg px-3 py-2" />
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">Col 44: Previous FIR History</label>
+              <input type="text" id="f-col44-prevHistory" placeholder="Prior cases if any" class="w-full border border-slate-300 rounded-lg px-3 py-2" />
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">Col 45: Bail Status &amp; Court Name</label>
+              <input type="text" id="f-col45-bailCourt" placeholder="Bail status &amp; court" class="w-full border border-slate-300 rounded-lg px-3 py-2" />
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">Col 46: Date of Bail &amp; Surety</label>
+              <input type="text" id="f-col46-bailSurety" placeholder="Bail date &amp; surety" class="w-full border border-slate-300 rounded-lg px-3 py-2" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Section 5 (Cols 47-54) -->
+        <div id="fsec-5" class="fsec-panel hidden space-y-3">
+          <h4 class="text-sm font-extrabold text-[#023e8a] border-b border-slate-200 pb-1.5">Section 5: Absconders &amp; Proclaimed Offenders u/s 87 &amp; 88 CrPC (Columns 47–54)</h4>
+          <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3">
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">Col 47: Total Absconding</label>
+              <input type="number" id="f-col47-absCount" min="0" value="0" class="w-full border border-slate-300 rounded-lg px-3 py-2 tabular-nums" />
+            </div>
+            <div class="sm:col-span-2 md:col-span-3">
+              <label class="block font-bold text-slate-700 mb-1">Col 48: Names of Absconders</label>
+              <input type="text" id="f-col48-absNames" placeholder="Absconding accused names" class="w-full border border-slate-300 rounded-lg px-3 py-2" />
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">Col 49: Warrant u/s 204 Date</label>
+              <input type="date" id="f-col49-warrant204Date" class="w-full border border-slate-300 rounded-lg px-3 py-2 tabular-nums" />
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">Col 50: Proclamation u/s 87 Date</label>
+              <input type="date" id="f-col50-proc87Date" class="w-full border border-slate-300 rounded-lg px-3 py-2 tabular-nums" />
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">Col 51: Attachment u/s 88 Date</label>
+              <input type="date" id="f-col51-attach88Date" class="w-full border border-slate-300 rounded-lg px-3 py-2 tabular-nums" />
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">Col 52: Declared PO Date</label>
+              <input type="date" id="f-col52-poDate" class="w-full border border-slate-300 rounded-lg px-3 py-2 tabular-nums" />
+            </div>
+            <div class="sm:col-span-2">
+              <label class="block font-bold text-slate-700 mb-1">Col 53: Action Against Sureties</label>
+              <input type="text" id="f-col53-suretyAction" placeholder="Surety notice / u/s 514 CrPC" class="w-full border border-slate-300 rounded-lg px-3 py-2" />
+            </div>
+            <div class="sm:col-span-2">
+              <label class="block font-bold text-slate-700 mb-1">Col 54: PO Arrest Date</label>
+              <input type="date" id="f-col54-poArrestDate" class="w-full border border-slate-300 rounded-lg px-3 py-2 tabular-nums" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Section 6 (Cols 55-64) -->
+        <div id="fsec-6" class="fsec-panel hidden space-y-3">
+          <h4 class="text-sm font-extrabold text-[#023e8a] border-b border-slate-200 pb-1.5">Section 6: Case Property, Seizure &amp; Recovery (Columns 55–64)</h4>
+          <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3">
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">Col 55: Stolen / Robbed Property</label>
+              <input type="text" id="f-col55-stolenNature" placeholder="Nature of property" class="w-full border border-slate-300 rounded-lg px-3 py-2" />
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">Col 56: Stolen Value (PKR)</label>
+              <input type="text" id="f-col56-stolenValue" placeholder="Amount in PKR" class="w-full border border-slate-300 rounded-lg px-3 py-2 tabular-nums" />
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">Col 57: Recovered Property</label>
+              <input type="text" id="f-col57-recDetails" placeholder="Recovered details" class="w-full border border-slate-300 rounded-lg px-3 py-2" />
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">Col 58: Recovered Value (PKR)</label>
+              <input type="text" id="f-col58-recValue" placeholder="Amount in PKR" class="w-full border border-slate-300 rounded-lg px-3 py-2 tabular-nums" />
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">Col 59: Date of Recovery</label>
+              <input type="date" id="f-col59-recDate" class="w-full border border-slate-300 rounded-lg px-3 py-2 tabular-nums" />
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">Col 60: Weapon / Arms &amp; Ammo</label>
+              <input type="text" id="f-col60-weapon" placeholder="Weapon make/caliber &amp; rounds" class="w-full border border-slate-300 rounded-lg px-3 py-2" />
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">Col 61: Narcotics / Contraband</label>
+              <input type="text" id="f-col61-narcotics" placeholder="Weight / quantity" class="w-full border border-slate-300 rounded-lg px-3 py-2" />
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">Col 62: Vehicle / Motorcycle</label>
+              <input type="text" id="f-col62-vehicle" placeholder="Reg / Chassis / Engine No." class="w-full border border-slate-300 rounded-lg px-3 py-2" />
+            </div>
+            <div class="sm:col-span-2">
+              <label class="block font-bold text-slate-700 mb-1">Col 63: Malkhana Entry No. &amp; Date</label>
+              <input type="text" id="f-col63-malkhana" placeholder="Malkhana entry &amp; date" class="w-full border border-slate-300 rounded-lg px-3 py-2" />
+            </div>
+            <div class="sm:col-span-2">
+              <label class="block font-bold text-slate-700 mb-1">Col 64: Superdari Date &amp; Receiver</label>
+              <input type="text" id="f-col64-superdari" placeholder="Superdari order &amp; receiver" class="w-full border border-slate-300 rounded-lg px-3 py-2" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Section 7 (Cols 65-70) -->
+        <div id="fsec-7" class="fsec-panel hidden space-y-3">
+          <h4 class="text-sm font-extrabold text-[#023e8a] border-b border-slate-200 pb-1.5">Section 7: Forensic, Technical &amp; Lab Reports (Columns 65–70)</h4>
+          <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">Col 65: FSL / Ballistic Sent Date</label>
+              <input type="date" id="f-col65-fslSentDate" class="w-full border border-slate-300 rounded-lg px-3 py-2 tabular-nums" />
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">Col 66: FSL / Ballistic Result &amp; Date</label>
+              <input type="text" id="f-col66-fslResult" placeholder="Result &amp; date" class="w-full border border-slate-300 rounded-lg px-3 py-2" />
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">Col 67: Chemical Lab Sent Date</label>
+              <input type="date" id="f-col67-chemSentDate" class="w-full border border-slate-300 rounded-lg px-3 py-2 tabular-nums" />
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">Col 68: Chemical Lab Result &amp; Date</label>
+              <input type="text" id="f-col68-chemResult" placeholder="Result &amp; date" class="w-full border border-slate-300 rounded-lg px-3 py-2" />
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">Col 69: DNA / MLC / Post-Mortem Status</label>
+              <input type="text" id="f-col69-dnaMlcStatus" placeholder="MLC / PM / DNA status" class="w-full border border-slate-300 rounded-lg px-3 py-2" />
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">Col 70: CDR / Geo-Fence / CCTV / NADRA</label>
+              <input type="text" id="f-col70-techStatus" placeholder="Technical investigation status" class="w-full border border-slate-300 rounded-lg px-3 py-2" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Section 8 (Cols 71-80) -->
+        <div id="fsec-8" class="fsec-panel hidden space-y-3">
+          <h4 class="text-sm font-extrabold text-[#023e8a] border-b border-slate-200 pb-1.5">Section 8: 14-Day Disposal &amp; SP Investigation Office Approval (Columns 71–80)</h4>
+          <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3">
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">Col 71: 14-Day Due Date (Auto)</label>
+              <input type="text" id="f-col71-dueDate" readonly class="w-full border border-slate-300 rounded-lg px-3 py-2 bg-slate-100 font-bold tabular-nums" />
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">Col 72: Disposal Status Alert (Auto)</label>
+              <input type="text" id="f-col72-disposalAlert" readonly class="w-full border border-slate-300 rounded-lg px-3 py-2 bg-slate-100 font-bold" />
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">Col 73: Days Elapsed (Auto)</label>
+              <input type="text" id="f-col73-daysElapsed" readonly class="w-full border border-slate-300 rounded-lg px-3 py-2 bg-slate-100 font-bold tabular-nums" />
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">Col 74: File Received at SP Inv. Office</label>
+              <input type="date" id="f-col74-spRecDate" class="w-full border border-sky-300 rounded-lg px-3 py-2 tabular-nums" />
+            </div>
+            <div class="sm:col-span-2">
+              <label class="block font-bold text-slate-700 mb-1">Col 75: Scrutiny / Observation by Reader / Legal</label>
+              <input type="text" id="f-col75-scrutinyObs" placeholder="Scrutiny remarks" class="w-full border border-slate-300 rounded-lg px-3 py-2" />
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">Col 76: Resubmission Date by I/O</label>
+              <input type="date" id="f-col76-resubmitDate" class="w-full border border-slate-300 rounded-lg px-3 py-2 tabular-nums" />
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">Col 77: SP Investigation Approval Date</label>
+              <input type="date" id="f-col77-spApprovalDate" class="w-full border border-emerald-400 rounded-lg px-3 py-2 tabular-nums" />
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">Col 78: Approved Disposal Category</label>
+              <select id="f-col78-disposalCat" class="w-full border border-slate-300 rounded-lg px-3 py-2 font-semibold">
+                <option value="Under Investigation">Under Investigation</option>
+                <option value="Challan">Challan</option>
+                <option value="A-Class">A-Class</option>
+                <option value="B-Class">B-Class</option>
+                <option value="C-Class">C-Class</option>
+                <option value="Cancelled">Cancelled</option>
+                <option value="Transfer">Transfer</option>
+                <option value="Other District">Other District</option>
+              </select>
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">Col 79: Challan / FRT No.</label>
+              <input type="text" id="f-col79-challanNo" placeholder="Challan / FRT no." class="w-full border border-slate-300 rounded-lg px-3 py-2 tabular-nums" />
+            </div>
+            <div class="sm:col-span-2">
+              <label class="block font-bold text-slate-700 mb-1">Col 80: Challan / FRT Cut Date</label>
+              <input type="date" id="f-col80-challanCutDate" class="w-full border border-slate-300 rounded-lg px-3 py-2 tabular-nums" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Section 9 (Cols 81-90) -->
+        <div id="fsec-9" class="fsec-panel hidden space-y-3">
+          <h4 class="text-sm font-extrabold text-[#023e8a] border-b border-slate-200 pb-1.5">Section 9: Prosecution, Court Submission &amp; Final Outcome (Columns 81–90)</h4>
+          <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3">
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">Col 81: Sent to Prosecution Date</label>
+              <input type="date" id="f-col81-prosDate" class="w-full border border-slate-300 rounded-lg px-3 py-2 tabular-nums" />
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">Col 82: Prosecution Clearance Date</label>
+              <input type="date" id="f-col82-prosClearDate" class="w-full border border-slate-300 rounded-lg px-3 py-2 tabular-nums" />
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">Col 83: Submitted in Court Date</label>
+              <input type="date" id="f-col83-courtSubmitDate" class="w-full border border-sky-300 rounded-lg px-3 py-2 tabular-nums" />
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">Col 84: Court Approval / Cognizance</label>
+              <input type="date" id="f-col84-courtApprovalDate" class="w-full border border-emerald-400 rounded-lg px-3 py-2 tabular-nums" />
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">Col 85: Court Name &amp; Case No.</label>
+              <input type="text" id="f-col85-courtCaseNo" placeholder="Court &amp; criminal case no." class="w-full border border-slate-300 rounded-lg px-3 py-2" />
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">Col 86: Trial Stage</label>
+              <input type="text" id="f-col86-trialStage" placeholder="Charge / Evidence / 342 / Arguments" class="w-full border border-slate-300 rounded-lg px-3 py-2" />
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">Col 87: Next Hearing Date</label>
+              <input type="date" id="f-col87-nextHearingDate" class="w-full border border-slate-300 rounded-lg px-3 py-2 tabular-nums" />
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">Col 88: Final Judgment</label>
+              <select id="f-col88-finalJudgment" class="w-full border border-slate-300 rounded-lg px-3 py-2">
+                <option value="">Pending / Under Trial</option>
+                <option value="Convicted">Convicted</option>
+                <option value="Acquitted">Acquitted</option>
+                <option value="Compromised u/s 345 CrPC">Compromised u/s 345 CrPC</option>
+                <option value="Disposed / Finalized">Disposed / Finalized</option>
+              </select>
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">Col 89: Judgment &amp; Sentence Details</label>
+              <input type="text" id="f-col89-judgmentDetails" placeholder="Judgment date &amp; details" class="w-full border border-slate-300 rounded-lg px-3 py-2" />
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">Col 90: Sorted I/O Name (Inv Branch) *</label>
+              <input type="text" id="f-col90-sortedIo" list="io-name-datalist" placeholder="Defaults to I/O if blank" class="w-full border border-sky-300 rounded-lg px-3 py-2 font-bold" />
+            </div>
+          </div>
+
+          <div class="bg-amber-50/70 border border-amber-200 rounded-xl p-3 mt-2">
+            <label class="block font-bold text-amber-950 mb-1">Progress Update Note (Audit Log)</label>
+            <input type="text" id="f-progress-note" placeholder="e.g. SP approval received, challan submitted in court..." class="w-full bg-white border border-amber-300 rounded-lg px-3 py-2" />
+            <div id="editor-history-list" class="mt-2 space-y-1 text-[11px] text-slate-700 max-h-28 overflow-y-auto"></div>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-slate-200">
+          <div class="flex items-center gap-2">
+            <button type="button" id="prev-sec-btn" class="px-3.5 py-2 rounded-xl border border-slate-300 text-slate-700 font-semibold hover:bg-slate-100">
+              &larr; Prev
+            </button>
+            <button type="button" id="next-sec-btn" class="px-3.5 py-2 rounded-xl border border-slate-300 text-slate-700 font-semibold hover:bg-slate-100">
+              Next &rarr;
+            </button>
+          </div>
+          <div class="flex items-center gap-2.5">
+            <button type="button" id="cancel-editor-modal-btn" class="px-4 py-2 rounded-xl border border-slate-300 text-slate-700 font-semibold hover:bg-slate-100">
+              Cancel
+            </button>
+            <button type="submit" class="px-6 py-2.5 rounded-xl bg-[#0077b6] hover:bg-[#023e8a] text-white font-bold shadow-md flex items-center gap-2">
+              <i class="fa-solid fa-floppy-disk"></i>
+              <span>Save FIR &amp; Progress</span>
+            </button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 2: CASE 90-COLUMN INSPECTOR ==================== -->
+  <div id="case-detail-modal" class="no-print fixed inset-0 bg-slate-900/65 backdrop-blur-sm z-50 hidden items-center justify-center p-3 overflow-y-auto">
+    <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-5xl max-h-[92vh] flex flex-col overflow-hidden my-auto">
+      <div class="bg-[#023e8a] text-white px-5 py-3.5 flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5">
+          <button onclick="closeDetailModal()" class="bg-white/15 hover:bg-white/25 text-white text-xs font-bold px-3 py-1.5 rounded-lg flex items-center gap-1">
+            <i class="fa-solid fa-arrow-left"></i>
+            <span>Back</span>
+          </button>
+          <h3 id="detail-modal-title" class="text-sm sm:text-lg font-extrabold">Complete 90-Column Record</h3>
+        </div>
+        <button onclick="closeDetailModal()" class="text-white/80 hover:text-white text-xl px-2"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div id="detail-modal-body" class="p-5 overflow-y-auto space-y-4 text-xs"></div>
+      <div class="bg-slate-50 px-5 py-3 border-t border-slate-200 flex flex-wrap justify-between items-center gap-2">
+        <button onclick="closeDetailModal()" class="px-4 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold text-xs">
+          &larr; Back to Register
+        </button>
+        <button id="detail-edit-btn" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-bold text-xs">
+          <i class="fa-solid fa-pen-to-square mr-1"></i>Update Investigation Progress
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 3: MEETING & CUSTOM PRINT BUILDER ==================== -->
+  <div id="custom-print-modal" class="no-print fixed inset-0 bg-slate-900/65 backdrop-blur-sm z-50 hidden items-center justify-center p-3 overflow-y-auto">
+    <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-2xl overflow-hidden my-auto">
+      <div class="bg-[#023e8a] text-white px-5 py-3.5 flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <button onclick="closeCustomPrintModal()" class="bg-white/15 hover:bg-white/25 text-white text-xs font-bold px-3 py-1.5 rounded-lg flex items-center gap-1">
+            <i class="fa-solid fa-arrow-left"></i>
+            <span>Back</span>
+          </button>
+          <h3 class="text-sm sm:text-base font-extrabold">Meeting &amp; Custom Print Builder</h3>
+        </div>
+        <button onclick="closeCustomPrintModal()" class="text-white/80 hover:text-white text-xl"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="p-5 space-y-4 text-xs">
+        <div>
+          <label class="block font-bold text-slate-800 mb-1.5">Report / Meeting Title</label>
+          <input type="text" id="cprint-title-input" value="SP Investigation Meeting — Crime Register &amp; 14-Day Disposal Brief" class="w-full border border-slate-300 rounded-xl px-3 py-2 font-semibold" />
+        </div>
+
+        <div>
+          <label class="block font-bold text-slate-800 mb-2">1. Select Rows to Print</label>
+          <div class="space-y-2">
+            <label class="flex items-center gap-2 p-2.5 rounded-xl border border-slate-200 cursor-pointer hover:bg-slate-50">
+              <input type="radio" name="printRowScope" value="FILTERED" checked />
+              <span><strong>All Currently Filtered Rows</strong> (<span id="cprint-filtered-cnt" class="font-bold tabular-nums">0</span> rows)</span>
+            </label>
+            <label class="flex items-center gap-2 p-2.5 rounded-xl border border-slate-200 cursor-pointer hover:bg-slate-50">
+              <input type="radio" name="printRowScope" value="SELECTED" />
+              <span><strong>Manually Checked Rows Only</strong> (<span id="cprint-selected-cnt" class="font-bold tabular-nums">0</span> checked)</span>
+            </label>
+          </div>
+        </div>
+
+        <div>
+          <div class="flex items-center justify-between mb-2">
+            <label class="font-bold text-slate-800">2. Select Column Groups / Heads for Meeting</label>
+            <div class="space-x-2">
+              <button type="button" onclick="toggleAllPrintColGroups(true)" class="text-[#0077b6] hover:underline font-semibold">All</button>
+              <button type="button" onclick="toggleAllPrintColGroups(false)" class="text-slate-500 hover:underline">None</button>
+            </div>
+          </div>
+          <div id="print-col-groups-box" class="grid grid-cols-1 sm:grid-cols-2 gap-2 bg-slate-50 p-3 rounded-xl border border-slate-200"></div>
+        </div>
+      </div>
+      <div class="bg-slate-50 px-5 py-3 border-t border-slate-200 flex justify-between items-center gap-2">
+        <button onclick="closeCustomPrintModal()" class="px-4 py-2 rounded-xl border border-slate-300 text-slate-700 font-semibold text-xs">
+          &larr; Back
+        </button>
+        <button id="execute-custom-print-btn" class="px-5 py-2 rounded-xl bg-[#0077b6] hover:bg-[#023e8a] text-white font-bold text-xs shadow">
+          <i class="fa-solid fa-print mr-1"></i>Print Meeting Sheet
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 4: CLOSE YEAR & START NEW YEAR ==================== -->
+  <div id="rollover-modal" class="no-print fixed inset-0 bg-slate-900/65 backdrop-blur-sm z-50 hidden items-center justify-center p-3">
+    <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-md overflow-hidden">
+      <div class="bg-emerald-700 text-white px-5 py-3.5 flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <button onclick="closeRolloverModal()" class="bg-white/15 hover:bg-white/25 text-white text-xs font-bold px-2.5 py-1 rounded-lg">
+            <i class="fa-solid fa-arrow-left"></i>
+          </button>
+          <h3 class="text-sm sm:text-base font-extrabold">Close Year &amp; Start New Register</h3>
+        </div>
+        <button onclick="closeRolloverModal()" class="text-white/80 hover:text-white text-lg"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <form id="rollover-form" class="p-5 space-y-4 text-xs sm:text-sm">
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">New Register Year (e.g. 2027)</label>
+          <input type="number" id="rollover-new-year" min="2020" max="2099" required class="w-full border border-slate-300 rounded-xl px-3 py-2 font-bold tabular-nums" />
+        </div>
+        <label class="flex items-start gap-2.5 bg-amber-50 border border-amber-200 p-3 rounded-xl cursor-pointer text-xs">
+          <input type="checkbox" id="rollover-close-current" checked class="mt-0.5 rounded text-amber-600" />
+          <span class="text-amber-950 leading-relaxed">
+            <strong>Close current year (<span id="rollover-curr-year-span" class="font-bold tabular-nums">2026</span>) register:</strong> Keeps all records of the completed year safely isolated and starts a fresh register for the new year.
+          </span>
+        </label>
+        <div class="flex justify-between items-center gap-2 pt-2">
+          <button type="button" onclick="closeRolloverModal()" class="px-4 py-2 rounded-xl border border-slate-300 text-slate-700 font-semibold text-xs">&larr; Back</button>
+          <button type="submit" class="px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow">
+            Start New Year Register
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 5: FIREBASE FIRESTORE FREE-TIER SETUP ==================== -->
+  <div id="firestore-config-modal" class="no-print fixed inset-0 bg-slate-900/65 backdrop-blur-sm z-50 hidden items-center justify-center p-3 overflow-y-auto">
+    <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-lg overflow-hidden my-auto">
+      <div class="bg-[#023e8a] text-white px-5 py-3.5 flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <button onclick="closeFirestoreModal()" class="bg-white/15 hover:bg-white/25 text-white text-xs font-bold px-2.5 py-1 rounded-lg">
+            <i class="fa-solid fa-arrow-left"></i>
+          </button>
+          <h3 class="text-sm sm:text-base font-extrabold">Firebase Firestore Cloud Sync (Free Tier)</h3>
+        </div>
+        <button onclick="closeFirestoreModal()" class="text-white/80 hover:text-white text-lg"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="p-5 space-y-3 text-xs">
+        <p class="text-slate-600 leading-relaxed">
+          Pre-configured with your <strong>keamari-crime-register</strong> Firebase project. You can update or override the JSON config here if needed, or switch to offline local store.
+        </p>
+        <textarea id="firestore-json-input" rows="7" placeholder='{"apiKey":"...","authDomain":"...","projectId":"...","appId":"..."}' class="w-full border border-slate-300 rounded-xl p-3 font-mono text-[11px] bg-slate-50"></textarea>
+        <div class="flex justify-between items-center pt-2">
+          <button type="button" id="clear-firestore-cfg-btn" class="px-3 py-2 rounded-xl bg-rose-50 text-rose-700 font-bold hover:bg-rose-100">
+            Use Offline Local Store
+          </button>
+          <div class="flex gap-2">
+            <button type="button" onclick="closeFirestoreModal()" class="px-4 py-2 rounded-xl border border-slate-300 font-semibold">&larr; Back</button>
+            <button type="button" id="save-firestore-cfg-btn" class="px-4 py-2 rounded-xl bg-[#0077b6] hover:bg-[#023e8a] text-white font-bold shadow">
+              Save &amp; Connect
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Custom Confirm Modal -->
+  <div id="confirm-dialog-modal" class="no-print fixed inset-0 bg-slate-900/65 backdrop-blur-sm z-50 hidden items-center justify-center p-3">
+    <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-md p-5">
+      <h4 id="cdialog-title" class="text-base font-extrabold text-slate-900 mb-2">Confirm Action</h4>
+      <p id="cdialog-msg" class="text-xs sm:text-sm text-slate-600 mb-5 leading-relaxed"></p>
+      <div class="flex justify-end gap-2">
+        <button id="cdialog-cancel" class="px-4 py-2 rounded-xl border border-slate-300 text-slate-700 text-xs font-semibold hover:bg-slate-100">Back / Cancel</button>
+        <button id="cdialog-ok" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toast-box" class="no-print fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm"></div>
+
+  <!-- Application Module (Firebase Firestore + Analytics + localStorage + PWA) -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAnalytics, isSupported as isAnalyticsSupported } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-analytics.js";
+    import { getFirestore, doc, setDoc, addDoc, updateDoc, deleteDoc, onSnapshot, collection, getDocs } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    const DEFAULT_FIREBASE_CONFIG = {
       apiKey: "AIzaSyAE7nOKoAK6dgyZ0zIhM5XzOkRHThBdDEY",
       authDomain: "keamari-crime-register.firebaseapp.com",
       projectId: "keamari-crime-register",
@@ -279,103 +1415,2001 @@
       measurementId: "G-82SB6GZ4SR"
     };
 
-    const app = initializeApp(firebaseConfig);
-    const db = getFirestore(app);
-    const crimeCollection = collection(db, "crime_register");
+    const POLICE_STATIONS = [
+      "Pak Colony PS",
+      "Jackson PS",
+      "Docks PS",
+      "Mochko PS",
+      "Saeedabad PS",
+      "Baldia Town PS",
+      "Ittehad Town PS",
+      "Mauripur PS",
+      "SITE-A PS",
+      "SITE-B PS",
+      "Madina Colony PS",
+      "Kalri PS"
+    ];
 
-    const caseForm = document.getElementById("caseForm");
-    const formStatus = document.getElementById("formStatus");
-    const saveBtn = document.getElementById("saveBtn");
-    const recordsBody = document.getElementById("recordsBody");
-    const searchInput = document.getElementById("searchInput");
-    const statusFilter = document.getElementById("statusFilter");
+    const COLUMNS_90 = [
+      { col: 1, key: "col1_serial", label: "1. S #", group: "1. FIR & Offence (1-12)" },
+      { col: 2, key: "col2_district", label: "2. District / Zone", group: "1. FIR & Offence (1-12)" },
+      { col: 3, key: "col3_subdiv", label: "3. Sub-Division", group: "1. FIR & Offence (1-12)" },
+      { col: 4, key: "col4_ps", label: "4. Police Station (PS)", group: "1. FIR & Offence (1-12)" },
+      { col: 5, key: "col5_firNo", label: "5. FIR No.", group: "1. FIR & Offence (1-12)" },
+      { col: 6, key: "col6_firYear", label: "6. FIR Year", group: "1. FIR & Offence (1-12)" },
+      { col: 7, key: "col7_firDate", label: "7. FIR Date", group: "1. FIR & Offence (1-12)" },
+      { col: 8, key: "col8_firTime", label: "8. FIR Time", group: "1. FIR & Offence (1-12)" },
+      { col: 9, key: "col9_occurrenceDT", label: "9. Occurrence Date & Time", group: "1. FIR & Offence (1-12)" },
+      { col: 10, key: "col10_occurrencePlace", label: "10. Place of Occurrence", group: "1. FIR & Offence (1-12)" },
+      { col: 11, key: "col11_crimeHead", label: "11. Crime Head", group: "1. FIR & Offence (1-12)" },
+      { col: 12, key: "col12_sections", label: "12. Under Sections (U/S)", group: "1. FIR & Offence (1-12)" },
 
-    let allRecords = [];
+      { col: 13, key: "col13_compName", label: "13. Complainant Name", group: "2. Complainant & Victim (13-20)" },
+      { col: 14, key: "col14_compFather", label: "14. Comp. Father/Husband", group: "2. Complainant & Victim (13-20)" },
+      { col: 15, key: "col15_compCnic", label: "15. Comp. CNIC No.", group: "2. Complainant & Victim (13-20)" },
+      { col: 16, key: "col16_compPhone", label: "16. Comp. Contact No.", group: "2. Complainant & Victim (13-20)" },
+      { col: 17, key: "col17_compAddress", label: "17. Comp. Address", group: "2. Complainant & Victim (13-20)" },
+      { col: 18, key: "col18_victimName", label: "18. Victim / Injured / Deceased", group: "2. Complainant & Victim (13-20)" },
+      { col: 19, key: "col19_victimFather", label: "19. Victim Father/Husband", group: "2. Complainant & Victim (13-20)" },
+      { col: 20, key: "col20_victimRelMedical", label: "20. Relation / MLC / PM Status", group: "2. Complainant & Victim (13-20)" },
 
-    function renderTable() {
-      const term = searchInput.value.trim().toLowerCase();
-      const selectedStatus = statusFilter.value;
+      { col: 21, key: "col21_firstIoName", label: "21. First I/O Name & Rank", group: "3. I/O Assignment (21-28)" },
+      { col: 22, key: "col22_firstIoBelt", label: "22. First I/O Belt No.", group: "3. I/O Assignment (21-28)" },
+      { col: 23, key: "col23_firstIoPhone", label: "23. First I/O Contact", group: "3. I/O Assignment (21-28)" },
+      { col: 24, key: "col24_firstIoDate", label: "24. First I/O Entrust Date", group: "3. I/O Assignment (21-28)" },
+      { col: 25, key: "col25_currIoName", label: "25. Current / 2nd I/O", group: "3. I/O Assignment (21-28)" },
+      { col: 26, key: "col26_currIoBelt", label: "26. Current I/O Belt No.", group: "3. I/O Assignment (21-28)" },
+      { col: 27, key: "col27_transferDate", label: "27. Transfer Date", group: "3. I/O Assignment (21-28)" },
+      { col: 28, key: "col28_transferOrder", label: "28. Transfer / Other Dist. Ref.", group: "3. I/O Assignment (21-28)" },
 
-      const filtered = allRecords.filter((item) => {
-        const matchesStatus = selectedStatus === "ALL" || item.status === selectedStatus;
-        const haystack = `${item.firNo || ""} ${item.policeStation || ""} ${item.sections || ""} ${item.ioName || ""} ${item.remarks || ""}`.toLowerCase();
-        const matchesSearch = !term || haystack.includes(term);
-        return matchesStatus && matchesSearch;
+      { col: 29, key: "col29_nomAccused", label: "29. Nominated Accused", group: "4. Accused Details (29-46)" },
+      { col: 30, key: "col30_unkAccused", label: "30. Unknown Accused", group: "4. Accused Details (29-46)" },
+      { col: 31, key: "col31_accName", label: "31. Accused Name", group: "4. Accused Details (29-46)" },
+      { col: 32, key: "col32_accFather", label: "32. Accused Father Name", group: "4. Accused Details (29-46)" },
+      { col: 33, key: "col33_accAlias", label: "33. Accused Alias (Urf)", group: "4. Accused Details (29-46)" },
+      { col: 34, key: "col34_accCnic", label: "34. Accused CNIC No.", group: "4. Accused Details (29-46)" },
+      { col: 35, key: "col35_accAgeGender", label: "35. Age & Gender", group: "4. Accused Details (29-46)" },
+      { col: 36, key: "col36_accAddress", label: "36. Accused Address", group: "4. Accused Details (29-46)" },
+      { col: 37, key: "col37_accStatus", label: "37. Accused Status", group: "4. Accused Details (29-46)" },
+      { col: 38, key: "col38_arrestDate", label: "38. Date of Arrest", group: "4. Accused Details (29-46)" },
+      { col: 39, key: "col39_arrestPlace", label: "39. Place of Arrest", group: "4. Accused Details (29-46)" },
+      { col: 40, key: "col40_arrestingOfficer", label: "40. Arresting Officer", group: "4. Accused Details (29-46)" },
+      { col: 41, key: "col41_remandPeriod", label: "41. Remand Period", group: "4. Accused Details (29-46)" },
+      { col: 42, key: "col42_jcDate", label: "42. Sent to J/C Date", group: "4. Accused Details (29-46)" },
+      { col: 43, key: "col43_croStatus", label: "43. CRO / Fingerprints", group: "4. Accused Details (29-46)" },
+      { col: 44, key: "col44_prevHistory", label: "44. Previous FIR History", group: "4. Accused Details (29-46)" },
+      { col: 45, key: "col45_bailCourt", label: "45. Bail Status & Court", group: "4. Accused Details (29-46)" },
+      { col: 46, key: "col46_bailSurety", label: "46. Bail Date & Surety", group: "4. Accused Details (29-46)" },
+
+      { col: 47, key: "col47_absCount", label: "47. Absconding Count", group: "5. Absconders / PO (47-54)" },
+      { col: 48, key: "col48_absNames", label: "48. Absconders Names", group: "5. Absconders / PO (47-54)" },
+      { col: 49, key: "col49_warrant204Date", label: "49. Warrant u/s 204 Date", group: "5. Absconders / PO (47-54)" },
+      { col: 50, key: "col50_proc87Date", label: "50. Proc. u/s 87 Date", group: "5. Absconders / PO (47-54)" },
+      { col: 51, key: "col51_attach88Date", label: "51. Attach u/s 88 Date", group: "5. Absconders / PO (47-54)" },
+      { col: 52, key: "col52_poDate", label: "52. Declared PO Date", group: "5. Absconders / PO (47-54)" },
+      { col: 53, key: "col53_suretyAction", label: "53. Surety Action", group: "5. Absconders / PO (47-54)" },
+      { col: 54, key: "col54_poArrestDate", label: "54. PO Arrest Date", group: "5. Absconders / PO (47-54)" },
+
+      { col: 55, key: "col55_stolenNature", label: "55. Stolen Property Nature", group: "6. Property & Recovery (55-64)" },
+      { col: 56, key: "col56_stolenValue", label: "56. Stolen Value (PKR)", group: "6. Property & Recovery (55-64)" },
+      { col: 57, key: "col57_recDetails", label: "57. Recovered Property", group: "6. Property & Recovery (55-64)" },
+      { col: 58, key: "col58_recValue", label: "58. Recovered Value (PKR)", group: "6. Property & Recovery (55-64)" },
+      { col: 59, key: "col59_recDate", label: "59. Recovery Date", group: "6. Property & Recovery (55-64)" },
+      { col: 60, key: "col60_weapon", label: "60. Weapon / Arms", group: "6. Property & Recovery (55-64)" },
+      { col: 61, key: "col61_narcotics", label: "61. Narcotics / Contraband", group: "6. Property & Recovery (55-64)" },
+      { col: 62, key: "col62_vehicle", label: "62. Vehicle Recovered", group: "6. Property & Recovery (55-64)" },
+      { col: 63, key: "col63_malkhana", label: "63. Malkhana Entry & Date", group: "6. Property & Recovery (55-64)" },
+      { col: 64, key: "col64_superdari", label: "64. Superdari Date & Receiver", group: "6. Property & Recovery (55-64)" },
+
+      { col: 65, key: "col65_fslSentDate", label: "65. FSL / Ballistic Sent", group: "7. Forensic & Labs (65-70)" },
+      { col: 66, key: "col66_fslResult", label: "66. FSL Result & Date", group: "7. Forensic & Labs (65-70)" },
+      { col: 67, key: "col67_chemSentDate", label: "67. Chem Lab Sent Date", group: "7. Forensic & Labs (65-70)" },
+      { col: 68, key: "col68_chemResult", label: "68. Chem Result & Date", group: "7. Forensic & Labs (65-70)" },
+      { col: 69, key: "col69_dnaMlcStatus", label: "69. DNA / MLC / PM Status", group: "7. Forensic & Labs (65-70)" },
+      { col: 70, key: "col70_techStatus", label: "70. CDR / CCTV / NADRA", group: "7. Forensic & Labs (65-70)" },
+
+      { col: 71, key: "col71_dueDate", label: "71. 14d Due Date", group: "8. 14d & SP Approval (71-80)" },
+      { col: 72, key: "col72_disposalAlert", label: "72. 14d Disposal Alert", group: "8. 14d & SP Approval (71-80)" },
+      { col: 73, key: "col73_daysElapsed", label: "73. Days Elapsed", group: "8. 14d & SP Approval (71-80)" },
+      { col: 74, key: "col74_spRecDate", label: "74. SP Office Recv Date", group: "8. 14d & SP Approval (71-80)" },
+      { col: 75, key: "col75_scrutinyObs", label: "75. Legal / Scrutiny Obs.", group: "8. 14d & SP Approval (71-80)" },
+      { col: 76, key: "col76_resubmitDate", label: "76. Resubmission Date", group: "8. 14d & SP Approval (71-80)" },
+      { col: 77, key: "col77_spApprovalDate", label: "77. SP Approval Date", group: "8. 14d & SP Approval (71-80)" },
+      { col: 78, key: "col78_disposalCat", label: "78. Disposal Category", group: "8. 14d & SP Approval (71-80)" },
+      { col: 79, key: "col79_challanNo", label: "79. Challan / FRT No.", group: "8. 14d & SP Approval (71-80)" },
+      { col: 80, key: "col80_challanCutDate", label: "80. Challan / FRT Cut Date", group: "8. 14d & SP Approval (71-80)" },
+
+      { col: 81, key: "col81_prosDate", label: "81. Sent to Prosecution", group: "9. Court & Outcome (81-90)" },
+      { col: 82, key: "col82_prosClearDate", label: "82. Prosecution Clearance", group: "9. Court & Outcome (81-90)" },
+      { col: 83, key: "col83_courtSubmitDate", label: "83. Court Submit Date", group: "9. Court & Outcome (81-90)" },
+      { col: 84, key: "col84_courtApprovalDate", label: "84. Court Approval Date", group: "9. Court & Outcome (81-90)" },
+      { col: 85, key: "col85_courtCaseNo", label: "85. Court & Case No.", group: "9. Court & Outcome (81-90)" },
+      { col: 86, key: "col86_trialStage", label: "86. Trial Stage", group: "9. Court & Outcome (81-90)" },
+      { col: 87, key: "col87_nextHearingDate", label: "87. Next Hearing Date", group: "9. Court & Outcome (81-90)" },
+      { col: 88, key: "col88_finalJudgment", label: "88. Final Judgment", group: "9. Court & Outcome (81-90)" },
+      { col: 89, key: "col89_judgmentDetails", label: "89. Judgment & Sentence", group: "9. Court & Outcome (81-90)" },
+      { col: 90, key: "col90_sortedIo", label: "90. Sorted I/O Name (Inv)", group: "9. Court & Outcome (81-90)" }
+    ];
+
+    const LOCAL_STORAGE_KEY = "PSRMS_KEAMARI_90COL_FINAL_V1";
+    const FIRESTORE_CFG_KEY = "PSRMS_KEAMARI_FIRESTORE_CFG_V1";
+
+    let firebaseApp = null;
+    let analyticsInstance = null;
+    let db = null;
+    let useCloudFirestore = false;
+    let casesData = [];
+    let yearsMap = {
+      "2026": { year: "2026", status: "OPEN" },
+      "2025": { year: "2025", status: "CLOSED", closedAt: "2025-12-31" }
+    };
+    let activeYear = "2026";
+    let selectedRowIds = new Set();
+    let currentEditorSection = 1;
+    let activeDetailCaseId = null;
+    let deferredPrompt = null;
+
+    function relDate(offsetDays) {
+      const d = new Date();
+      d.setDate(d.getDate() + offsetDays);
+      return d.toISOString().split("T")[0];
+    }
+
+    function addDays(dateStr, days) {
+      if (!dateStr) return "";
+      const parts = dateStr.split("-");
+      if (parts.length !== 3) return "";
+      const dt = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+      dt.setDate(dt.getDate() + days);
+      const y = dt.getFullYear();
+      const m = String(dt.getMonth() + 1).padStart(2, "0");
+      const day = String(dt.getDate()).padStart(2, "0");
+      return `${y}-${m}-${day}`;
+    }
+
+    function getSeedCases() {
+      return [
+        {
+          id: "seed-1",
+          year: "2026",
+          col1_serial: "1",
+          col2_district: "District Keamari (South Zone, Karachi)",
+          col3_subdiv: "SITE Sub-Division",
+          col4_ps: "Pak Colony PS",
+          col5_firNo: "293/2026",
+          col6_firYear: "2026",
+          col7_firDate: relDate(-4),
+          col8_firTime: "04:25",
+          col9_occurrenceDT: `${relDate(-4)} 03:50 AM`,
+          col10_occurrencePlace: "Near Old Golimar Chowrangi, Pak Colony",
+          col11_crimeHead: "Narcotics (CNSA)",
+          col12_sections: "9(2)3 CNSA",
+          col13_compName: "Ghulam Rabbani ASI",
+          col14_compFather: "Muhammad Siddique",
+          col15_compCnic: "42401-8834120-1",
+          col16_compPhone: "0300-2145987",
+          col17_compAddress: "Pak Colony PS, Karachi",
+          col18_victimName: "State",
+          col19_victimFather: "-",
+          col20_victimRelMedical: "N/A",
+          col21_firstIoName: "Arshad SI",
+          col22_firstIoBelt: "SI-409",
+          col23_firstIoPhone: "0300-9283741",
+          col24_firstIoDate: relDate(-4),
+          col25_currIoName: "",
+          col26_currIoBelt: "",
+          col27_transferDate: "",
+          col28_transferOrder: "",
+          col29_nomAccused: 2,
+          col30_unkAccused: 0,
+          col31_accName: "Kamran s/o Shabbir",
+          col32_accFather: "Shabbir",
+          col33_accAlias: "Kammi",
+          col34_accCnic: "42401-1122334-1",
+          col35_accAgeGender: "27 Yrs / Male",
+          col36_accAddress: "Pak Colony Sector 4",
+          col37_accStatus: "Arrested",
+          col38_arrestDate: relDate(-4),
+          col39_arrestPlace: "Old Golimar Chowrangi",
+          col40_arrestingOfficer: "Ghulam Rabbani ASI",
+          col41_remandPeriod: `${relDate(-4)} to ${relDate(-1)}`,
+          col42_jcDate: relDate(-1),
+          col43_croStatus: "CRO Cleared",
+          col44_prevHistory: "Nil",
+          col45_bailCourt: "ATC / Sessions Keamari",
+          col46_bailSurety: "",
+          col47_absCount: 0,
+          col48_absNames: "",
+          col49_warrant204Date: "",
+          col50_proc87Date: "",
+          col51_attach88Date: "",
+          col52_poDate: "",
+          col53_suretyAction: "",
+          col54_poArrestDate: "",
+          col55_stolenNature: "N/A",
+          col56_stolenValue: "0",
+          col57_recDetails: "1,250g Charas",
+          col58_recValue: "4,500",
+          col59_recDate: relDate(-4),
+          col60_weapon: "Nil",
+          col61_narcotics: "1,250g Charas",
+          col62_vehicle: "Nil",
+          col63_malkhana: "Entry # 88",
+          col64_superdari: "",
+          col65_fslSentDate: "",
+          col66_fslResult: "",
+          col67_chemSentDate: relDate(-3),
+          col68_chemResult: "Awaited",
+          col69_dnaMlcStatus: "N/A",
+          col70_techStatus: "NADRA Verified",
+          col74_spRecDate: relDate(-1),
+          col75_scrutinyObs: "Under scrutiny by Legal Reader",
+          col76_resubmitDate: "",
+          col77_spApprovalDate: "",
+          col78_disposalCat: "Under Investigation",
+          col79_challanNo: "",
+          col80_challanCutDate: "",
+          col81_prosDate: "",
+          col82_prosClearDate: "",
+          col83_courtSubmitDate: "",
+          col84_courtApprovalDate: "",
+          col85_courtCaseNo: "",
+          col86_trialStage: "",
+          col87_nextHearingDate: "",
+          col88_finalJudgment: "",
+          col89_judgmentDetails: "",
+          col90_sortedIo: "Arshad SI",
+          progressLog: [{ at: relDate(-4) + " 05:00", note: "Day-1 FIR registered; 14-day disposal timer started." }]
+        },
+        {
+          id: "seed-2",
+          year: "2026",
+          col1_serial: "2",
+          col2_district: "District Keamari (South Zone, Karachi)",
+          col3_subdiv: "Keamari Sub-Division",
+          col4_ps: "Jackson PS",
+          col5_firNo: "118/2026",
+          col6_firYear: "2026",
+          col7_firDate: relDate(-20),
+          col8_firTime: "16:15",
+          col9_occurrenceDT: `${relDate(-20)} 15:45 PM`,
+          col10_occurrencePlace: "Jackson Market, Keamari",
+          col11_crimeHead: "Vehicle / Motorcycle Theft",
+          col12_sections: "381-A PPC",
+          col13_compName: "Muhammad Saleem",
+          col14_compFather: "Abdul Rehman",
+          col15_compCnic: "42401-5521983-7",
+          col16_compPhone: "0312-8945123",
+          col17_compAddress: "Jackson Market, Keamari",
+          col18_victimName: "Muhammad Saleem",
+          col19_victimFather: "Abdul Rehman",
+          col20_victimRelMedical: "Self",
+          col21_firstIoName: "Arshad SI",
+          col22_firstIoBelt: "SI-409",
+          col23_firstIoPhone: "0300-9283741",
+          col24_firstIoDate: relDate(-20),
+          col25_currIoName: "",
+          col26_currIoBelt: "",
+          col27_transferDate: "",
+          col28_transferOrder: "",
+          col29_nomAccused: 0,
+          col30_unkAccused: 2,
+          col31_accName: "Unknown",
+          col32_accFather: "",
+          col33_accAlias: "",
+          col34_accCnic: "",
+          col35_accAgeGender: "",
+          col36_accAddress: "",
+          col37_accStatus: "Absconder",
+          col38_arrestDate: "",
+          col39_arrestPlace: "",
+          col40_arrestingOfficer: "",
+          col41_remandPeriod: "",
+          col42_jcDate: "",
+          col43_croStatus: "Pending",
+          col44_prevHistory: "",
+          col45_bailCourt: "",
+          col46_bailSurety: "",
+          col47_absCount: 2,
+          col48_absNames: "2 Unknown suspects",
+          col49_warrant204Date: "",
+          col50_proc87Date: "",
+          col51_attach88Date: "",
+          col52_poDate: "",
+          col53_suretyAction: "",
+          col54_poArrestDate: "",
+          col55_stolenNature: "Honda CD-70 Motorcycle",
+          col56_stolenValue: "145,000",
+          col57_recDetails: "Not recovered",
+          col58_recValue: "0",
+          col59_recDate: "",
+          col60_weapon: "Nil",
+          col61_narcotics: "Nil",
+          col62_vehicle: "KMC-4491",
+          col63_malkhana: "",
+          col64_superdari: "",
+          col65_fslSentDate: "",
+          col66_fslResult: "",
+          col67_chemSentDate: "",
+          col68_chemResult: "",
+          col69_dnaMlcStatus: "N/A",
+          col70_techStatus: "CCTV checked",
+          col74_spRecDate: "",
+          col75_scrutinyObs: "Overdue reminder flagged",
+          col76_resubmitDate: "",
+          col77_spApprovalDate: "",
+          col78_disposalCat: "Under Investigation",
+          col79_challanNo: "",
+          col80_challanCutDate: "",
+          col81_prosDate: "",
+          col82_prosClearDate: "",
+          col83_courtSubmitDate: "",
+          col84_courtApprovalDate: "",
+          col85_courtCaseNo: "",
+          col86_trialStage: "",
+          col87_nextHearingDate: "",
+          col88_finalJudgment: "",
+          col89_judgmentDetails: "",
+          col90_sortedIo: "Arshad SI",
+          progressLog: [{ at: relDate(-20) + " 16:30", note: "Day-1 FIR registered; auto-flagged overdue after 14 days." }]
+        },
+        {
+          id: "seed-3",
+          year: "2026",
+          col1_serial: "3",
+          col2_district: "District Keamari (South Zone, Karachi)",
+          col3_subdiv: "Baldia Sub-Division",
+          col4_ps: "Mochko PS",
+          col5_firNo: "85/2026",
+          col6_firYear: "2026",
+          col7_firDate: relDate(-10),
+          col8_firTime: "11:20",
+          col9_occurrenceDT: `${relDate(-10)} 10:50 AM`,
+          col10_occurrencePlace: "Northern Bypass, Mochko",
+          col11_crimeHead: "Sindh Arms Act (SAA)",
+          col12_sections: "SAA 23(i)A",
+          col13_compName: "Zafar Iqbal SIP",
+          col14_compFather: "Muhammad Hanif",
+          col15_compCnic: "42401-3349122-5",
+          col16_compPhone: "0333-4512908",
+          col17_compAddress: "Mochko PS, Karachi",
+          col18_victimName: "State",
+          col19_victimFather: "-",
+          col20_victimRelMedical: "N/A",
+          col21_firstIoName: "Muhammad Mumtaz SI",
+          col22_firstIoBelt: "SI-312",
+          col23_firstIoPhone: "0301-7788990",
+          col24_firstIoDate: relDate(-10),
+          col25_currIoName: "",
+          col26_currIoBelt: "",
+          col27_transferDate: "",
+          col28_transferOrder: "",
+          col29_nomAccused: 1,
+          col30_unkAccused: 0,
+          col31_accName: "Nisar Ahmed",
+          col32_accFather: "Gul Muhammad",
+          col33_accAlias: "Nissu",
+          col34_accCnic: "42401-9988776-3",
+          col35_accAgeGender: "31 Yrs / Male",
+          col36_accAddress: "Mochko Goth",
+          col37_accStatus: "Arrested",
+          col38_arrestDate: relDate(-10),
+          col39_arrestPlace: "Northern Bypass",
+          col40_arrestingOfficer: "Zafar Iqbal SIP",
+          col41_remandPeriod: `${relDate(-10)} to ${relDate(-7)}`,
+          col42_jcDate: relDate(-7),
+          col43_croStatus: "Verified",
+          col44_prevHistory: "Nil",
+          col45_bailCourt: "JM Keamari",
+          col46_bailSurety: "",
+          col47_absCount: 0,
+          col48_absNames: "",
+          col49_warrant204Date: "",
+          col50_proc87Date: "",
+          col51_attach88Date: "",
+          col52_poDate: "",
+          col53_suretyAction: "",
+          col54_poArrestDate: "",
+          col55_stolenNature: "N/A",
+          col56_stolenValue: "0",
+          col57_recDetails: "30-bore pistol + 4 rounds",
+          col58_recValue: "25,000",
+          col59_recDate: relDate(-10),
+          col60_weapon: "30-Bore Pistol + 4 Rounds",
+          col61_narcotics: "Nil",
+          col62_vehicle: "Nil",
+          col63_malkhana: "Entry # 42",
+          col64_superdari: "",
+          col65_fslSentDate: relDate(-8),
+          col66_fslResult: "Matched / Cleared",
+          col67_chemSentDate: "",
+          col68_chemResult: "",
+          col69_dnaMlcStatus: "N/A",
+          col70_techStatus: "Cleared",
+          col74_spRecDate: relDate(-5),
+          col75_scrutinyObs: "Approved by SP Investigation",
+          col76_resubmitDate: relDate(-4),
+          col77_spApprovalDate: relDate(-3),
+          col78_disposalCat: "Challan",
+          col79_challanNo: "Challan # 54/2026",
+          col80_challanCutDate: relDate(-2),
+          col81_prosDate: relDate(-2),
+          col82_prosClearDate: relDate(-1),
+          col83_courtSubmitDate: relDate(-1),
+          col84_courtApprovalDate: relDate(0),
+          col85_courtCaseNo: "Cr. Case # 219/2026",
+          col86_trialStage: "Cognizance Taken",
+          col87_nextHearingDate: relDate(7),
+          col88_finalJudgment: "",
+          col89_judgmentDetails: "",
+          col90_sortedIo: "Muhammad Mumtaz SI",
+          progressLog: [{ at: relDate(-2) + " 14:00", note: "SP approved; challan cut and submitted in court." }]
+        },
+        {
+          id: "seed-4",
+          year: "2026",
+          col1_serial: "4",
+          col2_district: "District Keamari (South Zone, Karachi)",
+          col3_subdiv: "Mauripur Sub-Division",
+          col4_ps: "Mauripur PS",
+          col5_firNo: "142/2026",
+          col6_firYear: "2026",
+          col7_firDate: relDate(-5),
+          col8_firTime: "14:10",
+          col9_occurrenceDT: `${relDate(-5)} 13:00 PM`,
+          col10_occurrencePlace: "Hawkes Bay Road",
+          col11_crimeHead: "Other Offences",
+          col12_sections: "379 PPC (Other District)",
+          col13_compName: "Kamran Ali",
+          col14_compFather: "Nazeer Ahmed",
+          col15_compCnic: "42201-6612398-1",
+          col16_compPhone: "0302-5544112",
+          col17_compAddress: "District South, Karachi",
+          col18_victimName: "Kamran Ali",
+          col19_victimFather: "Nazeer Ahmed",
+          col20_victimRelMedical: "Self",
+          col21_firstIoName: "Tariq Mehmood SI",
+          col22_firstIoBelt: "SI-218",
+          col23_firstIoPhone: "0300-8877665",
+          col24_firstIoDate: relDate(-5),
+          col25_currIoName: "",
+          col26_currIoBelt: "",
+          col27_transferDate: relDate(-2),
+          col28_transferOrder: "Transferred to Other District (South)",
+          col29_nomAccused: 0,
+          col30_unkAccused: 1,
+          col31_accName: "Unknown",
+          col32_accFather: "",
+          col33_accAlias: "",
+          col34_accCnic: "",
+          col35_accAgeGender: "",
+          col36_accAddress: "",
+          col37_accStatus: "",
+          col38_arrestDate: "",
+          col39_arrestPlace: "",
+          col40_arrestingOfficer: "",
+          col41_remandPeriod: "",
+          col42_jcDate: "",
+          col43_croStatus: "",
+          col44_prevHistory: "",
+          col45_bailCourt: "",
+          col46_bailSurety: "",
+          col47_absCount: 0,
+          col48_absNames: "",
+          col49_warrant204Date: "",
+          col50_proc87Date: "",
+          col51_attach88Date: "",
+          col52_poDate: "",
+          col53_suretyAction: "",
+          col54_poArrestDate: "",
+          col55_stolenNature: "Cash / Bag",
+          col56_stolenValue: "40,000",
+          col57_recDetails: "",
+          col58_recValue: "0",
+          col59_recDate: "",
+          col60_weapon: "Nil",
+          col61_narcotics: "Nil",
+          col62_vehicle: "Nil",
+          col63_malkhana: "",
+          col64_superdari: "",
+          col65_fslSentDate: "",
+          col66_fslResult: "",
+          col67_chemSentDate: "",
+          col68_chemResult: "",
+          col69_dnaMlcStatus: "N/A",
+          col70_techStatus: "",
+          col74_spRecDate: "",
+          col75_scrutinyObs: "Jurisdiction pertains to Other District",
+          col76_resubmitDate: "",
+          col77_spApprovalDate: "",
+          col78_disposalCat: "Other District",
+          col79_challanNo: "",
+          col80_challanCutDate: "",
+          col81_prosDate: "",
+          col82_prosClearDate: "",
+          col83_courtSubmitDate: "",
+          col84_courtApprovalDate: "",
+          col85_courtCaseNo: "",
+          col86_trialStage: "",
+          col87_nextHearingDate: "",
+          col88_finalJudgment: "",
+          col89_judgmentDetails: "",
+          col90_sortedIo: "Tariq Mehmood SI",
+          progressLog: [{ at: relDate(-2) + " 11:15", note: "Marked as Other District transfer case." }]
+        },
+        {
+          id: "seed-5",
+          year: "2025",
+          col1_serial: "1",
+          col2_district: "District Keamari (South Zone, Karachi)",
+          col3_subdiv: "Keamari Sub-Division",
+          col4_ps: "Docks PS",
+          col5_firNo: "410/2025",
+          col6_firYear: "2025",
+          col7_firDate: "2025-10-10",
+          col8_firTime: "09:15",
+          col9_occurrenceDT: "2025-10-10 08:40 AM",
+          col10_occurrencePlace: "Main Gate No. 2, Docks",
+          col11_crimeHead: "Robbery / Street Crime",
+          col12_sections: "392/34 PPC",
+          col13_compName: "Tariq Mehmood",
+          col14_compFather: "Bashir Ahmed",
+          col15_compCnic: "42101-7741239-3",
+          col16_compPhone: "0321-9087123",
+          col17_compAddress: "Keamari, Karachi",
+          col18_victimName: "Tariq Mehmood",
+          col19_victimFather: "Bashir Ahmed",
+          col20_victimRelMedical: "Self",
+          col21_firstIoName: "Arshad SI",
+          col22_firstIoBelt: "SI-409",
+          col23_firstIoPhone: "0300-9283741",
+          col24_firstIoDate: "2025-10-10",
+          col25_currIoName: "",
+          col26_currIoBelt: "",
+          col27_transferDate: "",
+          col28_transferOrder: "",
+          col29_nomAccused: 1,
+          col30_unkAccused: 1,
+          col31_accName: "Bilal",
+          col32_accFather: "Haneef",
+          col33_accAlias: "",
+          col34_accCnic: "42401-6655443-2",
+          col35_accAgeGender: "25 Yrs / Male",
+          col36_accAddress: "Docks Area",
+          col37_accStatus: "Arrested",
+          col38_arrestDate: "2025-10-12",
+          col39_arrestPlace: "Docks Road",
+          col40_arrestingOfficer: "Arshad SI",
+          col41_remandPeriod: "2025-10-12 to 2025-10-16",
+          col42_jcDate: "2025-10-16",
+          col43_croStatus: "Verified",
+          col44_prevHistory: "Nil",
+          col45_bailCourt: "Sessions Court Keamari",
+          col46_bailSurety: "",
+          col47_absCount: 1,
+          col48_absNames: "1 Unknown",
+          col49_warrant204Date: "",
+          col50_proc87Date: "",
+          col51_attach88Date: "",
+          col52_poDate: "",
+          col53_suretyAction: "",
+          col54_poArrestDate: "",
+          col55_stolenNature: "Mobile & cash",
+          col56_stolenValue: "95,000",
+          col57_recDetails: "Mobile recovered",
+          col58_recValue: "60,000",
+          col59_recDate: "2025-10-12",
+          col60_weapon: "Nil",
+          col61_narcotics: "Nil",
+          col62_vehicle: "Nil",
+          col63_malkhana: "Entry # 19",
+          col64_superdari: "2025-10-22",
+          col65_fslSentDate: "",
+          col66_fslResult: "",
+          col67_chemSentDate: "",
+          col68_chemResult: "",
+          col69_dnaMlcStatus: "N/A",
+          col70_techStatus: "IMEI traced",
+          col74_spRecDate: "2025-10-17",
+          col75_scrutinyObs: "Cleared",
+          col76_resubmitDate: "",
+          col77_spApprovalDate: "2025-10-19",
+          col78_disposalCat: "Challan",
+          col79_challanNo: "Challan # 188/2025",
+          col80_challanCutDate: "2025-10-20",
+          col81_prosDate: "2025-10-21",
+          col82_prosClearDate: "2025-10-22",
+          col83_courtSubmitDate: "2025-10-23",
+          col84_courtApprovalDate: "2025-10-24",
+          col85_courtCaseNo: "Sessions Case # 91/2025",
+          col86_trialStage: "Decided",
+          col87_nextHearingDate: "",
+          col88_finalJudgment: "Convicted",
+          col89_judgmentDetails: "2025-12-10 — Convicted",
+          col90_sortedIo: "Arshad SI",
+          progressLog: [{ at: "2025-12-10 11:00", note: "Case decided in 2025 register." }]
+        }
+      ];
+    }
+
+    function evaluateCaseStatus(c) {
+      const firDateStr = c.col7_firDate || relDate(0);
+      const dueDateStr = addDays(firDateStr, 14);
+      const start = new Date(firDateStr + "T00:00:00");
+      const now = new Date();
+      now.setHours(0, 0, 0, 0);
+      const daysElapsed = Math.max(0, Math.floor((now - start) / (1000 * 60 * 60 * 24)));
+
+      const isOtherDistrict = Boolean(
+        c.col78_disposalCat === "Other District" ||
+        /other\s*district/i.test(`${c.col28_transferOrder || ""} ${c.col12_sections || ""} ${c.col75_scrutinyObs || ""}`)
+      );
+
+      const isDisposed = Boolean(
+        c.col88_finalJudgment ||
+        ["A-Class", "B-Class", "C-Class", "Cancelled"].includes(c.col78_disposalCat)
+      );
+
+      const isChallanOrCourt = Boolean(
+        !isDisposed &&
+        (c.col80_challanCutDate || c.col83_courtSubmitDate || c.col84_courtApprovalDate || c.col78_disposalCat === "Challan")
+      );
+
+      const isSpPending = Boolean(
+        !isDisposed &&
+        !isChallanOrCourt &&
+        !isOtherDistrict &&
+        c.col74_spRecDate &&
+        !c.col77_spApprovalDate
+      );
+
+      const isFinalizedForClock = isDisposed || isChallanOrCourt || isOtherDistrict;
+      const isOverdue = !isFinalizedForClock && daysElapsed > 14;
+      const isUnderTime = !isFinalizedForClock && daysElapsed <= 14;
+      const isPending = !isDisposed && !isChallanOrCourt && !isOtherDistrict;
+
+      const overdueDays = isOverdue ? daysElapsed - 14 : 0;
+      const remainingDays = isUnderTime ? 14 - daysElapsed : 0;
+
+      let alertLabel = "";
+      if (isOtherDistrict) {
+        alertLabel = "Other District";
+      } else if (isDisposed) {
+        alertLabel = `Disposed (${c.col88_finalJudgment || c.col78_disposalCat})`;
+      } else if (isChallanOrCourt) {
+        alertLabel = c.col83_courtSubmitDate ? "Submitted in Court" : "Challan Cut";
+      } else if (isOverdue) {
+        alertLabel = `OVERDUE (+${overdueDays}d past 14d)`;
+      } else {
+        alertLabel = `Under Time (${remainingDays}d left of 14d)`;
+      }
+
+      return {
+        ...c,
+        col71_dueDate: dueDateStr,
+        col72_disposalAlert: alertLabel,
+        col73_daysElapsed: `${daysElapsed} days`,
+        _meta: {
+          daysElapsed,
+          dueDateStr,
+          isOtherDistrict,
+          isDisposed,
+          isChallanOrCourt,
+          isSpPending,
+          isOverdue,
+          isUnderTime,
+          isPending,
+          overdueDays,
+          remainingDays
+        }
+      };
+    }
+
+    function getActiveYearDataset() {
+      const yrCases = casesData.filter((c) => String(c.year) === String(activeYear));
+      const ioCounts = {};
+      yrCases.forEach((c) => {
+        const ioKey = (c.col90_sortedIo || c.col25_currIoName || c.col21_firstIoName || "Unassigned I/O").trim();
+        ioCounts[ioKey] = (ioCounts[ioKey] || 0) + 1;
+      });
+      const enriched = yrCases.map((c) => {
+        const ev = evaluateCaseStatus(c);
+        const ioKey = (c.col90_sortedIo || c.col25_currIoName || c.col21_firstIoName || "Unassigned I/O").trim();
+        return { ...ev, _ioKey: ioKey, _ioTotalCount: ioCounts[ioKey] || 1 };
+      });
+      return { enriched, ioCounts };
+    }
+
+    function showToast(msg, variant = "info") {
+      const box = document.getElementById("toast-box");
+      const palette = {
+        success: "bg-emerald-700 text-white border-emerald-300",
+        error: "bg-rose-700 text-white border-rose-300",
+        warning: "bg-amber-600 text-white border-amber-200",
+        info: "bg-[#023e8a] text-white border-sky-300"
+      };
+      const el = document.createElement("div");
+      el.className = `${palette[variant] || palette.info} border-l-4 px-4 py-3 rounded-xl shadow-lg text-xs font-semibold flex items-center gap-2 transition-opacity`;
+      el.innerHTML = `<i class="fa-solid fa-circle-info"></i><span>${msg}</span>`;
+      box.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = "0";
+        setTimeout(() => el.remove(), 250);
+      }, 3200);
+    }
+
+    function confirmAction(title, msg) {
+      return new Promise((resolve) => {
+        const modal = document.getElementById("confirm-dialog-modal");
+        document.getElementById("cdialog-title").textContent = title;
+        document.getElementById("cdialog-msg").textContent = msg;
+        modal.classList.remove("hidden");
+        modal.classList.add("flex");
+        const okBtn = document.getElementById("cdialog-ok");
+        const cancelBtn = document.getElementById("cdialog-cancel");
+        const done = (v) => {
+          modal.classList.add("hidden");
+          modal.classList.remove("flex");
+          okBtn.onclick = null;
+          cancelBtn.onclick = null;
+          resolve(v);
+        };
+        okBtn.onclick = () => done(true);
+        cancelBtn.onclick = () => done(false);
+      });
+    }
+
+    function buildStaticStructure() {
+      ["dash-ps-select", "flt-ps", "f-col4-ps"].forEach((id) => {
+        const sel = document.getElementById(id);
+        if (!sel) return;
+        POLICE_STATIONS.forEach((ps) => {
+          const opt = document.createElement("option");
+          opt.value = ps;
+          opt.textContent = ps;
+          sel.appendChild(opt);
+        });
       });
 
-      if (filtered.length === 0) {
-        recordsBody.innerHTML = `<tr><td colspan="6" style="text-align: center;">کوئی ریکارڈ نہیں ملا۔</td></tr>`;
+      const theadRow = document.getElementById("register-thead-row");
+      theadRow.innerHTML = "";
+
+      const cbTh = document.createElement("th");
+      cbTh.className = "p-2.5 text-center print-exclude-col sticky left-0 bg-[#0077b6] z-10";
+      cbTh.innerHTML = `<input type="checkbox" id="master-row-cb" class="rounded cursor-pointer" />`;
+      theadRow.appendChild(cbTh);
+
+      const actTh = document.createElement("th");
+      actTh.className = "p-2.5 text-center print-exclude-col";
+      actTh.textContent = "Actions";
+      theadRow.appendChild(actTh);
+
+      COLUMNS_90.forEach((c) => {
+        const th = document.createElement("th");
+        th.setAttribute("data-col-key", c.key);
+        th.setAttribute("data-col-group", c.group);
+        th.className = "p-2.5 border-l border-white/15 font-bold";
+        th.textContent = c.label;
+        theadRow.appendChild(th);
+      });
+
+      const groups = [...new Set(COLUMNS_90.map((c) => c.group))];
+      const grpBox = document.getElementById("print-col-groups-box");
+      grpBox.innerHTML = "";
+      groups.forEach((g, i) => {
+        const checked = i < 3 || i >= 7;
+        const lbl = document.createElement("label");
+        lbl.className = "flex items-center gap-2 p-1.5 rounded-lg hover:bg-white cursor-pointer";
+        lbl.innerHTML = `<input type="checkbox" value="${g}" class="cprint-grp-cb rounded text-[#0077b6]" ${checked ? "checked" : ""} /><span>${g}</span>`;
+        grpBox.appendChild(lbl);
+      });
+    }
+
+    function saveLocalState() {
+      try {
+        localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify({ casesData, yearsMap, activeYear }));
+      } catch (e) {
+        console.warn("Local storage warning:", e);
+      }
+    }
+
+    function loadLocalState() {
+      try {
+        const raw = localStorage.getItem(LOCAL_STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed.casesData) && parsed.casesData.length > 0) casesData = parsed.casesData;
+          else casesData = getSeedCases();
+          if (parsed.yearsMap && Object.keys(parsed.yearsMap).length > 0) yearsMap = parsed.yearsMap;
+          if (parsed.activeYear) activeYear = String(parsed.activeYear);
+          return;
+        }
+      } catch (e) {
+        console.warn("Local read warning:", e);
+      }
+      casesData = getSeedCases();
+      saveLocalState();
+    }
+
+    function getActiveFirebaseConfig() {
+      try {
+        const saved = localStorage.getItem(FIRESTORE_CFG_KEY);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          if (parsed && parsed.projectId) return parsed;
+        }
+      } catch (e) {
+        console.warn("Saved Firebase config parse warning:", e);
+      }
+      return DEFAULT_FIREBASE_CONFIG;
+    }
+
+    async function connectFirestoreIfConfigured() {
+      const cfg = getActiveFirebaseConfig();
+      if (!cfg || !cfg.projectId) {
+        useCloudFirestore = false;
+        document.getElementById("storage-mode-badge").innerHTML = `<i class="fa-solid fa-hard-drive text-emerald-300"></i><span>Local / Offline Store Active</span>`;
         return;
       }
 
-      recordsBody.innerHTML = filtered
-        .map(
-          (item) => `
-          <tr>
-            <td><strong>${escapeHtml(item.firNo || "")}</strong></td>
-            <td>${escapeHtml(item.policeStation || "")}</td>
-            <td>${escapeHtml(item.sections || "")}</td>
-            <td>${escapeHtml(item.ioName || "-")}</td>
-            <td><span class="badge">${escapeHtml(item.status || "")}</span></td>
-            <td>${escapeHtml(item.remarks || "-")}</td>
-          </tr>
-        `
-        )
-        .join("");
-    }
-
-    function escapeHtml(str) {
-      return String(str)
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;");
-    }
-
-    caseForm.addEventListener("submit", async (e) => {
-      e.preventDefault();
-      saveBtn.disabled = true;
-      formStatus.style.color = "#1d4ed8";
-      formStatus.textContent = "محفوظ کیا جا رہا ہے...";
-
       try {
-        await addDoc(crimeCollection, {
-          firNo: document.getElementById("firNo").value.trim(),
-          policeStation: document.getElementById("policeStation").value.trim(),
-          sections: document.getElementById("sections").value.trim(),
-          ioName: document.getElementById("ioName").value.trim(),
-          status: document.getElementById("caseStatus").value,
-          remarks: document.getElementById("remarks").value.trim(),
-          createdAt: serverTimestamp()
+        firebaseApp = initializeApp(cfg);
+        db = getFirestore(firebaseApp);
+
+        if (cfg.measurementId) {
+          isAnalyticsSupported()
+            .then((supported) => {
+              if (supported) analyticsInstance = getAnalytics(firebaseApp);
+            })
+            .catch(() => {});
+        }
+
+        const casesCol = collection(db, "crime_register");
+        const yearsCol = collection(db, "crime_register_years");
+
+        const snap = await getDocs(casesCol);
+        useCloudFirestore = true;
+        document.getElementById("storage-mode-badge").innerHTML = `<i class="fa-solid fa-cloud-check text-emerald-300"></i><span>Firestore Connected (${cfg.projectId})</span>`;
+
+        if (snap.empty) {
+          for (const yrKey of Object.keys(yearsMap)) {
+            await setDoc(doc(yearsCol, yrKey), yearsMap[yrKey]);
+          }
+          for (const item of getSeedCases()) {
+            const { id, ...rest } = item;
+            await setDoc(doc(casesCol, id), rest);
+          }
+        }
+
+        onSnapshot(
+          yearsCol,
+          (ys) => {
+            const next = {};
+            ys.forEach((d) => {
+              const dt = d.data();
+              const k = String(dt.year || d.id);
+              next[k] = { year: k, status: dt.status || "OPEN", closedAt: dt.closedAt || "" };
+            });
+            if (Object.keys(next).length > 0) {
+              yearsMap = next;
+              if (!yearsMap[activeYear]) activeYear = Object.keys(yearsMap).sort((a, b) => Number(b) - Number(a))[0];
+              saveLocalState();
+              renderAll();
+            }
+          },
+          (err) => {
+            console.error("Firestore years listener:", err);
+          }
+        );
+
+        onSnapshot(
+          casesCol,
+          (cs) => {
+            const list = [];
+            cs.forEach((d) => list.push({ id: d.id, ...d.data() }));
+            if (list.length > 0) {
+              list.sort((a, b) => (b.col7_firDate || "").localeCompare(a.col7_firDate || ""));
+              casesData = list;
+              saveLocalState();
+              renderAll();
+            }
+          },
+          (err) => {
+            console.error("Firestore cases listener:", err);
+            showToast("Firestore read/write restricted; using Local Store backup.", "warning");
+          }
+        );
+      } catch (err) {
+        console.error("Firestore connection fallback:", err);
+        useCloudFirestore = false;
+        document.getElementById("storage-mode-badge").innerHTML = `<i class="fa-solid fa-hard-drive text-amber-300"></i><span>Local Store Active (Check Rules)</span>`;
+        showToast("Firestore sync check failed; continuing with Local Store.", "warning");
+      }
+    }
+
+    function setupPWA() {
+      try {
+        const manifest = {
+          name: "PSRMS Crime Register — District Keamari",
+          short_name: "Keamari Register",
+          start_url: "./",
+          display: "standalone",
+          background_color: "#023e8a",
+          theme_color: "#023e8a",
+          icons: [
+            {
+              src: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='48' fill='%23023e8a'/%3E%3Ctext x='50' y='58' text-anchor='middle' font-size='28' font-weight='bold' fill='%23ffffff'%3EKR%3C/text%3E%3C/svg%3E",
+              sizes: "192x192",
+              type: "image/svg+xml"
+            }
+          ]
+        };
+        const blob = new Blob([JSON.stringify(manifest)], { type: "application/manifest+json" });
+        const link = document.createElement("link");
+        link.rel = "manifest";
+        link.href = URL.createObjectURL(blob);
+        document.head.appendChild(link);
+
+        if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
+          const swCode = `
+            const CACHE = 'psrms-keamari-v1';
+            self.addEventListener('install', (e) => {
+              e.waitUntil(caches.open(CACHE).then((c) => c.addAll(['./'])));
+              self.skipWaiting();
+            });
+            self.addEventListener('fetch', (e) => {
+              if (e.request.method !== 'GET') return;
+              e.respondWith(fetch(e.request).catch(() => caches.match(e.request)));
+            });
+          `;
+          const swBlob = new Blob([swCode], { type: "application/javascript" });
+          navigator.serviceWorker.register(URL.createObjectURL(swBlob)).catch(() => {});
+        }
+      } catch (e) {
+        console.warn("PWA setup notice:", e);
+      }
+
+      window.addEventListener("beforeinstallprompt", (e) => {
+        e.preventDefault();
+        deferredPrompt = e;
+        document.getElementById("install-pwa-btn").classList.remove("hidden");
+      });
+
+      document.getElementById("install-pwa-btn").addEventListener("click", async () => {
+        if (deferredPrompt) {
+          deferredPrompt.prompt();
+          await deferredPrompt.userChoice;
+          deferredPrompt = null;
+          document.getElementById("install-pwa-btn").classList.add("hidden");
+        } else {
+          showToast("On mobile browser menu, tap 'Add to Home Screen' to save as an app.", "info");
+        }
+      });
+    }
+
+    function updateClock() {
+      const now = new Date();
+      const el = document.getElementById("header-clock");
+      if (el) {
+        el.textContent = now.toLocaleString("en-GB", { day: "2-digit", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" });
+      }
+    }
+
+    function renderAll() {
+      syncYearUI();
+      const { enriched, ioCounts } = getActiveYearDataset();
+      populateIODatalist(ioCounts);
+      renderDashboard(enriched);
+      renderRegisterTable(enriched);
+      renderOfficersTable(enriched);
+      renderYearsView();
+    }
+
+    function syncYearUI() {
+      const sortedYears = Object.keys(yearsMap).sort((a, b) => Number(b) - Number(a));
+      ["header-year-select", "dash-year-select", "flt-year"].forEach((id) => {
+        const sel = document.getElementById(id);
+        if (!sel) return;
+        sel.innerHTML = "";
+        sortedYears.forEach((yr) => {
+          const st = yearsMap[yr]?.status === "CLOSED" ? "CLOSED" : "OPEN";
+          const opt = document.createElement("option");
+          opt.value = yr;
+          opt.textContent = `${yr} (${st})`;
+          if (yr === activeYear) opt.selected = true;
+          sel.appendChild(opt);
+        });
+      });
+
+      const isClosed = yearsMap[activeYear]?.status === "CLOSED";
+      const badge = document.getElementById("header-year-badge");
+      badge.textContent = isClosed ? "CLOSED" : "OPEN";
+      badge.className = isClosed
+        ? "text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-amber-400 text-slate-950"
+        : "text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-emerald-400 text-slate-950";
+
+      document.getElementById("dash-year-label").textContent = activeYear;
+      document.getElementById("io-view-year").textContent = activeYear;
+
+      const banner = document.getElementById("year-closed-banner");
+      if (isClosed) {
+        banner.classList.remove("hidden");
+        document.getElementById("banner-closed-year").textContent = activeYear;
+      } else {
+        banner.classList.add("hidden");
+      }
+
+      const sbList = document.getElementById("sidebar-years-list");
+      sbList.innerHTML = "";
+      sortedYears.forEach((yr) => {
+        const st = yearsMap[yr]?.status === "CLOSED" ? "CLOSED" : "OPEN";
+        const count = casesData.filter((c) => String(c.year) === yr).length;
+        const active = yr === activeYear;
+        const btn = document.createElement("button");
+        btn.className = `w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs transition ${
+          active ? "bg-[#0077b6] text-white font-bold shadow-sm" : "bg-slate-50 hover:bg-slate-100 text-slate-700 font-semibold"
+        }`;
+        btn.innerHTML = `
+          <span class="flex items-center gap-1.5 tabular-nums">
+            <i class="fa-solid ${st === "CLOSED" ? "fa-lock text-amber-300" : "fa-folder-open"}"></i>
+            <span>Year ${yr}</span>
+          </span>
+          <span class="px-2 py-0.5 rounded-full text-[10px] font-bold tabular-nums ${active ? "bg-white/20 text-white" : "bg-slate-200 text-slate-800"}">${count}</span>
+        `;
+        btn.onclick = () => selectRegisterYear(yr);
+        sbList.appendChild(btn);
+      });
+    }
+
+    function selectRegisterYear(yr) {
+      activeYear = String(yr);
+      selectedRowIds.clear();
+      saveLocalState();
+      renderAll();
+      showToast(`Switched to Register Year ${activeYear}`, "info");
+    }
+
+    function populateIODatalist(ioCounts) {
+      const dl = document.getElementById("io-name-datalist");
+      dl.innerHTML = "";
+      Object.keys(ioCounts)
+        .sort()
+        .forEach((name) => {
+          const opt = document.createElement("option");
+          opt.value = name;
+          opt.label = `${name} (${ioCounts[name]} cases)`;
+          dl.appendChild(opt);
+        });
+    }
+
+    function renderDashboard(enriched) {
+      const psScope = document.getElementById("dash-ps-select").value;
+      const scoped = psScope ? enriched.filter((c) => c.col4_ps === psScope) : enriched;
+
+      const total = scoped.length;
+      const underTime = scoped.filter((c) => c._meta.isUnderTime).length;
+      const overdue = scoped.filter((c) => c._meta.isOverdue).length;
+      const otherDist = scoped.filter((c) => c._meta.isOtherDistrict).length;
+      const pending = scoped.filter((c) => c._meta.isPending).length;
+      const disposed = scoped.filter((c) => c._meta.isDisposed || c._meta.isChallanOrCourt).length;
+      const spPending = scoped.filter((c) => c._meta.isSpPending).length;
+      const challanCourt = scoped.filter((c) => c._meta.isChallanOrCourt).length;
+
+      document.getElementById("kpi-total").textContent = total;
+      document.getElementById("kpi-undertime").textContent = underTime;
+      document.getElementById("kpi-overdue").textContent = overdue;
+      document.getElementById("kpi-otherdist").textContent = otherDist;
+      document.getElementById("kpi-pending").textContent = pending;
+      document.getElementById("kpi-disposed").textContent = disposed;
+
+      document.getElementById("chip-all").textContent = total;
+      document.getElementById("chip-undertime").textContent = underTime;
+      document.getElementById("chip-overdue").textContent = overdue;
+      document.getElementById("chip-otherdist").textContent = otherDist;
+      document.getElementById("chip-sp").textContent = spPending;
+      document.getElementById("chip-challan").textContent = challanCourt;
+
+      document.getElementById("sb-cnt-all").textContent = enriched.length;
+      document.getElementById("sb-cnt-undertime").textContent = enriched.filter((c) => c._meta.isUnderTime).length;
+      document.getElementById("sb-cnt-overdue").textContent = enriched.filter((c) => c._meta.isOverdue).length;
+      document.getElementById("sb-cnt-otherdist").textContent = enriched.filter((c) => c._meta.isOtherDistrict).length;
+      document.getElementById("sb-cnt-pending").textContent = enriched.filter((c) => c._meta.isPending).length;
+      document.getElementById("sb-cnt-disposed").textContent = enriched.filter((c) => c._meta.isDisposed || c._meta.isChallanOrCourt).length;
+
+      const psStats = {};
+      POLICE_STATIONS.forEach((ps) => (psStats[ps] = { total: 0, under: 0, over: 0, done: 0 }));
+      scoped.forEach((c) => {
+        const ps = c.col4_ps || "Other PS";
+        if (!psStats[ps]) psStats[ps] = { total: 0, under: 0, over: 0, done: 0 };
+        psStats[ps].total++;
+        if (c._meta.isUnderTime) psStats[ps].under++;
+        if (c._meta.isOverdue) psStats[ps].over++;
+        if (c._meta.isChallanOrCourt || c._meta.isDisposed) psStats[ps].done++;
+      });
+
+      const psTbody = document.getElementById("dash-ps-tbody");
+      psTbody.innerHTML = "";
+      Object.entries(psStats)
+        .filter(([, s]) => s.total > 0)
+        .sort((a, b) => b[1].total - a[1].total)
+        .forEach(([ps, s]) => {
+          const tr = document.createElement("tr");
+          tr.className = "hover:bg-sky-50 cursor-pointer transition";
+          tr.innerHTML = `
+            <td class="p-2.5 font-bold text-slate-800">${ps}</td>
+            <td class="p-2.5 text-center font-extrabold tabular-nums">${s.total}</td>
+            <td class="p-2.5 text-center font-bold text-emerald-700 tabular-nums">${s.under}</td>
+            <td class="p-2.5 text-center font-bold text-rose-600 tabular-nums">${s.over}</td>
+            <td class="p-2.5 text-center font-bold text-sky-900 tabular-nums">${s.done}</td>
+          `;
+          tr.onclick = () => {
+            resetAllFilters(false);
+            document.getElementById("flt-ps").value = ps;
+            switchView("register");
+          };
+          psTbody.appendChild(tr);
         });
 
-        caseForm.reset();
-        formStatus.style.color = "#15803d";
-        formStatus.textContent = "ریکارڈ کامیابی سے محفوظ ہو گیا۔";
+      const ioStats = {};
+      scoped.forEach((c) => {
+        const io = c._ioKey;
+        if (!ioStats[io]) ioStats[io] = { total: 0, under: 0, over: 0, fin: 0 };
+        ioStats[io].total++;
+        if (c._meta.isUnderTime) ioStats[io].under++;
+        if (c._meta.isOverdue) ioStats[io].over++;
+        if (c._meta.isChallanOrCourt || c._meta.isDisposed) ioStats[io].fin++;
+      });
+
+      const ioTbody = document.getElementById("dash-io-tbody");
+      ioTbody.innerHTML = "";
+      Object.entries(ioStats)
+        .sort((a, b) => b[1].total - a[1].total)
+        .slice(0, 7)
+        .forEach(([io, s]) => {
+          const tr = document.createElement("tr");
+          tr.className = "hover:bg-sky-50 cursor-pointer transition";
+          tr.innerHTML = `
+            <td class="p-2.5 font-bold text-[#023e8a]">${io}</td>
+            <td class="p-2.5 text-center"><span class="bg-sky-100 text-[#023e8a] px-2.5 py-0.5 rounded-full font-extrabold tabular-nums">${s.total}</span></td>
+            <td class="p-2.5 text-center font-bold text-emerald-700 tabular-nums">${s.under}</td>
+            <td class="p-2.5 text-center font-bold text-rose-600 tabular-nums">${s.over}</td>
+            <td class="p-2.5 text-center font-bold text-sky-900 tabular-nums">${s.fin}</td>
+          `;
+          tr.onclick = () => {
+            resetAllFilters(false);
+            document.getElementById("flt-io").value = io;
+            switchView("register");
+          };
+          ioTbody.appendChild(tr);
+        });
+    }
+
+    function getFilteredRegisterRows(enriched) {
+      const month = document.getElementById("flt-month").value;
+      const subdiv = document.getElementById("flt-subdiv").value;
+      const ps = document.getElementById("flt-ps").value;
+      const status = document.getElementById("flt-status").value;
+      const crimeHead = document.getElementById("flt-crime-head").value;
+      const firNo = document.getElementById("flt-fir-no").value.trim().toLowerCase();
+      const io = document.getElementById("flt-io").value.trim().toLowerCase();
+      const accused = document.getElementById("flt-accused").value.trim().toLowerCase();
+      const complainant = document.getElementById("flt-complainant").value.trim().toLowerCase();
+      const dateFrom = document.getElementById("flt-date-from").value;
+      const dateTo = document.getElementById("flt-date-to").value;
+      const q = document.getElementById("flt-global-search").value.trim().toLowerCase();
+
+      return enriched.filter((c) => {
+        if (month && c.col7_firDate && c.col7_firDate.split("-")[1] !== month) return false;
+        if (subdiv && c.col3_subdiv !== subdiv) return false;
+        if (ps && c.col4_ps !== ps) return false;
+        if (crimeHead && c.col11_crimeHead !== crimeHead) return false;
+
+        if (status === "UNDER_TIME" && !c._meta.isUnderTime) return false;
+        if (status === "OVERDUE" && !c._meta.isOverdue) return false;
+        if (status === "OTHER_DISTRICT" && !c._meta.isOtherDistrict) return false;
+        if (status === "PENDING" && !c._meta.isPending) return false;
+        if (status === "SP_PENDING" && !c._meta.isSpPending) return false;
+        if (status === "CHALLAN_COURT" && !c._meta.isChallanOrCourt) return false;
+        if (status === "DISPOSED" && !(c._meta.isDisposed || c._meta.isChallanOrCourt)) return false;
+
+        if (firNo && !(c.col5_firNo || "").toLowerCase().includes(firNo)) return false;
+        if (io) {
+          const ioBlob = `${c.col21_firstIoName || ""} ${c.col25_currIoName || ""} ${c.col90_sortedIo || ""}`.toLowerCase();
+          if (!ioBlob.includes(io)) return false;
+        }
+        if (accused) {
+          const accBlob = `${c.col31_accName || ""} ${c.col32_accFather || ""} ${c.col33_accAlias || ""} ${c.col34_accCnic || ""} ${c.col48_absNames || ""}`.toLowerCase();
+          if (!accBlob.includes(accused)) return false;
+        }
+        if (complainant) {
+          const compBlob = `${c.col13_compName || ""} ${c.col15_compCnic || ""} ${c.col16_compPhone || ""} ${c.col18_victimName || ""}`.toLowerCase();
+          if (!compBlob.includes(complainant)) return false;
+        }
+        if (dateFrom && c.col7_firDate && c.col7_firDate < dateFrom) return false;
+        if (dateTo && c.col7_firDate && c.col7_firDate > dateTo) return false;
+        if (q) {
+          const allText = COLUMNS_90.map((col) => c[col.key] ?? "").join(" ").toLowerCase();
+          if (!allText.includes(q)) return false;
+        }
+        return true;
+      });
+    }
+
+    function renderRegisterTable(enriched) {
+      const rows = getFilteredRegisterRows(enriched);
+      const tbody = document.getElementById("crime-register-tbody");
+      tbody.innerHTML = "";
+
+      const stLabel = document.getElementById("flt-status").selectedOptions[0]?.text || "All Cases";
+      const psLabel = document.getElementById("flt-ps").value || "All PS";
+      document.getElementById("active-filter-indicator").textContent = `Filter: ${stLabel} • ${psLabel}`;
+
+      document.getElementById("register-visible-count").textContent = rows.length;
+      updateSelectionUI(rows);
+
+      if (rows.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="${COLUMNS_90.length + 2}" class="p-8 text-center text-slate-500 text-xs">No matching FIR records found.</td></tr>`;
+        return;
+      }
+
+      rows.forEach((c, idx) => {
+        const checked = selectedRowIds.has(c.id);
+        const tr = document.createElement("tr");
+        tr.setAttribute("data-case-id", c.id);
+        tr.className = `${
+          c._meta.isOverdue ? "bg-rose-50/60 hover:bg-rose-50" : checked ? "bg-sky-50/70 hover:bg-sky-100/60" : "hover:bg-slate-50"
+        } transition`;
+
+        const cbTd = document.createElement("td");
+        cbTd.className = "p-2 text-center print-exclude-col sticky left-0 bg-inherit border-r border-slate-200";
+        cbTd.innerHTML = `<input type="checkbox" data-rid="${c.id}" ${checked ? "checked" : ""} class="row-cb rounded cursor-pointer" />`;
+        tr.appendChild(cbTd);
+
+        const actTd = document.createElement("td");
+        actTd.className = "p-2 text-center whitespace-nowrap print-exclude-col border-r border-slate-200";
+        actTd.innerHTML = `
+          <div class="inline-flex items-center gap-1">
+            <button onclick="openCaseDetail('${c.id}')" class="p-1.5 rounded bg-sky-100 hover:bg-sky-200 text-[#023e8a]" title="Inspect All 90 Columns"><i class="fa-solid fa-eye"></i></button>
+            <button onclick="openCaseEditor('${c.id}')" class="p-1.5 rounded bg-amber-100 hover:bg-amber-200 text-amber-800" title="Update Progress"><i class="fa-solid fa-pen-to-square"></i></button>
+            <button onclick="deleteCaseItem('${c.id}', '${(c.col5_firNo || "").replace(/'/g, "\\'")}')" class="p-1.5 rounded bg-rose-100 hover:bg-rose-200 text-rose-700" title="Delete FIR"><i class="fa-solid fa-trash"></i></button>
+          </div>
+        `;
+        tr.appendChild(actTd);
+
+        COLUMNS_90.forEach((col) => {
+          const td = document.createElement("td");
+          td.setAttribute("data-col-key", col.key);
+          td.setAttribute("data-col-group", col.group);
+          td.className = "p-2 border-r border-slate-100 max-w-[200px] truncate";
+
+          let val = col.col === 1 && !c[col.key] ? String(idx + 1) : (c[col.key] ?? "");
+          if (col.key === "col90_sortedIo") val = `${c._ioKey} (${c._ioTotalCount} cases)`;
+
+          if (col.key === "col72_disposalAlert") {
+            const cls = c._meta.isOverdue
+              ? "bg-rose-600 text-white px-2 py-0.5 rounded-full font-bold text-[10px]"
+              : c._meta.isOtherDistrict
+              ? "bg-purple-100 text-purple-800 px-2 py-0.5 rounded-full font-bold text-[10px]"
+              : c._meta.isDisposed || c._meta.isChallanOrCourt
+              ? "bg-sky-100 text-sky-900 px-2 py-0.5 rounded-full font-bold text-[10px]"
+              : "bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-full font-bold text-[10px]";
+            td.innerHTML = `<span class="${cls} tabular-nums">${val}</span>`;
+          } else if (col.key === "col5_firNo") {
+            td.innerHTML = `<span class="font-extrabold text-[#023e8a] tabular-nums">${val}</span>`;
+          } else {
+            td.textContent = String(val || "—");
+            td.title = String(val || "");
+          }
+          tr.appendChild(td);
+        });
+
+        tbody.appendChild(tr);
+      });
+
+      document.querySelectorAll(".row-cb").forEach((cb) => {
+        cb.addEventListener("change", (e) => {
+          const rid = e.target.getAttribute("data-rid");
+          if (e.target.checked) selectedRowIds.add(rid);
+          else selectedRowIds.delete(rid);
+          updateSelectionUI(rows);
+        });
+      });
+    }
+
+    function updateSelectionUI(filteredRows) {
+      const cnt = selectedRowIds.size;
+      document.getElementById("selected-rows-count-btn").textContent = cnt;
+      document.getElementById("register-selected-count").textContent = cnt;
+      const masterCb = document.getElementById("master-row-cb");
+      if (masterCb) {
+        masterCb.checked = filteredRows.length > 0 && filteredRows.every((r) => selectedRowIds.has(r.id));
+      }
+    }
+
+    function renderOfficersTable(enriched) {
+      const q = (document.getElementById("io-table-search").value || "").trim().toLowerCase();
+      const map = {};
+      enriched.forEach((c) => {
+        const name = c._ioKey;
+        if (!map[name]) map[name] = { name, psSet: new Set(), total: 0, under: 0, over: 0, sp: 0, cc: 0 };
+        map[name].psSet.add(c.col4_ps);
+        map[name].total++;
+        if (c._meta.isUnderTime) map[name].under++;
+        if (c._meta.isOverdue) map[name].over++;
+        if (c._meta.isSpPending) map[name].sp++;
+        if (c._meta.isChallanOrCourt || c._meta.isDisposed) map[name].cc++;
+      });
+
+      const list = Object.values(map)
+        .filter((x) => !q || x.name.toLowerCase().includes(q))
+        .sort((a, b) => b.total - a.total);
+
+      const tbody = document.getElementById("io-workload-tbody");
+      tbody.innerHTML = "";
+      list.forEach((item, i) => {
+        const tr = document.createElement("tr");
+        tr.className = "hover:bg-sky-50 transition";
+        tr.innerHTML = `
+          <td class="p-3 font-bold text-slate-600 tabular-nums">${i + 1}</td>
+          <td class="p-3 font-extrabold text-[#023e8a]">${item.name}</td>
+          <td class="p-3 text-xs text-slate-600">${Array.from(item.psSet).join(", ")}</td>
+          <td class="p-3 text-center"><span class="bg-[#0077b6] text-white px-3 py-1 rounded-full font-extrabold text-xs tabular-nums">${item.total}</span></td>
+          <td class="p-3 text-center font-bold text-emerald-700 tabular-nums">${item.under}</td>
+          <td class="p-3 text-center font-bold text-rose-600 tabular-nums">${item.over}</td>
+          <td class="p-3 text-center font-bold text-amber-600 tabular-nums">${item.sp}</td>
+          <td class="p-3 text-center font-bold text-sky-900 tabular-nums">${item.cc}</td>
+          <td class="p-3 text-center">
+            <button onclick="filterRegisterByIO('${item.name.replace(/'/g, "\\'")}')" class="bg-sky-100 hover:bg-sky-200 text-[#023e8a] text-xs font-bold px-3 py-1.5 rounded-lg">
+              View Cases
+            </button>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function renderYearsView() {
+      const grid = document.getElementById("years-management-grid");
+      grid.innerHTML = "";
+      const sorted = Object.keys(yearsMap).sort((a, b) => Number(b) - Number(a));
+      sorted.forEach((yr) => {
+        const info = yearsMap[yr] || { year: yr, status: "OPEN" };
+        const yrCases = casesData.filter((c) => String(c.year) === yr);
+        const overdueCnt = yrCases.filter((c) => evaluateCaseStatus(c)._meta.isOverdue).length;
+        const doneCnt = yrCases.filter((c) => {
+          const ev = evaluateCaseStatus(c);
+          return ev._meta.isChallanOrCourt || ev._meta.isDisposed;
+        }).length;
+        const isClosed = info.status === "CLOSED";
+        const isCurrent = yr === activeYear;
+
+        const card = document.createElement("div");
+        card.className = `rounded-2xl border-2 p-5 flex flex-col justify-between gap-4 ${
+          isCurrent ? "border-[#0077b6] bg-sky-50/40 shadow-sm" : "border-slate-200 bg-white"
+        }`;
+        card.innerHTML = `
+          <div>
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xl font-extrabold text-[#023e8a] tabular-nums">Register ${yr}</span>
+              <span class="px-2.5 py-1 rounded-full text-xs font-bold uppercase ${
+                isClosed ? "bg-amber-100 text-amber-800" : "bg-emerald-100 text-emerald-800"
+              }">${isClosed ? "CLOSED" : "OPEN"}</span>
+            </div>
+            <div class="grid grid-cols-3 gap-2 text-center bg-white border border-slate-200 rounded-xl p-2.5 mt-3 text-xs">
+              <div><div class="text-slate-500">Total FIRs</div><div class="font-extrabold text-base tabular-nums">${yrCases.length}</div></div>
+              <div><div class="text-slate-500">Challan/Done</div><div class="font-extrabold text-base text-sky-900 tabular-nums">${doneCnt}</div></div>
+              <div><div class="text-slate-500">Overdue</div><div class="font-extrabold text-base text-rose-600 tabular-nums">${overdueCnt}</div></div>
+            </div>
+          </div>
+          <div class="flex flex-wrap gap-2 pt-3 border-t border-slate-200 text-xs">
+            <button onclick="selectRegisterYear('${yr}'); switchView('register');" class="flex-1 bg-[#0077b6] hover:bg-[#023e8a] text-white font-bold py-2 px-3 rounded-xl">
+              Open Register
+            </button>
+            <button onclick="exportYearCSV('${yr}')" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2 px-3 rounded-xl">
+              <i class="fa-solid fa-download mr-1"></i>CSV
+            </button>
+            ${
+              !isClosed
+                ? `<button onclick="setYearClosedState('${yr}', 'CLOSED')" class="bg-amber-600 hover:bg-amber-700 text-white font-bold py-2 px-3 rounded-xl">Close Year</button>`
+                : `<button onclick="setYearClosedState('${yr}', 'OPEN')" class="bg-slate-600 hover:bg-slate-700 text-white font-bold py-2 px-3 rounded-xl">Reopen</button>`
+            }
+          </div>
+        `;
+        grid.appendChild(card);
+      });
+    }
+
+    window.switchView = function (viewName) {
+      document.querySelectorAll(".app-view").forEach((v) => v.classList.add("hidden"));
+      document.getElementById(`view-${viewName}`).classList.remove("hidden");
+      document.querySelectorAll(".nav-btn").forEach((b) => {
+        if (b.getAttribute("data-view") === viewName) {
+          b.className = "nav-btn px-3 py-2 rounded-lg text-xs sm:text-sm font-bold bg-white text-[#023e8a] shadow flex items-center gap-1.5 transition";
+        } else {
+          b.className = "nav-btn px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold text-white hover:bg-white/15 flex items-center gap-1.5 transition";
+        }
+      });
+    };
+
+    window.goBackFromRegister = function () {
+      resetAllFilters(false);
+      switchView("dashboard");
+      const { enriched } = getActiveYearDataset();
+      renderDashboard(enriched);
+    };
+
+    window.applyQuickStatusFilter = function (statusKey) {
+      resetAllFilters(false);
+      document.getElementById("flt-status").value = statusKey;
+      switchView("register");
+      const { enriched } = getActiveYearDataset();
+      renderRegisterTable(enriched);
+    };
+
+    window.filterRegisterByIO = function (ioName) {
+      resetAllFilters(false);
+      document.getElementById("flt-io").value = ioName;
+      switchView("register");
+      const { enriched } = getActiveYearDataset();
+      renderRegisterTable(enriched);
+    };
+
+    function resetAllFilters(rerender = true) {
+      ["flt-month", "flt-subdiv", "flt-ps", "flt-crime-head", "flt-fir-no", "flt-io", "flt-accused", "flt-complainant", "flt-date-from", "flt-date-to", "flt-global-search"].forEach((id) => {
+        document.getElementById(id).value = "";
+      });
+      document.getElementById("flt-status").value = "ALL";
+      if (rerender) {
+        const { enriched } = getActiveYearDataset();
+        renderRegisterTable(enriched);
+      }
+    }
+
+    function showFormSection(secNum) {
+      currentEditorSection = Math.max(1, Math.min(9, secNum));
+      document.querySelectorAll(".fsec-panel").forEach((p) => p.classList.add("hidden"));
+      document.getElementById(`fsec-${currentEditorSection}`).classList.remove("hidden");
+      document.querySelectorAll(".fsec-btn").forEach((btn) => {
+        const s = Number(btn.getAttribute("data-fsec"));
+        btn.className = s === currentEditorSection
+          ? "fsec-btn px-3 py-1.5 rounded-lg font-bold bg-[#0077b6] text-white"
+          : "fsec-btn px-3 py-1.5 rounded-lg font-semibold bg-white text-slate-700 hover:bg-slate-200";
+      });
+    }
+
+    function updateLiveFormMetrics() {
+      const firDate = document.getElementById("f-col7-firDate").value || relDate(0);
+      const draft = {
+        col7_firDate: firDate,
+        col12_sections: document.getElementById("f-col12-sections").value,
+        col28_transferOrder: document.getElementById("f-col28-transferOrder").value,
+        col74_spRecDate: document.getElementById("f-col74-spRecDate").value,
+        col75_scrutinyObs: document.getElementById("f-col75-scrutinyObs").value,
+        col77_spApprovalDate: document.getElementById("f-col77-spApprovalDate").value,
+        col78_disposalCat: document.getElementById("f-col78-disposalCat").value,
+        col80_challanCutDate: document.getElementById("f-col80-challanCutDate").value,
+        col83_courtSubmitDate: document.getElementById("f-col83-courtSubmitDate").value,
+        col84_courtApprovalDate: document.getElementById("f-col84-courtApprovalDate").value,
+        col88_finalJudgment: document.getElementById("f-col88-finalJudgment").value
+      };
+      const ev = evaluateCaseStatus(draft);
+      document.getElementById("live-due-date").textContent = ev._meta.dueDateStr;
+      document.getElementById("live-elapsed-days").textContent = `${ev._meta.daysElapsed} days`;
+      document.getElementById("f-col71-dueDate").value = ev._meta.dueDateStr;
+      document.getElementById("f-col72-disposalAlert").value = ev.col72_disposalAlert;
+      document.getElementById("f-col73-daysElapsed").value = ev.col73_daysElapsed;
+
+      const badge = document.getElementById("live-disposal-badge");
+      if (ev._meta.isOverdue) {
+        badge.textContent = `OVERDUE (+${ev._meta.overdueDays}d)`;
+        badge.className = "px-2.5 py-0.5 rounded-full font-bold bg-rose-600 text-white";
+      } else if (ev._meta.isOtherDistrict) {
+        badge.textContent = "Other District";
+        badge.className = "px-2.5 py-0.5 rounded-full font-bold bg-purple-600 text-white";
+      } else if (ev._meta.isDisposed || ev._meta.isChallanOrCourt) {
+        badge.textContent = ev.col72_disposalAlert;
+        badge.className = "px-2.5 py-0.5 rounded-full font-bold bg-sky-600 text-white";
+      } else {
+        badge.textContent = `Under Time (${ev._meta.remainingDays}d left)`;
+        badge.className = "px-2.5 py-0.5 rounded-full font-bold bg-emerald-600 text-white";
+      }
+
+      const ioTarget = (
+        document.getElementById("f-col90-sortedIo").value.trim() ||
+        document.getElementById("f-col25-currIoName").value.trim() ||
+        document.getElementById("f-col21-firstIoName").value.trim() ||
+        "Unassigned I/O"
+      ).toLowerCase();
+      const editingId = document.getElementById("f-id").value;
+      const countExisting = casesData.filter((x) => {
+        if (String(x.year) !== String(activeYear) || x.id === editingId) return false;
+        const k = (x.col90_sortedIo || x.col25_currIoName || x.col21_firstIoName || "Unassigned I/O").trim().toLowerCase();
+        return k === ioTarget;
+      }).length;
+
+      document.getElementById("live-io-count-pill").textContent = `I/O Case Count: ${countExisting + 1}`;
+    }
+
+    function openNewCaseModal() {
+      if (yearsMap[activeYear]?.status === "CLOSED") {
+        showToast(`Register Year ${activeYear} is CLOSED. Open an active year or start a new year.`, "warning");
+        return;
+      }
+      document.getElementById("case-editor-form").reset();
+      document.getElementById("f-id").value = "";
+      document.getElementById("f-col6-firYear").value = activeYear;
+      document.getElementById("f-col7-firDate").value = relDate(0);
+      document.getElementById("editor-history-list").innerHTML = "";
+      document.getElementById("editor-modal-title").textContent = `Register New FIR (Day-1 Entry) — Year ${activeYear}`;
+      showFormSection(1);
+      updateLiveFormMetrics();
+      const modal = document.getElementById("case-editor-modal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    }
+
+    window.openCaseEditor = function (id) {
+      const item = casesData.find((x) => x.id === id);
+      if (!item) return;
+      document.getElementById("case-editor-form").reset();
+      document.getElementById("f-id").value = item.id;
+      document.getElementById("f-col6-firYear").value = item.year || activeYear;
+
+      COLUMNS_90.forEach((col) => {
+        const el = document.getElementById(`f-${col.key}`);
+        if (el && !el.readOnly) el.value = item[col.key] ?? "";
+      });
+
+      const logs = Array.isArray(item.progressLog) ? item.progressLog : [];
+      document.getElementById("editor-history-list").innerHTML = logs.length
+        ? logs.map((l) => `<div class="bg-white px-2.5 py-1 rounded border border-amber-200"><span class="font-bold tabular-nums text-amber-900">[${l.at}]</span> ${l.note}</div>`).join("")
+        : `<div class="text-slate-400">No prior progress notes recorded.</div>`;
+
+      document.getElementById("editor-modal-title").textContent = `Update Progress — FIR # ${item.col5_firNo}`;
+      showFormSection(1);
+      updateLiveFormMetrics();
+      const modal = document.getElementById("case-editor-modal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    };
+
+    function closeCaseEditor() {
+      const modal = document.getElementById("case-editor-modal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    }
+
+    async function saveCaseForm(e) {
+      e.preventDefault();
+      const existingId = document.getElementById("f-id").value;
+      const existingObj = existingId ? casesData.find((x) => x.id === existingId) : null;
+
+      const record = {
+        year: String(document.getElementById("f-col6-firYear").value || activeYear),
+        progressLog: existingObj && Array.isArray(existingObj.progressLog) ? [...existingObj.progressLog] : []
+      };
+
+      COLUMNS_90.forEach((col) => {
+        const el = document.getElementById(`f-${col.key}`);
+        if (!el) return;
+        record[col.key] = el.type === "number" ? Number(el.value || 0) : el.value.trim();
+      });
+
+      if (!record.col90_sortedIo) {
+        record.col90_sortedIo = record.col25_currIoName || record.col21_firstIoName || "Unassigned I/O";
+      }
+
+      const noteText = document.getElementById("f-progress-note").value.trim();
+      const stamp = new Date().toISOString().replace("T", " ").slice(0, 16);
+      if (noteText) record.progressLog.push({ at: stamp, note: noteText });
+      else if (!existingId) record.progressLog.push({ at: stamp, note: `Day-1 FIR registered (${record.col5_firNo}); 14-day disposal timer started.` });
+
+      try {
+        if (existingId) {
+          casesData = casesData.map((x) => (x.id === existingId ? { ...x, ...record, id: existingId } : x));
+        } else {
+          const tempId = `fir-${Date.now()}`;
+          casesData.unshift({ id: tempId, ...record });
+        }
+        saveLocalState();
+        renderAll();
+
+        if (useCloudFirestore && db) {
+          const colRef = collection(db, "crime_register");
+          if (existingId && !existingId.startsWith("fir-") && !existingId.startsWith("seed-")) {
+            await updateDoc(doc(colRef, existingId), record);
+          } else {
+            await addDoc(colRef, record);
+          }
+        }
+        closeCaseEditor();
+        showToast(existingId ? `FIR # ${record.col5_firNo} progress updated.` : `FIR # ${record.col5_firNo} registered on Day 1.`, "success");
       } catch (err) {
-        console.error(err);
-        formStatus.style.color = "#b91c1c";
-        formStatus.textContent = "محفوظ کرنے میں مسئلہ آیا: " + err.message;
-      } finally {
-        saveBtn.disabled = false;
+        console.error("Save error:", err);
+        showToast("Saved locally; check Firestore rules for cloud sync.", "warning");
+        closeCaseEditor();
       }
+    }
+
+    window.deleteCaseItem = async function (id, firNo) {
+      const ok = await confirmAction("Delete FIR Record", `Remove FIR # ${firNo} from the register?`);
+      if (!ok) return;
+      try {
+        casesData = casesData.filter((x) => x.id !== id);
+        selectedRowIds.delete(id);
+        saveLocalState();
+        renderAll();
+
+        if (useCloudFirestore && db && !id.startsWith("fir-") && !id.startsWith("seed-")) {
+          await deleteDoc(doc(db, "crime_register", id));
+        }
+        showToast(`FIR # ${firNo} deleted.`, "info");
+      } catch (err) {
+        console.error("Delete error:", err);
+      }
+    };
+
+    window.openCaseDetail = function (id) {
+      const { enriched } = getActiveYearDataset();
+      const item = enriched.find((x) => x.id === id) || evaluateCaseStatus(casesData.find((x) => x.id === id));
+      if (!item) return;
+
+      activeDetailCaseId = item.id;
+      document.getElementById("detail-modal-title").textContent = `90-Column Record — FIR # ${item.col5_firNo} (${item.col4_ps})`;
+      const groups = [...new Set(COLUMNS_90.map((c) => c.group))];
+      const body = document.getElementById("detail-modal-body");
+      body.innerHTML = "";
+
+      groups.forEach((grp) => {
+        const colsInGrp = COLUMNS_90.filter((c) => c.group === grp);
+        const sec = document.createElement("div");
+        sec.className = "border border-slate-200 rounded-xl p-3.5 bg-slate-50/60";
+        sec.innerHTML = `<h4 class="font-extrabold text-[#023e8a] border-b border-slate-200 pb-1 mb-2.5">${grp}</h4>`;
+        const grid = document.createElement("div");
+        grid.className = "grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2.5";
+        colsInGrp.forEach((col) => {
+          const val = item[col.key] ?? "—";
+          const cell = document.createElement("div");
+          cell.className = "bg-white p-2 rounded-lg border border-slate-100";
+          cell.innerHTML = `<span class="text-[10px] font-semibold text-slate-500 block">${col.label}</span><span class="font-bold text-slate-900 break-words">${String(val || "—")}</span>`;
+          grid.appendChild(cell);
+        });
+        sec.appendChild(grid);
+        body.appendChild(sec);
+      });
+
+      const logs = Array.isArray(item.progressLog) ? item.progressLog : [];
+      if (logs.length > 0) {
+        const logSec = document.createElement("div");
+        logSec.className = "border border-amber-200 rounded-xl p-3.5 bg-amber-50/60";
+        logSec.innerHTML = `<h4 class="font-extrabold text-amber-900 mb-2">Investigation Progress Log</h4>` +
+          logs.map((l) => `<div class="text-xs py-1 border-b border-amber-200/60 last:border-0"><strong class="tabular-nums">[${l.at}]</strong> ${l.note}</div>`).join("");
+        body.appendChild(logSec);
+      }
+
+      const modal = document.getElementById("case-detail-modal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    };
+
+    window.closeDetailModal = function () {
+      const modal = document.getElementById("case-detail-modal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    };
+
+    window.openCustomPrintModal = function () {
+      const { enriched } = getActiveYearDataset();
+      const filtered = getFilteredRegisterRows(enriched);
+      document.getElementById("cprint-selected-cnt").textContent = selectedRowIds.size;
+      document.getElementById("cprint-filtered-cnt").textContent = filtered.length;
+      const modal = document.getElementById("custom-print-modal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    };
+
+    window.closeCustomPrintModal = function () {
+      const modal = document.getElementById("custom-print-modal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    };
+
+    window.toggleAllPrintColGroups = function (checked) {
+      document.querySelectorAll(".cprint-grp-cb").forEach((cb) => (cb.checked = checked));
+    };
+
+    window.runPrintJob = function (rowScope, allowedGroupsSet, customTitle) {
+      const { enriched } = getActiveYearDataset();
+      const filtered = getFilteredRegisterRows(enriched);
+
+      let targetIds = new Set();
+      if (rowScope === "SELECTED") {
+        if (selectedRowIds.size === 0) {
+          showToast("Check at least one row or choose 'All Currently Filtered Rows'.", "warning");
+          return;
+        }
+        targetIds = new Set(selectedRowIds);
+      } else {
+        if (filtered.length === 0) {
+          showToast("No filtered rows to print.", "warning");
+          return;
+        }
+        filtered.forEach((r) => targetIds.add(r.id));
+      }
+
+      const wasHidden = document.getElementById("view-register").classList.contains("hidden");
+      if (wasHidden) renderRegisterTable(enriched);
+
+      document.querySelectorAll("#crime-register-tbody tr[data-case-id]").forEach((tr) => {
+        const rid = tr.getAttribute("data-case-id");
+        if (!targetIds.has(rid)) tr.classList.add("print-exclude-row");
+      });
+
+      if (allowedGroupsSet) {
+        document.querySelectorAll("#crime-register-table [data-col-group]").forEach((el) => {
+          const grp = el.getAttribute("data-col-group");
+          if (!allowedGroupsSet.has(grp)) el.classList.add("print-exclude-col");
+        });
+      }
+
+      document.getElementById("print-meta-year").textContent = activeYear;
+      document.getElementById("print-meta-count").textContent = targetIds.size;
+      document.getElementById("print-meta-date").textContent = new Date().toLocaleDateString("en-GB");
+      document.getElementById("print-report-title").textContent =
+        customTitle || (rowScope === "SELECTED" ? `Selected Meeting FIR Sheet (${targetIds.size} Cases)` : `Filtered Crime Register Sheet (${targetIds.size} Cases)`);
+
+      window.print();
+
+      setTimeout(() => {
+        document.querySelectorAll(".print-exclude-row").forEach((el) => el.classList.remove("print-exclude-row"));
+        document.querySelectorAll("#crime-register-table [data-col-group].print-exclude-col").forEach((el) => el.classList.remove("print-exclude-col"));
+      }, 450);
+    };
+
+    function downloadCSV(rows, filename) {
+      if (!rows || rows.length === 0) {
+        showToast("No records available to export.", "warning");
+        return;
+      }
+      const headers = COLUMNS_90.map((c) => c.label);
+      const esc = (v) => `"${String(v ?? "").replace(/"/g, '""')}"`;
+      const lines = rows.map((r, idx) => {
+        const ev = evaluateCaseStatus(r);
+        return COLUMNS_90.map((col) => esc(col.col === 1 && !ev[col.key] ? String(idx + 1) : (ev[col.key] ?? ""))).join(",");
+      });
+      const csv = "\uFEFF" + [headers.map(esc).join(","), ...lines].join("\n");
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      showToast(`Exported ${rows.length} record(s) to CSV.`, "success");
+    }
+
+    window.exportCurrentFilteredCSV = function () {
+      const { enriched } = getActiveYearDataset();
+      const filtered = getFilteredRegisterRows(enriched);
+      const rows = selectedRowIds.size > 0 ? filtered.filter((r) => selectedRowIds.has(r.id)) : filtered;
+      downloadCSV(rows, `Keamari_Crime_Register_${activeYear}.csv`);
+    };
+
+    window.exportYearCSV = function (yr) {
+      downloadCSV(casesData.filter((c) => String(c.year) === String(yr)), `Keamari_Crime_Register_${yr}.csv`);
+    };
+
+    function openRolloverModal() {
+      document.getElementById("rollover-curr-year-span").textContent = activeYear;
+      document.getElementById("rollover-new-year").value = Number(activeYear) + 1;
+      const modal = document.getElementById("rollover-modal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    }
+
+    window.closeRolloverModal = function () {
+      const modal = document.getElementById("rollover-modal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    };
+
+    async function handleRolloverSubmit(e) {
+      e.preventDefault();
+      const nextYear = String(document.getElementById("rollover-new-year").value).trim();
+      const closeCurrent = document.getElementById("rollover-close-current").checked;
+      if (!nextYear) return;
+
+      try {
+        if (closeCurrent && yearsMap[activeYear] && activeYear !== nextYear) {
+          yearsMap[activeYear] = { ...yearsMap[activeYear], status: "CLOSED", closedAt: new Date().toISOString().split("T")[0] };
+        }
+        yearsMap[nextYear] = { year: nextYear, status: "OPEN" };
+        activeYear = nextYear;
+        selectedRowIds.clear();
+        saveLocalState();
+        renderAll();
+
+        if (useCloudFirestore && db) {
+          const yCol = collection(db, "crime_register_years");
+          if (closeCurrent && activeYear !== nextYear) {
+            await setDoc(doc(yCol, activeYear), yearsMap[activeYear], { merge: true });
+          }
+          await setDoc(doc(yCol, nextYear), { year: nextYear, status: "OPEN" }, { merge: true });
+        }
+        closeRolloverModal();
+        showToast(`Register Year ${nextYear} started cleanly.`, "success");
+      } catch (err) {
+        console.error("Rollover error:", err);
+      }
+    }
+
+    window.setYearClosedState = async function (yr, targetStatus) {
+      const ok = await confirmAction(
+        `${targetStatus === "CLOSED" ? "Close" : "Reopen"} Register Year ${yr}`,
+        targetStatus === "CLOSED"
+          ? `Closing Year ${yr} archives it for the new year and blocks new Day-1 FIR entries in ${yr}, while keeping all records open for viewing, progress updates, meeting prints, and CSV export.`
+          : `Reopen Register Year ${yr}?`
+      );
+      if (!ok) return;
+
+      try {
+        yearsMap[yr] = { ...(yearsMap[yr] || { year: yr }), status: targetStatus };
+        saveLocalState();
+        renderAll();
+
+        if (useCloudFirestore && db) {
+          await setDoc(doc(db, "crime_register_years", yr), { year: yr, status: targetStatus }, { merge: true });
+        }
+        showToast(`Register Year ${yr} marked ${targetStatus}.`, "success");
+      } catch (err) {
+        console.error("Year status error:", err);
+      }
+    };
+
+    window.closeFirestoreModal = function () {
+      const modal = document.getElementById("firestore-config-modal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    };
+
+    document.addEventListener("DOMContentLoaded", async () => {
+      buildStaticStructure();
+      loadLocalState();
+      setupPWA();
+      updateClock();
+      setInterval(updateClock, 60000);
+      renderAll();
+      await connectFirestoreIfConfigured();
+
+      document.getElementById("toggle-sidebar-btn").addEventListener("click", () => {
+        document.getElementById("left-sidebar").classList.toggle("hidden");
+      });
+
+      document.querySelectorAll(".nav-btn").forEach((btn) => {
+        btn.addEventListener("click", () => switchView(btn.getAttribute("data-view")));
+      });
+
+      ["header-year-select", "dash-year-select", "flt-year"].forEach((id) => {
+        document.getElementById(id).addEventListener("change", (e) => selectRegisterYear(e.target.value));
+      });
+
+      document.getElementById("dash-ps-select").addEventListener("change", () => {
+        const { enriched } = getActiveYearDataset();
+        renderDashboard(enriched);
+      });
+
+      document.getElementById("top-new-fir-btn").addEventListener("click", openNewCaseModal);
+      document.getElementById("close-editor-modal-btn").addEventListener("click", closeCaseEditor);
+      document.getElementById("back-from-editor-btn").addEventListener("click", closeCaseEditor);
+      document.getElementById("cancel-editor-modal-btn").addEventListener("click", closeCaseEditor);
+      document.getElementById("case-editor-form").addEventListener("submit", saveCaseForm);
+
+      document.querySelectorAll(".fsec-btn").forEach((btn) => {
+        btn.addEventListener("click", () => showFormSection(Number(btn.getAttribute("data-fsec"))));
+      });
+      document.getElementById("prev-sec-btn").addEventListener("click", () => showFormSection(currentEditorSection - 1));
+      document.getElementById("next-sec-btn").addEventListener("click", () => showFormSection(currentEditorSection + 1));
+
+      ["f-col7-firDate", "f-col12-sections", "f-col21-firstIoName", "f-col25-currIoName", "f-col28-transferOrder", "f-col74-spRecDate", "f-col75-scrutinyObs", "f-col77-spApprovalDate", "f-col78-disposalCat", "f-col80-challanCutDate", "f-col83-courtSubmitDate", "f-col84-courtApprovalDate", "f-col88-finalJudgment", "f-col90-sortedIo"].forEach((id) => {
+        document.getElementById(id).addEventListener("input", updateLiveFormMetrics);
+        document.getElementById(id).addEventListener("change", updateLiveFormMetrics);
+      });
+
+      document.getElementById("detail-edit-btn").addEventListener("click", () => {
+        const id = activeDetailCaseId;
+        closeDetailModal();
+        if (id) openCaseEditor(id);
+      });
+
+      ["flt-month", "flt-subdiv", "flt-ps", "flt-status", "flt-crime-head", "flt-fir-no", "flt-io", "flt-accused", "flt-complainant", "flt-date-from", "flt-date-to", "flt-global-search"].forEach((id) => {
+        const el = document.getElementById(id);
+        el.addEventListener("input", () => {
+          const { enriched } = getActiveYearDataset();
+          renderRegisterTable(enriched);
+        });
+        el.addEventListener("change", () => {
+          const { enriched } = getActiveYearDataset();
+          renderRegisterTable(enriched);
+        });
+      });
+
+      document.getElementById("flt-reset-btn").addEventListener("click", () => {
+        resetAllFilters(true);
+        showToast("Filters reset.", "info");
+      });
+
+      document.getElementById("master-row-cb").addEventListener("change", (e) => {
+        const { enriched } = getActiveYearDataset();
+        const rows = getFilteredRegisterRows(enriched);
+        if (e.target.checked) rows.forEach((r) => selectedRowIds.add(r.id));
+        else rows.forEach((r) => selectedRowIds.delete(r.id));
+        renderRegisterTable(enriched);
+      });
+
+      document.getElementById("select-filtered-btn").addEventListener("click", () => {
+        const { enriched } = getActiveYearDataset();
+        getFilteredRegisterRows(enriched).forEach((r) => selectedRowIds.add(r.id));
+        renderRegisterTable(enriched);
+      });
+
+      document.getElementById("clear-selection-btn").addEventListener("click", () => {
+        selectedRowIds.clear();
+        const { enriched } = getActiveYearDataset();
+        renderRegisterTable(enriched);
+      });
+
+      document.getElementById("execute-custom-print-btn").addEventListener("click", () => {
+        const scope = document.querySelector('input[name="printRowScope"]:checked')?.value || "FILTERED";
+        const selectedGroups = new Set(Array.from(document.querySelectorAll(".cprint-grp-cb:checked")).map((cb) => cb.value));
+        if (selectedGroups.size === 0) {
+          showToast("Select at least one column group.", "warning");
+          return;
+        }
+        const customTitle = document.getElementById("cprint-title-input").value.trim();
+        closeCustomPrintModal();
+        runPrintJob(scope, selectedGroups, customTitle);
+      });
+
+      document.getElementById("io-table-search").addEventListener("input", () => {
+        const { enriched } = getActiveYearDataset();
+        renderOfficersTable(enriched);
+      });
+
+      document.getElementById("sidebar-add-year-btn").addEventListener("click", openRolloverModal);
+      document.getElementById("open-rollover-modal-btn").addEventListener("click", openRolloverModal);
+      document.getElementById("rollover-form").addEventListener("submit", handleRolloverSubmit);
+
+      document.getElementById("open-firestore-modal-btn").addEventListener("click", () => {
+        document.getElementById("firestore-json-input").value = JSON.stringify(getActiveFirebaseConfig(), null, 2);
+        const modal = document.getElementById("firestore-config-modal");
+        modal.classList.remove("hidden");
+        modal.classList.add("flex");
+      });
+
+      document.getElementById("save-firestore-cfg-btn").addEventListener("click", async () => {
+        const raw = document.getElementById("firestore-json-input").value.trim();
+        try {
+          const parsed = JSON.parse(raw);
+          if (!parsed.projectId) throw new Error("Missing projectId");
+          localStorage.setItem(FIRESTORE_CFG_KEY, JSON.stringify(parsed));
+          closeFirestoreModal();
+          await connectFirestoreIfConfigured();
+          showToast("Connected to Firebase Firestore.", "success");
+        } catch (err) {
+          showToast("Please paste valid Firebase Web Config JSON.", "error");
+        }
+      });
+
+      document.getElementById("clear-firestore-cfg-btn").addEventListener("click", () => {
+        localStorage.removeItem(FIRESTORE_CFG_KEY);
+        useCloudFirestore = false;
+        closeFirestoreModal();
+        document.getElementById("storage-mode-badge").innerHTML = `<i class="fa-solid fa-hard-drive text-emerald-300"></i><span>Local / Offline Store Active</span>`;
+        showToast("Switched to free Offline Local Store.", "info");
+      });
     });
-
-    const q = query(crimeCollection, orderBy("createdAt", "desc"));
-    onSnapshot(
-      q,
-      (snapshot) => {
-        allRecords = snapshot.docs.map((doc) => ({ id: doc.id, ...doc.data() }));
-        renderTable();
-      },
-      (err) => {
-        console.error(err);
-        recordsBody.innerHTML = `<tr><td colspan="6" style="text-align: center; color: #b91c1c;">ڈیٹا لوڈ نہیں ہو سکا۔</td></tr>`;
-      }
-    );
-
-    searchInput.addEventListener("input", renderTable);
-    statusFilter.addEventListener("change", renderTable);
   </script>
 </body>
 </html>
