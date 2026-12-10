@@ -6,8 +6,9 @@
   <meta name="theme-color" content="#023e8a" />
   <title>PSRMS — Crime Register &amp; Investigation Management (District Keamari)</title>
 
-  <!-- Free Tailwind CSS & Font Awesome -->
+  <!-- Free Tailwind CSS, Font Awesome & SheetJS (XLSX/CSV Bulk Import) -->
   <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -190,7 +191,7 @@
                 PSRMS — CRIME REGISTER &amp; INVESTIGATION SYSTEM
               </h1>
               <span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-amber-400 text-slate-950">
-                90 Columns • Free Tier
+                90 Columns • RBAC &amp; Reports
               </span>
             </div>
             <p class="text-[11px] sm:text-xs text-sky-100">
@@ -220,7 +221,10 @@
 
           <div class="hidden xl:flex items-center gap-2.5 border-l border-white/20 pl-3">
             <div class="text-right">
-              <div id="header-user-email" class="text-xs font-bold truncate max-w-[180px]">Authenticated User</div>
+              <div class="flex items-center justify-end gap-1.5">
+                <span id="header-role-pill" class="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full bg-amber-300 text-slate-950">SP / ADMIN</span>
+                <span id="header-user-email" class="text-xs font-bold truncate max-w-[160px]">Authenticated User</span>
+              </div>
               <div id="header-clock" class="text-[11px] text-sky-100 tabular-nums"></div>
             </div>
             <div class="w-9 h-9 rounded-full bg-white p-1 flex items-center justify-center shadow">
@@ -253,9 +257,17 @@
               <i class="fa-solid fa-table-list"></i>
               <span>Crime Register (90 Cols)</span>
             </button>
-            <button id="top-new-fir-btn" class="px-3 py-2 rounded-lg text-xs sm:text-sm font-bold bg-emerald-500 hover:bg-emerald-600 text-white shadow flex items-center gap-1.5 transition">
+            <button id="top-new-fir-btn" class="rbac-write-only px-3 py-2 rounded-lg text-xs sm:text-sm font-bold bg-emerald-500 hover:bg-emerald-600 text-white shadow flex items-center gap-1.5 transition">
               <i class="fa-solid fa-plus-circle"></i>
-              <span>Register New FIR (Day 1)</span>
+              <span>Register New FIR</span>
+            </button>
+            <button id="top-import-btn" class="rbac-write-only px-3 py-2 rounded-lg text-xs sm:text-sm font-bold bg-amber-400 hover:bg-amber-300 text-slate-950 shadow flex items-center gap-1.5 transition">
+              <i class="fa-solid fa-file-import"></i>
+              <span>Bulk Import</span>
+            </button>
+            <button data-view="reports" class="nav-btn px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold text-white hover:bg-white/15 flex items-center gap-1.5 transition">
+              <i class="fa-solid fa-chart-pie"></i>
+              <span>Command Reports</span>
             </button>
             <button data-view="officers" class="nav-btn px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold text-white hover:bg-white/15 flex items-center gap-1.5 transition">
               <i class="fa-solid fa-user-check"></i>
@@ -265,9 +277,16 @@
               <i class="fa-solid fa-calendar-days"></i>
               <span>Year Registers</span>
             </button>
+            <button id="nav-rbac-btn" data-view="rbac" class="nav-btn rbac-admin-only px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold text-white hover:bg-white/15 flex items-center gap-1.5 transition">
+              <i class="fa-solid fa-user-shield"></i>
+              <span>Roles &amp; Access</span>
+            </button>
           </div>
 
           <div class="flex items-center gap-2 text-xs">
+            <span id="rbac-scope-badge" class="bg-amber-400/20 border border-amber-300/40 text-amber-100 px-2.5 py-1 rounded-full font-semibold">
+              Access: District-Wide (Admin)
+            </span>
             <span id="storage-mode-badge" class="bg-sky-950/60 text-sky-100 px-3 py-1 rounded-full flex items-center gap-1.5">
               <i class="fa-solid fa-hard-drive text-emerald-300"></i>
               <span>Connecting Firestore...</span>
@@ -287,7 +306,7 @@
             <h2 class="text-xs font-extrabold uppercase tracking-wider text-[#023e8a]">
               <i class="fa-solid fa-book mr-1.5 text-[#0077b6]"></i>Register Years
             </h2>
-            <button id="sidebar-add-year-btn" class="text-[11px] font-bold bg-sky-100 hover:bg-sky-200 text-[#023e8a] px-2 py-0.5 rounded-md">
+            <button id="sidebar-add-year-btn" class="rbac-admin-only text-[11px] font-bold bg-sky-100 hover:bg-sky-200 text-[#023e8a] px-2 py-0.5 rounded-md">
               + New Year
             </button>
           </div>
@@ -326,14 +345,18 @@
           </div>
         </div>
 
-        <div class="bg-sky-50 border border-sky-200 rounded-xl p-3 text-[11px] text-slate-700 space-y-1.5">
-          <div class="font-bold text-[#023e8a] flex items-center gap-1.5">
-            <i class="fa-solid fa-unlock-keyhole text-[#0077b6]"></i>
-            <span>Open Investigation Updates</span>
+        <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3 text-[11px] text-slate-700 space-y-2">
+          <div class="font-bold text-emerald-900 flex items-center gap-1.5">
+            <i class="fa-brands fa-whatsapp text-emerald-600 text-sm"></i>
+            <span>WhatsApp &amp; Command Brief</span>
           </div>
           <p class="leading-relaxed">
-            Day-1 FIR starts the <strong>14-day disposal timer</strong>. Cases remain editable at any stage so SP approval, challan, prosecution, court dates, and final judgment can be added continuously.
+            Generate instant Urdu/English WhatsApp summaries for SP Investigation, DSPs, or individual I/Os directly from the Register or Reports tab.
           </p>
+          <button onclick="openWhatsAppShareModal('BRIEF')" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-1.5 px-2.5 rounded-lg flex items-center justify-center gap-1.5 transition">
+            <i class="fa-brands fa-whatsapp"></i>
+            <span>Share Daily Brief</span>
+          </button>
         </div>
       </aside>
 
@@ -375,11 +398,19 @@
             <div class="flex flex-wrap items-center gap-2">
               <select id="dash-year-select" class="bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs sm:text-sm font-bold text-slate-900 tabular-nums"></select>
               <select id="dash-ps-select" class="bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs sm:text-sm font-semibold text-slate-900">
-                <option value="">All Police Stations (Keamari)</option>
+                <option value="">All Accessible Police Stations</option>
               </select>
-              <button onclick="openNewCaseModal()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-3.5 py-2.5 rounded-xl shadow flex items-center gap-1.5">
+              <button onclick="openNewCaseModal()" class="rbac-write-only bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-3.5 py-2.5 rounded-xl shadow flex items-center gap-1.5">
                 <i class="fa-solid fa-plus"></i>
                 <span>New FIR</span>
+              </button>
+              <button onclick="openBulkImportModal()" class="rbac-write-only bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold px-3.5 py-2.5 rounded-xl shadow flex items-center gap-1.5">
+                <i class="fa-solid fa-file-excel"></i>
+                <span>Import Excel/CSV</span>
+              </button>
+              <button onclick="openWhatsAppShareModal('BRIEF')" class="bg-[#25D366] hover:bg-[#1ebe5d] text-slate-950 text-xs font-extrabold px-3.5 py-2.5 rounded-xl shadow flex items-center gap-1.5">
+                <i class="fa-brands fa-whatsapp text-sm"></i>
+                <span>WhatsApp Brief</span>
               </button>
               <button onclick="openCustomPrintModal()" class="bg-[#0077b6] hover:bg-[#023e8a] text-white text-xs font-bold px-3.5 py-2.5 rounded-xl shadow flex items-center gap-1.5">
                 <i class="fa-solid fa-print"></i>
@@ -479,8 +510,8 @@
                 <h3 class="text-sm sm:text-base font-bold text-[#023e8a]">
                   <i class="fa-solid fa-building-shield mr-1.5 text-[#0077b6]"></i>Police Station Breakdown (Click to Filter)
                 </h3>
-                <button onclick="runPrintJob('FILTERED', null)" class="text-xs font-bold text-[#0077b6] hover:underline">
-                  <i class="fa-solid fa-print mr-1"></i>Print
+                <button onclick="switchView('reports')" class="text-xs font-bold text-[#0077b6] hover:underline">
+                  Full Reports &rarr;
                 </button>
               </div>
               <div class="overflow-x-auto">
@@ -540,13 +571,21 @@
             </div>
 
             <div class="flex flex-wrap items-center gap-2">
-              <button onclick="openNewCaseModal()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-3.5 py-2 rounded-xl flex items-center gap-1.5">
+              <button onclick="openNewCaseModal()" class="rbac-write-only bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-3.5 py-2 rounded-xl flex items-center gap-1.5">
                 <i class="fa-solid fa-plus-circle"></i>
                 <span>New FIR (Day 1)</span>
               </button>
+              <button onclick="openBulkImportModal()" class="rbac-write-only bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold px-3.5 py-2 rounded-xl flex items-center gap-1.5">
+                <i class="fa-solid fa-file-import"></i>
+                <span>Import Excel/CSV</span>
+              </button>
+              <button onclick="openWhatsAppShareModal('FILTERED')" class="bg-[#25D366] hover:bg-[#1ebe5d] text-slate-950 text-xs font-extrabold px-3.5 py-2 rounded-xl flex items-center gap-1.5 shadow-sm">
+                <i class="fa-brands fa-whatsapp text-sm"></i>
+                <span>WhatsApp Share</span>
+              </button>
               <button onclick="openCustomPrintModal()" class="bg-[#0077b6] hover:bg-[#023e8a] text-white text-xs font-bold px-3.5 py-2 rounded-xl flex items-center gap-1.5">
                 <i class="fa-solid fa-sliders"></i>
-                <span>Meeting / Custom Print (<span id="selected-rows-count-btn" class="tabular-nums">0</span>)</span>
+                <span>Meeting Print (<span id="selected-rows-count-btn" class="tabular-nums">0</span>)</span>
               </button>
               <button onclick="runPrintJob('FILTERED', null)" class="bg-slate-700 hover:bg-slate-800 text-white text-xs font-bold px-3.5 py-2 rounded-xl flex items-center gap-1.5">
                 <i class="fa-solid fa-print"></i>
@@ -670,7 +709,7 @@
             <div>
               Matching FIRs: <strong id="register-visible-count" class="text-[#023e8a] text-sm tabular-nums">0</strong>
               <span class="mx-2">|</span>
-              Selected for Meeting/Custom Print: <strong id="register-selected-count" class="text-emerald-700 tabular-nums">0</strong>
+              Selected for Print / WhatsApp: <strong id="register-selected-count" class="text-emerald-700 tabular-nums">0</strong>
             </div>
           </div>
 
@@ -684,7 +723,155 @@
           </div>
         </section>
 
-        <!-- ==================== VIEW 3: I/O WORKLOAD & AUTO COUNT ==================== -->
+        <!-- ==================== VIEW 3: COMMAND REPORTS & ANALYTICS ==================== -->
+        <section id="view-reports" class="app-view hidden space-y-5">
+          <div class="no-print bg-white rounded-2xl shadow-sm border border-slate-200 p-4 flex flex-wrap items-center justify-between gap-4">
+            <div class="flex items-center gap-3">
+              <button onclick="switchView('dashboard')" class="bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold px-3.5 py-2 rounded-xl flex items-center gap-1.5">
+                <i class="fa-solid fa-arrow-left"></i>
+                <span>Back</span>
+              </button>
+              <div>
+                <h2 class="text-base sm:text-xl font-extrabold text-[#023e8a]">
+                  SP Investigation Command Reports — Year <span id="reports-view-year" class="tabular-nums">2026</span>
+                </h2>
+                <p class="text-xs text-slate-500">
+                  Sub-Division performance, Crime-Head disposal breakdown, Recovery &amp; Seizure summary, and Court Hearing docket.
+                </p>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2">
+              <button onclick="openWhatsAppShareModal('COMMAND_REPORT')" class="bg-[#25D366] hover:bg-[#1ebe5d] text-slate-950 text-xs font-extrabold px-3.5 py-2.5 rounded-xl shadow flex items-center gap-1.5">
+                <i class="fa-brands fa-whatsapp text-sm"></i>
+                <span>Share Report on WhatsApp</span>
+              </button>
+              <button onclick="exportCommandReportExcel()" class="bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold px-3.5 py-2.5 rounded-xl shadow flex items-center gap-1.5">
+                <i class="fa-solid fa-file-excel"></i>
+                <span>Export Multi-Sheet Excel</span>
+              </button>
+              <button onclick="window.print()" class="bg-[#0077b6] hover:bg-[#023e8a] text-white text-xs font-bold px-3.5 py-2.5 rounded-xl shadow flex items-center gap-1.5">
+                <i class="fa-solid fa-print"></i>
+                <span>Print Report</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Recovery & Seizure KPI Strip -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+              <span class="text-[11px] font-extrabold uppercase text-slate-500">Arrested Accused (Total)</span>
+              <div id="rep-arrested-cnt" class="text-2xl font-extrabold text-[#023e8a] mt-1 tabular-nums">0</div>
+              <div class="text-[11px] text-slate-500 mt-1">Absconding / PO: <strong id="rep-abs-cnt" class="text-rose-600 tabular-nums">0</strong></div>
+            </div>
+            <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+              <span class="text-[11px] font-extrabold uppercase text-slate-500">Recovered Property Value</span>
+              <div id="rep-rec-value" class="text-2xl font-extrabold text-emerald-700 mt-1 tabular-nums">PKR 0</div>
+              <div class="text-[11px] text-slate-500 mt-1">Stolen Reported: <strong id="rep-stolen-value" class="tabular-nums">PKR 0</strong></div>
+            </div>
+            <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+              <span class="text-[11px] font-extrabold uppercase text-slate-500">Narcotics &amp; Weapons Seized</span>
+              <div id="rep-seizure-cases" class="text-2xl font-extrabold text-amber-700 mt-1 tabular-nums">0 Cases</div>
+              <div class="text-[11px] text-slate-500 mt-1">CNSA / SAA / Vehicles recovered</div>
+            </div>
+            <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+              <span class="text-[11px] font-extrabold uppercase text-slate-500">14-Day Disposal Efficiency</span>
+              <div id="rep-efficiency-pct" class="text-2xl font-extrabold text-sky-800 mt-1 tabular-nums">0%</div>
+              <div class="text-[11px] text-slate-500 mt-1">Disposed + Under-Time within SLA</div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+            <!-- Sub-Division Summary Table -->
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4">
+              <h3 class="text-sm sm:text-base font-extrabold text-[#023e8a] border-b border-slate-100 pb-2.5 mb-3">
+                <i class="fa-solid fa-sitemap mr-1.5 text-[#0077b6]"></i>Sub-Division Disposal Summary
+              </h3>
+              <div class="overflow-x-auto">
+                <table class="w-full text-xs text-left">
+                  <thead class="bg-[#0077b6] text-white">
+                    <tr>
+                      <th class="p-2.5 rounded-tl-lg">Sub-Division</th>
+                      <th class="p-2.5 text-center">Total</th>
+                      <th class="p-2.5 text-center">Under 14d</th>
+                      <th class="p-2.5 text-center">Overdue</th>
+                      <th class="p-2.5 text-center">SP Pending</th>
+                      <th class="p-2.5 text-center rounded-tr-lg">Challan / Done</th>
+                    </tr>
+                  </thead>
+                  <tbody id="rep-subdiv-tbody" class="divide-y divide-slate-100"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- Crime Head Breakdown Table -->
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4">
+              <h3 class="text-sm sm:text-base font-extrabold text-[#023e8a] border-b border-slate-100 pb-2.5 mb-3">
+                <i class="fa-solid fa-scale-balanced mr-1.5 text-[#0077b6]"></i>Crime Head Disposal &amp; Conviction Report
+              </h3>
+              <div class="overflow-x-auto">
+                <table class="w-full text-xs text-left">
+                  <thead class="bg-[#0077b6] text-white">
+                    <tr>
+                      <th class="p-2.5 rounded-tl-lg">Crime Head</th>
+                      <th class="p-2.5 text-center">FIRs</th>
+                      <th class="p-2.5 text-center">Under 14d</th>
+                      <th class="p-2.5 text-center">Overdue</th>
+                      <th class="p-2.5 text-center">Challan</th>
+                      <th class="p-2.5 text-center rounded-tr-lg">Disposed/Decided</th>
+                    </tr>
+                  </thead>
+                  <tbody id="rep-crimehead-tbody" class="divide-y divide-slate-100"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <!-- Upcoming Court Hearings & Overdue Priority Docket -->
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4">
+              <h3 class="text-sm sm:text-base font-extrabold text-rose-700 border-b border-slate-100 pb-2.5 mb-3">
+                <i class="fa-solid fa-triangle-exclamation mr-1.5"></i>Overdue Priority Watchlist (&gt; 14 Days)
+              </h3>
+              <div class="overflow-x-auto">
+                <table class="w-full text-xs text-left">
+                  <thead class="bg-rose-50 text-rose-900">
+                    <tr>
+                      <th class="p-2.5">FIR No.</th>
+                      <th class="p-2.5">PS</th>
+                      <th class="p-2.5">I/O</th>
+                      <th class="p-2.5 text-center">Past Due</th>
+                      <th class="p-2.5">Stage / Remarks</th>
+                    </tr>
+                  </thead>
+                  <tbody id="rep-overdue-tbody" class="divide-y divide-slate-100"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4">
+              <h3 class="text-sm sm:text-base font-extrabold text-[#023e8a] border-b border-slate-100 pb-2.5 mb-3">
+                <i class="fa-solid fa-gavel mr-1.5 text-[#0077b6]"></i>Court Hearings &amp; Prosecution Docket
+              </h3>
+              <div class="overflow-x-auto">
+                <table class="w-full text-xs text-left">
+                  <thead class="bg-sky-50 text-[#023e8a]">
+                    <tr>
+                      <th class="p-2.5">FIR No.</th>
+                      <th class="p-2.5">Court &amp; Case No.</th>
+                      <th class="p-2.5">Stage</th>
+                      <th class="p-2.5">Next Hearing</th>
+                      <th class="p-2.5">I/O</th>
+                    </tr>
+                  </thead>
+                  <tbody id="rep-hearings-tbody" class="divide-y divide-slate-100"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== VIEW 4: I/O WORKLOAD & AUTO COUNT ==================== -->
         <section id="view-officers" class="app-view hidden space-y-4">
           <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 flex flex-wrap items-center justify-between gap-4">
             <div class="flex items-center gap-3">
@@ -721,7 +908,7 @@
                   <th class="p-3 text-center">Overdue</th>
                   <th class="p-3 text-center">SP Pending</th>
                   <th class="p-3 text-center">Challan/Court</th>
-                  <th class="p-3 text-center rounded-tr-xl">Action</th>
+                  <th class="p-3 text-center rounded-tr-xl">Actions</th>
                 </tr>
               </thead>
               <tbody id="io-workload-tbody" class="divide-y divide-slate-200"></tbody>
@@ -729,7 +916,7 @@
           </div>
         </section>
 
-        <!-- ==================== VIEW 4: YEAR-WISE REGISTERS & ANNUAL CLOSING ==================== -->
+        <!-- ==================== VIEW 5: YEAR-WISE REGISTERS & ANNUAL CLOSING ==================== -->
         <section id="view-years" class="app-view hidden space-y-4">
           <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5">
             <div class="flex flex-wrap items-center justify-between gap-4 border-b border-slate-100 pb-4 mb-4">
@@ -747,13 +934,114 @@
                   </p>
                 </div>
               </div>
-              <button id="open-rollover-modal-btn" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold px-4 py-2.5 rounded-xl shadow flex items-center gap-2">
+              <button id="open-rollover-modal-btn" class="rbac-admin-only bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold px-4 py-2.5 rounded-xl shadow flex items-center gap-2">
                 <i class="fa-solid fa-calendar-plus"></i>
                 <span>Close Year &amp; Start New Year</span>
               </button>
             </div>
 
             <div id="years-management-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+          </div>
+        </section>
+
+        <!-- ==================== VIEW 6: ROLE-BASED ACCESS CONTROL (RBAC) ==================== -->
+        <section id="view-rbac" class="app-view hidden space-y-5">
+          <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4">
+              <div class="flex items-center gap-3">
+                <button onclick="switchView('dashboard')" class="bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold px-3.5 py-2 rounded-xl flex items-center gap-1.5">
+                  <i class="fa-solid fa-arrow-left"></i>
+                  <span>Back</span>
+                </button>
+                <div>
+                  <h2 class="text-base sm:text-xl font-extrabold text-[#023e8a]">
+                    Role-Based Access Control (RBAC) — Officer &amp; Branch Permissions
+                  </h2>
+                  <p class="text-xs text-slate-500">
+                    Assign officer email accounts to roles and restrict visibility or editing by Sub-Division, Police Station, or I/O assignment. Synced to Firestore collection <code class="bg-slate-100 px-1.5 py-0.5 rounded">crime_register_roles</code>.
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Role Permission Matrix Summary -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 text-xs">
+              <div class="border border-sky-200 bg-sky-50/60 rounded-xl p-3">
+                <div class="font-extrabold text-[#023e8a]">1. SP_ADMIN</div>
+                <p class="text-slate-600 mt-1">Full district access, close/reopen years, bulk import, delete FIRs, manage user roles.</p>
+              </div>
+              <div class="border border-indigo-200 bg-indigo-50/60 rounded-xl p-3">
+                <div class="font-extrabold text-indigo-900">2. READER_LEGAL</div>
+                <p class="text-slate-600 mt-1">District-wide view &amp; edit (SP receipt, scrutiny remarks, SP approval, challan/court updates).</p>
+              </div>
+              <div class="border border-emerald-200 bg-emerald-50/60 rounded-xl p-3">
+                <div class="font-extrabold text-emerald-900">3. DSP_SUBDIV</div>
+                <p class="text-slate-600 mt-1">Scoped to assigned Sub-Division; view, register/update FIRs, print &amp; share reports.</p>
+              </div>
+              <div class="border border-amber-200 bg-amber-50/60 rounded-xl p-3">
+                <div class="font-extrabold text-amber-900">4. IO_PS</div>
+                <p class="text-slate-600 mt-1">Scoped to assigned Police Station &amp; I/O cases; register FIRs and log investigation progress.</p>
+              </div>
+              <div class="border border-slate-200 bg-slate-50 rounded-xl p-3">
+                <div class="font-extrabold text-slate-800">5. VIEWER</div>
+                <p class="text-slate-600 mt-1">Read-only access to dashboards, reports, meeting printouts, and WhatsApp briefs.</p>
+              </div>
+            </div>
+
+            <!-- Add / Update Officer Role Assignment Form -->
+            <form id="rbac-assign-form" class="bg-slate-50 border border-slate-200 rounded-2xl p-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 text-xs items-end">
+              <div>
+                <label class="block font-bold text-slate-700 mb-1">Officer Email (Firebase Auth) *</label>
+                <input type="email" id="rbac-email-input" required placeholder="arshad.si@keamari-psrms.pk" class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2" />
+              </div>
+              <div>
+                <label class="block font-bold text-slate-700 mb-1">Assigned Role *</label>
+                <select id="rbac-role-select" class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 font-bold">
+                  <option value="SP_ADMIN">SP_ADMIN (Full Access)</option>
+                  <option value="READER_LEGAL">READER_LEGAL (District Edit)</option>
+                  <option value="DSP_SUBDIV">DSP_SUBDIV (Sub-Division Scope)</option>
+                  <option value="IO_PS">IO_PS (PS / I/O Scope)</option>
+                  <option value="VIEWER">VIEWER (Read-Only)</option>
+                </select>
+              </div>
+              <div>
+                <label class="block font-bold text-slate-700 mb-1">Sub-Division Scope (Optional)</label>
+                <select id="rbac-subdiv-select" class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2">
+                  <option value="">All Sub-Divisions</option>
+                  <option value="Keamari Sub-Division">Keamari Sub-Division</option>
+                  <option value="Baldia Sub-Division">Baldia Sub-Division</option>
+                  <option value="SITE Sub-Division">SITE Sub-Division</option>
+                  <option value="Mauripur Sub-Division">Mauripur Sub-Division</option>
+                </select>
+              </div>
+              <div>
+                <label class="block font-bold text-slate-700 mb-1">Police Station / I/O Filter</label>
+                <select id="rbac-ps-select" class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2">
+                  <option value="">All Police Stations</option>
+                </select>
+              </div>
+              <div>
+                <button type="submit" class="w-full bg-[#0077b6] hover:bg-[#023e8a] text-white font-extrabold py-2.5 px-4 rounded-xl shadow">
+                  <i class="fa-solid fa-user-plus mr-1"></i>Save Officer Role
+                </button>
+              </div>
+            </form>
+
+            <!-- Configured Users Table -->
+            <div class="overflow-x-auto border border-slate-200 rounded-2xl">
+              <table class="w-full text-xs text-left">
+                <thead class="bg-[#0077b6] text-white">
+                  <tr>
+                    <th class="p-3">Officer Email</th>
+                    <th class="p-3">Role</th>
+                    <th class="p-3">Sub-Division Scope</th>
+                    <th class="p-3">Police Station Scope</th>
+                    <th class="p-3 text-center">Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="rbac-users-tbody" class="divide-y divide-slate-200 bg-white"></tbody>
+              </table>
+            </div>
           </div>
         </section>
 
@@ -1316,9 +1604,14 @@
           <button onclick="closeDetailModal()" class="px-4 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold text-xs">
             &larr; Back to Register
           </button>
-          <button id="detail-edit-btn" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-bold text-xs">
-            <i class="fa-solid fa-pen-to-square mr-1"></i>Update Investigation Progress
-          </button>
+          <div class="flex items-center gap-2">
+            <button id="detail-whatsapp-btn" class="px-4 py-2 rounded-xl bg-[#25D366] hover:bg-[#1ebe5d] text-slate-950 font-extrabold text-xs flex items-center gap-1.5">
+              <i class="fa-brands fa-whatsapp text-sm"></i><span>Share FIR on WhatsApp</span>
+            </button>
+            <button id="detail-edit-btn" class="rbac-write-only px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-bold text-xs">
+              <i class="fa-solid fa-pen-to-square mr-1"></i>Update Investigation Progress
+            </button>
+          </div>
         </div>
       </div>
     </div>
@@ -1411,6 +1704,147 @@
       </div>
     </div>
 
+    <!-- ==================== MODAL 6: BULK EXCEL / CSV IMPORT ==================== -->
+    <div id="bulk-import-modal" class="no-print fixed inset-0 bg-slate-900/65 backdrop-blur-sm z-50 hidden items-center justify-center p-3 overflow-y-auto">
+      <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-4xl max-h-[92vh] flex flex-col overflow-hidden my-auto">
+        <div class="bg-gradient-to-r from-[#023e8a] to-[#0077b6] text-white px-5 py-3.5 flex items-center justify-between">
+          <div class="flex items-center gap-2.5">
+            <button onclick="closeBulkImportModal()" class="bg-white/15 hover:bg-white/25 text-white text-xs font-bold px-3 py-1.5 rounded-lg flex items-center gap-1">
+              <i class="fa-solid fa-arrow-left"></i>
+              <span>Back</span>
+            </button>
+            <div>
+              <h3 class="text-sm sm:text-base font-extrabold">Bulk Excel (.xlsx / .xls) &amp; CSV FIR Importer</h3>
+              <p class="text-[11px] text-sky-100">Auto-maps 90-column headers or standard FIR columns (FIR No, PS, Date, Sections, Complainant, I/O, Accused, Recovery).</p>
+            </div>
+          </div>
+          <button onclick="closeBulkImportModal()" class="text-white/80 hover:text-white text-xl"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+
+        <div class="p-5 overflow-y-auto space-y-4 text-xs">
+          <div class="bg-sky-50 border border-sky-200 rounded-xl p-3.5 flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <div class="font-extrabold text-[#023e8a]">Need a 90-Column Import Template?</div>
+              <p class="text-slate-600 mt-0.5">Download a ready-to-fill Excel (.xlsx) template with all 90 official columns and sample formatting.</p>
+            </div>
+            <button type="button" onclick="downloadImportTemplateXLSX()" class="bg-[#0077b6] hover:bg-[#023e8a] text-white font-bold px-3.5 py-2 rounded-xl shadow flex items-center gap-1.5">
+              <i class="fa-solid fa-download"></i>
+              <span>Download 90-Col Template (.xlsx)</span>
+            </button>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 items-end">
+            <div class="sm:col-span-2">
+              <label class="block font-bold text-slate-700 mb-1">Select Excel (.xlsx, .xls) or CSV (.csv) File *</label>
+              <input type="file" id="bulk-import-file-input" accept=".xlsx,.xls,.csv" class="w-full border border-slate-300 rounded-xl px-3 py-2 bg-slate-50 file:mr-3 file:py-1 file:px-3 file:rounded-lg file:border-0 file:bg-[#0077b6] file:text-white file:font-bold cursor-pointer" />
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">Target Register Year</label>
+              <input type="text" id="bulk-import-year" readonly class="w-full border border-slate-300 rounded-xl px-3 py-2 bg-slate-100 font-bold tabular-nums" />
+            </div>
+          </div>
+
+          <div id="bulk-import-summary-bar" class="hidden bg-emerald-50 border border-emerald-200 text-emerald-900 rounded-xl px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 font-semibold">
+            <span id="bulk-import-status-text">0 rows parsed</span>
+            <label class="flex items-center gap-1.5 cursor-pointer">
+              <input type="checkbox" id="bulk-import-skip-dups" checked class="rounded text-emerald-600" />
+              <span>Skip duplicate FIR No. in same PS &amp; Year</span>
+            </label>
+          </div>
+
+          <div id="bulk-import-preview-wrap" class="hidden border border-slate-200 rounded-xl overflow-x-auto max-h-64">
+            <table class="w-full text-[11px] text-left">
+              <thead class="bg-slate-100 text-slate-800 sticky top-0">
+                <tr>
+                  <th class="p-2">#</th>
+                  <th class="p-2">PS</th>
+                  <th class="p-2">FIR No.</th>
+                  <th class="p-2">FIR Date</th>
+                  <th class="p-2">Sections</th>
+                  <th class="p-2">Complainant</th>
+                  <th class="p-2">Assigned I/O</th>
+                  <th class="p-2">14d Status</th>
+                </tr>
+              </thead>
+              <tbody id="bulk-import-preview-tbody" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="bg-slate-50 px-5 py-3 border-t border-slate-200 flex justify-between items-center gap-2">
+          <button type="button" onclick="closeBulkImportModal()" class="px-4 py-2 rounded-xl border border-slate-300 text-slate-700 font-semibold text-xs">
+            &larr; Back
+          </button>
+          <button type="button" id="confirm-bulk-import-btn" disabled class="px-5 py-2.5 rounded-xl bg-emerald-600 disabled:bg-slate-300 hover:bg-emerald-700 text-white font-extrabold text-xs shadow flex items-center gap-1.5">
+            <i class="fa-solid fa-cloud-arrow-up"></i>
+            <span>Import Parsed FIRs into Register</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== MODAL 7: WHATSAPP SHARE & OFFICIAL BRIEF GENERATOR ==================== -->
+    <div id="whatsapp-share-modal" class="no-print fixed inset-0 bg-slate-900/65 backdrop-blur-sm z-50 hidden items-center justify-center p-3 overflow-y-auto">
+      <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-2xl overflow-hidden my-auto">
+        <div class="bg-[#075E54] text-white px-5 py-3.5 flex items-center justify-between">
+          <div class="flex items-center gap-2.5">
+            <button onclick="closeWhatsAppShareModal()" class="bg-white/15 hover:bg-white/25 text-white text-xs font-bold px-3 py-1.5 rounded-lg flex items-center gap-1">
+              <i class="fa-solid fa-arrow-left"></i>
+              <span>Back</span>
+            </button>
+            <div class="flex items-center gap-2">
+              <i class="fa-brands fa-whatsapp text-xl text-[#25D366]"></i>
+              <h3 class="text-sm sm:text-base font-extrabold">WhatsApp Official Brief &amp; Case Share</h3>
+            </div>
+          </div>
+          <button onclick="closeWhatsAppShareModal()" class="text-white/80 hover:text-white text-xl"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+
+        <div class="p-5 space-y-3 text-xs">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">Format Preset</label>
+              <select id="wa-format-select" class="w-full border border-slate-300 rounded-xl px-3 py-2 font-bold">
+                <option value="BRIEF">SP Investigation Daily Disposal Summary</option>
+                <option value="OVERDUE">Overdue (&gt; 14 Days) Reminder Notice</option>
+                <option value="FILTERED">Filtered / Checked Cases List</option>
+                <option value="SINGLE_FIR">Single FIR Detailed Progress Card</option>
+                <option value="URDU_BRIEF">Urdu / Bilingual Command Summary (اردو)</option>
+              </select>
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">Direct Recipient Phone (Optional)</label>
+              <input type="text" id="wa-recipient-phone" placeholder="e.g. 923001234567 (leave blank to pick chat)" class="w-full border border-slate-300 rounded-xl px-3 py-2 tabular-nums" />
+            </div>
+          </div>
+
+          <div>
+            <div class="flex items-center justify-between mb-1">
+              <label class="font-bold text-slate-700">Formatted WhatsApp Message Preview (Editable)</label>
+              <span id="wa-char-count" class="text-[11px] text-slate-500 tabular-nums">0 chars</span>
+            </div>
+            <textarea id="wa-message-textarea" rows="12" class="w-full border border-slate-300 rounded-xl p-3 font-mono text-[11px] bg-slate-50 leading-relaxed"></textarea>
+          </div>
+        </div>
+
+        <div class="bg-slate-50 px-5 py-3 border-t border-slate-200 flex flex-wrap justify-between items-center gap-2">
+          <button type="button" onclick="closeWhatsAppShareModal()" class="px-4 py-2 rounded-xl border border-slate-300 text-slate-700 font-semibold text-xs">
+            &larr; Back
+          </button>
+          <div class="flex items-center gap-2">
+            <button type="button" id="wa-copy-text-btn" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white font-bold text-xs flex items-center gap-1.5">
+              <i class="fa-solid fa-copy"></i>
+              <span>Copy Text</span>
+            </button>
+            <button type="button" id="wa-open-app-btn" class="px-5 py-2 rounded-xl bg-[#25D366] hover:bg-[#1ebe5d] text-slate-950 font-extrabold text-xs shadow flex items-center gap-1.5">
+              <i class="fa-brands fa-whatsapp text-sm"></i>
+              <span>Send via WhatsApp</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
     <!-- Custom Confirm Modal -->
     <div id="confirm-dialog-modal" class="no-print fixed inset-0 bg-slate-900/65 backdrop-blur-sm z-50 hidden items-center justify-center p-3">
       <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-md p-5">
@@ -1460,7 +1894,7 @@
   <!-- Toast Container -->
   <div id="toast-box" class="no-print fixed bottom-4 right-4 z-[70] flex flex-col gap-2 max-w-sm"></div>
 
-  <!-- Application Module (Firebase Auth + Firestore + Analytics + localStorage + PWA) -->
+  <!-- Application Module (Firebase Auth + Firestore + Analytics + RBAC + Import + Reports + WhatsApp + PWA) -->
   <script type="module">
     import { initializeApp, getApps, getApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
     import { getAnalytics, isSupported as isAnalyticsSupported } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-analytics.js";
@@ -1490,6 +1924,13 @@
       "SITE-B PS",
       "Madina Colony PS",
       "Kalri PS"
+    ];
+
+    const SUB_DIVISIONS = [
+      "Keamari Sub-Division",
+      "Baldia Sub-Division",
+      "SITE Sub-Division",
+      "Mauripur Sub-Division"
     ];
 
     const COLUMNS_90 = [
@@ -1593,7 +2034,7 @@
       { col: 90, key: "col90_sortedIo", label: "90. Sorted I/O Name (Inv)", group: "9. Court & Outcome (81-90)" }
     ];
 
-    const LOCAL_STORAGE_KEY = "PSRMS_KEAMARI_90COL_FINAL_V1";
+    const LOCAL_STORAGE_KEY = "PSRMS_KEAMARI_90COL_FINAL_V2";
     const FIRESTORE_CFG_KEY = "PSRMS_KEAMARI_FIRESTORE_CFG_V1";
 
     let firebaseApp = null;
@@ -1604,17 +2045,20 @@
     let useCloudFirestore = false;
     let unsubCases = null;
     let unsubYears = null;
+    let unsubRoles = null;
 
     let casesData = [];
     let yearsMap = {
       "2026": { year: "2026", status: "OPEN" },
       "2025": { year: "2025", status: "CLOSED", closedAt: "2025-12-31" }
     };
+    let rolesMap = {}; // email_lower -> { email, role, subdiv, ps }
     let activeYear = "2026";
     let selectedRowIds = new Set();
     let currentEditorSection = 1;
     let activeDetailCaseId = null;
     let deferredPrompt = null;
+    let parsedBulkRows = [];
 
     function relDate(offsetDays) {
       const d = new Date();
@@ -1632,6 +2076,93 @@
       const m = String(dt.getMonth() + 1).padStart(2, "0");
       const day = String(dt.getDate()).padStart(2, "0");
       return `${y}-${m}-${day}`;
+    }
+
+    function normalizeDateString(raw) {
+      if (!raw) return "";
+      if (raw instanceof Date && !isNaN(raw)) {
+        return raw.toISOString().split("T")[0];
+      }
+      if (typeof raw === "number" && raw > 20000 && raw < 80000) {
+        const utcDays = Math.floor(raw - 25569);
+        const dt = new Date(utcDays * 86400 * 1000);
+        if (!isNaN(dt)) return dt.toISOString().split("T")[0];
+      }
+      const str = String(raw).trim();
+      if (/^\d{4}-\d{2}-\d{2}$/.test(str)) return str;
+      const dmy = str.match(/^(\d{1,2})[\/\-\.](\d{1,2})[\/\-\.](\d{4})$/);
+      if (dmy) {
+        return `${dmy[3]}-${dmy[2].padStart(2, "0")}-${dmy[1].padStart(2, "0")}`;
+      }
+      const parsed = new Date(str);
+      if (!isNaN(parsed)) return parsed.toISOString().split("T")[0];
+      return str;
+    }
+
+    function parsePKRNumber(val) {
+      if (typeof val === "number") return val;
+      const cleaned = String(val || "").replace(/[^0-9.\-]/g, "");
+      const num = parseFloat(cleaned);
+      return isNaN(num) ? 0 : num;
+    }
+
+    function getCurrentUserProfile() {
+      const email = (currentUser?.email || "").trim().toLowerCase();
+      if (email && rolesMap[email]) {
+        return rolesMap[email];
+      }
+      // If no custom RBAC assignment exists yet, authenticated Firebase users default to SP_ADMIN so initial setup is never locked out
+      return { email, role: "SP_ADMIN", subdiv: "", ps: "" };
+    }
+
+    function getPermissions() {
+      const prof = getCurrentUserProfile();
+      const role = prof.role || "SP_ADMIN";
+      return {
+        role,
+        subdiv: prof.subdiv || "",
+        ps: prof.ps || "",
+        isAdmin: role === "SP_ADMIN",
+        canWrite: ["SP_ADMIN", "READER_LEGAL", "DSP_SUBDIV", "IO_PS"].includes(role),
+        canDelete: ["SP_ADMIN", "READER_LEGAL"].includes(role),
+        canImport: ["SP_ADMIN", "READER_LEGAL", "DSP_SUBDIV"].includes(role)
+      };
+    }
+
+    function applyRBACToUI() {
+      const perms = getPermissions();
+      const rolePill = document.getElementById("header-role-pill");
+      const scopeBadge = document.getElementById("rbac-scope-badge");
+
+      if (rolePill) {
+        rolePill.textContent = perms.role.replace("_", " ");
+      }
+      if (scopeBadge) {
+        const scopeText = perms.ps
+          ? `PS: ${perms.ps}`
+          : perms.subdiv
+          ? `Sub-Div: ${perms.subdiv}`
+          : "District-Wide";
+        scopeBadge.textContent = `Role: ${perms.role} • ${scopeText}`;
+      }
+
+      document.querySelectorAll(".rbac-write-only").forEach((el) => {
+        el.style.display = perms.canWrite ? "" : "none";
+      });
+      document.querySelectorAll(".rbac-admin-only").forEach((el) => {
+        el.style.display = perms.isAdmin ? "" : "none";
+      });
+
+      // Restrict PS dropdowns if user is scoped to a single PS
+      ["dash-ps-select", "flt-ps"].forEach((id) => {
+        const sel = document.getElementById(id);
+        if (!sel) return;
+        Array.from(sel.options).forEach((opt) => {
+          if (!opt.value) return;
+          opt.hidden = Boolean(perms.ps && opt.value !== perms.ps);
+        });
+        if (perms.ps) sel.value = perms.ps;
+      });
     }
 
     function getSeedCases() {
@@ -1660,7 +2191,7 @@
           col19_victimFather: "-",
           col20_victimRelMedical: "N/A",
           col21_firstIoName: "Arshad SI",
-          col22_firstIoBelt: "SI-409",
+          col22_firstIoBelt: "K-8550",
           col23_firstIoPhone: "0300-9283741",
           col24_firstIoDate: relDate(-4),
           col25_currIoName: "",
@@ -1752,7 +2283,7 @@
           col19_victimFather: "Abdul Rehman",
           col20_victimRelMedical: "Self",
           col21_firstIoName: "Arshad SI",
-          col22_firstIoBelt: "SI-409",
+          col22_firstIoBelt: "K-8550",
           col23_firstIoPhone: "0300-9283741",
           col24_firstIoDate: relDate(-20),
           col25_currIoName: "",
@@ -2003,98 +2534,6 @@
           col89_judgmentDetails: "",
           col90_sortedIo: "Tariq Mehmood SI",
           progressLog: [{ at: relDate(-2) + " 11:15", note: "Marked as Other District transfer case." }]
-        },
-        {
-          id: "seed-5",
-          year: "2025",
-          col1_serial: "1",
-          col2_district: "District Keamari (South Zone, Karachi)",
-          col3_subdiv: "Keamari Sub-Division",
-          col4_ps: "Docks PS",
-          col5_firNo: "410/2025",
-          col6_firYear: "2025",
-          col7_firDate: "2025-10-10",
-          col8_firTime: "09:15",
-          col9_occurrenceDT: "2025-10-10 08:40 AM",
-          col10_occurrencePlace: "Main Gate No. 2, Docks",
-          col11_crimeHead: "Robbery / Street Crime",
-          col12_sections: "392/34 PPC",
-          col13_compName: "Tariq Mehmood",
-          col14_compFather: "Bashir Ahmed",
-          col15_compCnic: "42101-7741239-3",
-          col16_compPhone: "0321-9087123",
-          col17_compAddress: "Keamari, Karachi",
-          col18_victimName: "Tariq Mehmood",
-          col19_victimFather: "Bashir Ahmed",
-          col20_victimRelMedical: "Self",
-          col21_firstIoName: "Arshad SI",
-          col22_firstIoBelt: "SI-409",
-          col23_firstIoPhone: "0300-9283741",
-          col24_firstIoDate: "2025-10-10",
-          col25_currIoName: "",
-          col26_currIoBelt: "",
-          col27_transferDate: "",
-          col28_transferOrder: "",
-          col29_nomAccused: 1,
-          col30_unkAccused: 1,
-          col31_accName: "Bilal",
-          col32_accFather: "Haneef",
-          col33_accAlias: "",
-          col34_accCnic: "42401-6655443-2",
-          col35_accAgeGender: "25 Yrs / Male",
-          col36_accAddress: "Docks Area",
-          col37_accStatus: "Arrested",
-          col38_arrestDate: "2025-10-12",
-          col39_arrestPlace: "Docks Road",
-          col40_arrestingOfficer: "Arshad SI",
-          col41_remandPeriod: "2025-10-12 to 2025-10-16",
-          col42_jcDate: "2025-10-16",
-          col43_croStatus: "Verified",
-          col44_prevHistory: "Nil",
-          col45_bailCourt: "Sessions Court Keamari",
-          col46_bailSurety: "",
-          col47_absCount: 1,
-          col48_absNames: "1 Unknown",
-          col49_warrant204Date: "",
-          col50_proc87Date: "",
-          col51_attach88Date: "",
-          col52_poDate: "",
-          col53_suretyAction: "",
-          col54_poArrestDate: "",
-          col55_stolenNature: "Mobile & cash",
-          col56_stolenValue: "95,000",
-          col57_recDetails: "Mobile recovered",
-          col58_recValue: "60,000",
-          col59_recDate: "2025-10-12",
-          col60_weapon: "Nil",
-          col61_narcotics: "Nil",
-          col62_vehicle: "Nil",
-          col63_malkhana: "Entry # 19",
-          col64_superdari: "2025-10-22",
-          col65_fslSentDate: "",
-          col66_fslResult: "",
-          col67_chemSentDate: "",
-          col68_chemResult: "",
-          col69_dnaMlcStatus: "N/A",
-          col70_techStatus: "IMEI traced",
-          col74_spRecDate: "2025-10-17",
-          col75_scrutinyObs: "Cleared",
-          col76_resubmitDate: "",
-          col77_spApprovalDate: "2025-10-19",
-          col78_disposalCat: "Challan",
-          col79_challanNo: "Challan # 188/2025",
-          col80_challanCutDate: "2025-10-20",
-          col81_prosDate: "2025-10-21",
-          col82_prosClearDate: "2025-10-22",
-          col83_courtSubmitDate: "2025-10-23",
-          col84_courtApprovalDate: "2025-10-24",
-          col85_courtCaseNo: "Sessions Case # 91/2025",
-          col86_trialStage: "Decided",
-          col87_nextHearingDate: "",
-          col88_finalJudgment: "Convicted",
-          col89_judgmentDetails: "2025-12-10 — Convicted",
-          col90_sortedIo: "Arshad SI",
-          progressLog: [{ at: "2025-12-10 11:00", note: "Case decided in 2025 register." }]
         }
       ];
     }
@@ -2173,7 +2612,13 @@
     }
 
     function getActiveYearDataset() {
-      const yrCases = casesData.filter((c) => String(c.year) === String(activeYear));
+      const perms = getPermissions();
+      const yrCases = casesData.filter((c) => {
+        if (String(c.year) !== String(activeYear)) return false;
+        if (perms.subdiv && c.col3_subdiv && c.col3_subdiv !== perms.subdiv) return false;
+        if (perms.ps && c.col4_ps && c.col4_ps !== perms.ps) return false;
+        return true;
+      });
       const ioCounts = {};
       yrCases.forEach((c) => {
         const ioKey = (c.col90_sortedIo || c.col25_currIoName || c.col21_firstIoName || "Unassigned I/O").trim();
@@ -2227,7 +2672,7 @@
     }
 
     function buildStaticStructure() {
-      ["dash-ps-select", "flt-ps", "f-col4-ps"].forEach((id) => {
+      ["dash-ps-select", "flt-ps", "f-col4-ps", "rbac-ps-select"].forEach((id) => {
         const sel = document.getElementById(id);
         if (!sel) return;
         POLICE_STATIONS.forEach((ps) => {
@@ -2274,7 +2719,7 @@
 
     function saveLocalState() {
       try {
-        localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify({ casesData, yearsMap, activeYear }));
+        localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify({ casesData, yearsMap, rolesMap, activeYear }));
       } catch (e) {
         console.warn("Local storage warning:", e);
       }
@@ -2288,6 +2733,7 @@
           if (Array.isArray(parsed.casesData) && parsed.casesData.length > 0) casesData = parsed.casesData;
           else casesData = getSeedCases();
           if (parsed.yearsMap && Object.keys(parsed.yearsMap).length > 0) yearsMap = parsed.yearsMap;
+          if (parsed.rolesMap) rolesMap = parsed.rolesMap;
           if (parsed.activeYear) activeYear = String(parsed.activeYear);
           return;
         }
@@ -2320,6 +2766,10 @@
         unsubYears();
         unsubYears = null;
       }
+      if (typeof unsubRoles === "function") {
+        unsubRoles();
+        unsubRoles = null;
+      }
     }
 
     function setAuthGateState(user) {
@@ -2333,6 +2783,7 @@
         shell.classList.remove("hidden");
         shell.classList.add("flex");
         if (emailEl) emailEl.textContent = currentUser.email || "Authenticated Officer";
+        applyRBACToUI();
       } else {
         detachFirestoreListeners();
         useCloudFirestore = false;
@@ -2390,6 +2841,7 @@
       const badge = document.getElementById("storage-mode-badge");
       const casesCol = collection(db, "crime_register");
       const yearsCol = collection(db, "crime_register_years");
+      const rolesCol = collection(db, "crime_register_roles");
 
       try {
         const snap = await getDocs(casesCol);
@@ -2405,6 +2857,23 @@
             await setDoc(doc(casesCol, id), rest);
           }
         }
+
+        unsubRoles = onSnapshot(
+          rolesCol,
+          (rs) => {
+            const nextRoles = {};
+            rs.forEach((d) => {
+              const dt = d.data();
+              const em = (dt.email || d.id || "").trim().toLowerCase();
+              if (em) nextRoles[em] = { email: em, role: dt.role || "VIEWER", subdiv: dt.subdiv || "", ps: dt.ps || "" };
+            });
+            rolesMap = nextRoles;
+            saveLocalState();
+            applyRBACToUI();
+            renderAll();
+          },
+          () => {}
+        );
 
         unsubYears = onSnapshot(
           yearsCol,
@@ -2477,7 +2946,7 @@
 
         if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
           const swCode = `
-            const CACHE = 'psrms-keamari-v1';
+            const CACHE = 'psrms-keamari-v2';
             self.addEventListener('install', (e) => {
               e.waitUntil(caches.open(CACHE).then((c) => c.addAll(['./'])));
               self.skipWaiting();
@@ -2521,13 +2990,16 @@
     }
 
     function renderAll() {
+      applyRBACToUI();
       syncYearUI();
       const { enriched, ioCounts } = getActiveYearDataset();
       populateIODatalist(ioCounts);
       renderDashboard(enriched);
       renderRegisterTable(enriched);
+      renderReportsView(enriched);
       renderOfficersTable(enriched);
       renderYearsView();
+      renderRBACView();
     }
 
     function syncYearUI() {
@@ -2555,6 +3027,8 @@
 
       document.getElementById("dash-year-label").textContent = activeYear;
       document.getElementById("io-view-year").textContent = activeYear;
+      const repYearEl = document.getElementById("reports-view-year");
+      if (repYearEl) repYearEl.textContent = activeYear;
 
       const banner = document.getElementById("year-closed-banner");
       if (isClosed) {
@@ -2761,6 +3235,7 @@
     }
 
     function renderRegisterTable(enriched) {
+      const perms = getPermissions();
       const rows = getFilteredRegisterRows(enriched);
       const tbody = document.getElementById("crime-register-tbody");
       tbody.innerHTML = "";
@@ -2795,8 +3270,9 @@
         actTd.innerHTML = `
           <div class="inline-flex items-center gap-1">
             <button onclick="openCaseDetail('${c.id}')" class="p-1.5 rounded bg-sky-100 hover:bg-sky-200 text-[#023e8a]" title="Inspect All 90 Columns"><i class="fa-solid fa-eye"></i></button>
-            <button onclick="openCaseEditor('${c.id}')" class="p-1.5 rounded bg-amber-100 hover:bg-amber-200 text-amber-800" title="Update Progress"><i class="fa-solid fa-pen-to-square"></i></button>
-            <button onclick="deleteCaseItem('${c.id}', '${(c.col5_firNo || "").replace(/'/g, "\\'")}')" class="p-1.5 rounded bg-rose-100 hover:bg-rose-200 text-rose-700" title="Delete FIR"><i class="fa-solid fa-trash"></i></button>
+            <button onclick="shareSingleFirWhatsApp('${c.id}')" class="p-1.5 rounded bg-emerald-100 hover:bg-emerald-200 text-emerald-800" title="Share FIR on WhatsApp"><i class="fa-brands fa-whatsapp"></i></button>
+            ${perms.canWrite ? `<button onclick="openCaseEditor('${c.id}')" class="p-1.5 rounded bg-amber-100 hover:bg-amber-200 text-amber-800" title="Update Progress"><i class="fa-solid fa-pen-to-square"></i></button>` : ""}
+            ${perms.canDelete ? `<button onclick="deleteCaseItem('${c.id}', '${(c.col5_firNo || "").replace(/'/g, "\\'")}')" class="p-1.5 rounded bg-rose-100 hover:bg-rose-200 text-rose-700" title="Delete FIR"><i class="fa-solid fa-trash"></i></button>` : ""}
           </div>
         `;
         tr.appendChild(actTd);
@@ -2851,6 +3327,180 @@
       }
     }
 
+    // ==================== VIEW 3: COMMAND REPORTS RENDERER ====================
+    function renderReportsView(enriched) {
+      let arrestedSum = 0;
+      let absSum = 0;
+      let stolenSum = 0;
+      let recSum = 0;
+      let seizureCases = 0;
+
+      const subMap = {};
+      SUB_DIVISIONS.forEach((sd) => (subMap[sd] = { total: 0, under: 0, over: 0, sp: 0, done: 0 }));
+
+      const chMap = {};
+
+      enriched.forEach((c) => {
+        if (c.col37_accStatus === "Arrested" || c.col38_arrestDate) {
+          arrestedSum += Math.max(1, Number(c.col29_nomAccused || 0));
+        }
+        absSum += Number(c.col47_absCount || 0);
+        stolenSum += parsePKRNumber(c.col56_stolenValue);
+        recSum += parsePKRNumber(c.col58_recValue);
+
+        const hasSeizure =
+          (c.col60_weapon && !/^nil$/i.test(c.col60_weapon.trim())) ||
+          (c.col61_narcotics && !/^nil$/i.test(c.col61_narcotics.trim())) ||
+          (c.col62_vehicle && !/^nil$/i.test(c.col62_vehicle.trim()));
+        if (hasSeizure) seizureCases++;
+
+        const sd = c.col3_subdiv || "Other Sub-Division";
+        if (!subMap[sd]) subMap[sd] = { total: 0, under: 0, over: 0, sp: 0, done: 0 };
+        subMap[sd].total++;
+        if (c._meta.isUnderTime) subMap[sd].under++;
+        if (c._meta.isOverdue) subMap[sd].over++;
+        if (c._meta.isSpPending) subMap[sd].sp++;
+        if (c._meta.isChallanOrCourt || c._meta.isDisposed) subMap[sd].done++;
+
+        const ch = c.col11_crimeHead || "Other Offences";
+        if (!chMap[ch]) chMap[ch] = { total: 0, under: 0, over: 0, challan: 0, disposed: 0 };
+        chMap[ch].total++;
+        if (c._meta.isUnderTime) chMap[ch].under++;
+        if (c._meta.isOverdue) chMap[ch].over++;
+        if (c._meta.isChallanOrCourt) chMap[ch].challan++;
+        if (c._meta.isDisposed) chMap[ch].disposed++;
+      });
+
+      const onTrackCount = enriched.filter((c) => !c._meta.isOverdue).length;
+      const effPct = enriched.length > 0 ? Math.round((onTrackCount / enriched.length) * 100) : 100;
+
+      document.getElementById("rep-arrested-cnt").textContent = arrestedSum;
+      document.getElementById("rep-abs-cnt").textContent = absSum;
+      document.getElementById("rep-rec-value").textContent = `PKR ${recSum.toLocaleString()}`;
+      document.getElementById("rep-stolen-value").textContent = `PKR ${stolenSum.toLocaleString()}`;
+      document.getElementById("rep-seizure-cases").textContent = `${seizureCases} Cases`;
+      document.getElementById("rep-efficiency-pct").textContent = `${effPct}%`;
+
+      const subTbody = document.getElementById("rep-subdiv-tbody");
+      subTbody.innerHTML = "";
+      Object.entries(subMap).forEach(([sd, s]) => {
+        const tr = document.createElement("tr");
+        tr.className = "hover:bg-sky-50 cursor-pointer";
+        tr.innerHTML = `
+          <td class="p-2.5 font-bold text-slate-800">${sd}</td>
+          <td class="p-2.5 text-center font-extrabold tabular-nums">${s.total}</td>
+          <td class="p-2.5 text-center font-bold text-emerald-700 tabular-nums">${s.under}</td>
+          <td class="p-2.5 text-center font-bold text-rose-600 tabular-nums">${s.over}</td>
+          <td class="p-2.5 text-center font-bold text-amber-600 tabular-nums">${s.sp}</td>
+          <td class="p-2.5 text-center font-bold text-sky-900 tabular-nums">${s.done}</td>
+        `;
+        tr.onclick = () => {
+          resetAllFilters(false);
+          document.getElementById("flt-subdiv").value = sd;
+          switchView("register");
+        };
+        subTbody.appendChild(tr);
+      });
+
+      const chTbody = document.getElementById("rep-crimehead-tbody");
+      chTbody.innerHTML = "";
+      Object.entries(chMap)
+        .sort((a, b) => b[1].total - a[1].total)
+        .forEach(([ch, s]) => {
+          const tr = document.createElement("tr");
+          tr.className = "hover:bg-sky-50 cursor-pointer";
+          tr.innerHTML = `
+            <td class="p-2.5 font-bold text-slate-800">${ch}</td>
+            <td class="p-2.5 text-center font-extrabold tabular-nums">${s.total}</td>
+            <td class="p-2.5 text-center font-bold text-emerald-700 tabular-nums">${s.under}</td>
+            <td class="p-2.5 text-center font-bold text-rose-600 tabular-nums">${s.over}</td>
+            <td class="p-2.5 text-center font-bold text-sky-800 tabular-nums">${s.challan}</td>
+            <td class="p-2.5 text-center font-bold text-emerald-800 tabular-nums">${s.disposed}</td>
+          `;
+          tr.onclick = () => {
+            resetAllFilters(false);
+            document.getElementById("flt-crime-head").value = ch;
+            switchView("register");
+          };
+          chTbody.appendChild(tr);
+        });
+
+      const overdueList = enriched
+        .filter((c) => c._meta.isOverdue)
+        .sort((a, b) => b._meta.overdueDays - a._meta.overdueDays);
+      const ovTbody = document.getElementById("rep-overdue-tbody");
+      ovTbody.innerHTML = overdueList.length
+        ? overdueList
+            .map(
+              (c) => `
+          <tr class="hover:bg-rose-50 cursor-pointer" onclick="openCaseDetail('${c.id}')">
+            <td class="p-2.5 font-extrabold text-[#023e8a] tabular-nums">${c.col5_firNo}</td>
+            <td class="p-2.5 font-semibold">${c.col4_ps}</td>
+            <td class="p-2.5">${c._ioKey}</td>
+            <td class="p-2.5 text-center"><span class="bg-rose-600 text-white px-2 py-0.5 rounded-full font-bold tabular-nums">+${c._meta.overdueDays}d</span></td>
+            <td class="p-2.5 text-slate-600 truncate max-w-[160px]">${c.col75_scrutinyObs || "Pending"}</td>
+          </tr>`
+            )
+            .join("")
+        : `<tr><td colspan="5" class="p-4 text-center text-slate-400">No overdue cases in Year ${activeYear}.</td></tr>`;
+
+      const hearingsList = enriched
+        .filter((c) => c.col87_nextHearingDate || c.col85_courtCaseNo)
+        .sort((a, b) => (a.col87_nextHearingDate || "9999").localeCompare(b.col87_nextHearingDate || "9999"));
+      const hrTbody = document.getElementById("rep-hearings-tbody");
+      hrTbody.innerHTML = hearingsList.length
+        ? hearingsList
+            .map(
+              (c) => `
+          <tr class="hover:bg-sky-50 cursor-pointer" onclick="openCaseDetail('${c.id}')">
+            <td class="p-2.5 font-extrabold text-[#023e8a] tabular-nums">${c.col5_firNo}</td>
+            <td class="p-2.5 font-semibold">${c.col85_courtCaseNo || "In Court"}</td>
+            <td class="p-2.5">${c.col86_trialStage || "Submitted"}</td>
+            <td class="p-2.5 font-bold text-emerald-700 tabular-nums">${c.col87_nextHearingDate || "Awaited"}</td>
+            <td class="p-2.5">${c._ioKey}</td>
+          </tr>`
+            )
+            .join("")
+        : `<tr><td colspan="5" class="p-4 text-center text-slate-400">No upcoming court dates entered yet.</td></tr>`;
+    }
+
+    window.exportCommandReportExcel = function () {
+      const { enriched } = getActiveYearDataset();
+      if (typeof XLSX === "undefined") {
+        exportCurrentFilteredCSV();
+        return;
+      }
+      const wb = XLSX.utils.book_new();
+
+      // Sheet 1: Full 90 Columns
+      const regRows = enriched.map((c, i) => {
+        const obj = {};
+        COLUMNS_90.forEach((col) => {
+          obj[col.label] = col.col === 1 && !c[col.key] ? i + 1 : (c[col.key] ?? "");
+        });
+        return obj;
+      });
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(regRows), `Register_${activeYear}`);
+
+      // Sheet 2: PS Summary
+      const psRows = POLICE_STATIONS.map((ps) => {
+        const sub = enriched.filter((c) => c.col4_ps === ps);
+        return {
+          "Police Station": ps,
+          "Total FIRs": sub.length,
+          "Under Time (<=14d)": sub.filter((c) => c._meta.isUnderTime).length,
+          "Overdue (>14d)": sub.filter((c) => c._meta.isOverdue).length,
+          "SP Office Pending": sub.filter((c) => c._meta.isSpPending).length,
+          "Challan / Court": sub.filter((c) => c._meta.isChallanOrCourt).length,
+          "Disposed": sub.filter((c) => c._meta.isDisposed).length
+        };
+      });
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(psRows), "PS_Summary");
+
+      XLSX.writeFile(wb, `Keamari_SP_Investigation_Report_${activeYear}.xlsx`);
+      showToast(`Exported multi-sheet Excel report for ${activeYear}.`, "success");
+    };
+
     function renderOfficersTable(enriched) {
       const q = (document.getElementById("io-table-search").value || "").trim().toLowerCase();
       const map = {};
@@ -2883,9 +3533,12 @@
           <td class="p-3 text-center font-bold text-rose-600 tabular-nums">${item.over}</td>
           <td class="p-3 text-center font-bold text-amber-600 tabular-nums">${item.sp}</td>
           <td class="p-3 text-center font-bold text-sky-900 tabular-nums">${item.cc}</td>
-          <td class="p-3 text-center">
-            <button onclick="filterRegisterByIO('${item.name.replace(/'/g, "\\'")}')" class="bg-sky-100 hover:bg-sky-200 text-[#023e8a] text-xs font-bold px-3 py-1.5 rounded-lg">
-              View Cases
+          <td class="p-3 text-center space-x-1 whitespace-nowrap">
+            <button onclick="filterRegisterByIO('${item.name.replace(/'/g, "\\'")}')" class="bg-sky-100 hover:bg-sky-200 text-[#023e8a] text-xs font-bold px-2.5 py-1.5 rounded-lg">
+              Cases
+            </button>
+            <button onclick="shareIOWorkloadWhatsApp('${item.name.replace(/'/g, "\\'")}')" class="bg-emerald-100 hover:bg-emerald-200 text-emerald-800 text-xs font-bold px-2.5 py-1.5 rounded-lg" title="Send I/O Case Docket on WhatsApp">
+              <i class="fa-brands fa-whatsapp"></i>
             </button>
           </td>
         `;
@@ -2894,6 +3547,7 @@
     }
 
     function renderYearsView() {
+      const perms = getPermissions();
       const grid = document.getElementById("years-management-grid");
       grid.innerHTML = "";
       const sorted = Object.keys(yearsMap).sort((a, b) => Number(b) - Number(a));
@@ -2934,9 +3588,11 @@
               <i class="fa-solid fa-download mr-1"></i>CSV
             </button>
             ${
-              !isClosed
-                ? `<button onclick="setYearClosedState('${yr}', 'CLOSED')" class="bg-amber-600 hover:bg-amber-700 text-white font-bold py-2 px-3 rounded-xl">Close Year</button>`
-                : `<button onclick="setYearClosedState('${yr}', 'OPEN')" class="bg-slate-600 hover:bg-slate-700 text-white font-bold py-2 px-3 rounded-xl">Reopen</button>`
+              perms.isAdmin
+                ? !isClosed
+                  ? `<button onclick="setYearClosedState('${yr}', 'CLOSED')" class="bg-amber-600 hover:bg-amber-700 text-white font-bold py-2 px-3 rounded-xl">Close Year</button>`
+                  : `<button onclick="setYearClosedState('${yr}', 'OPEN')" class="bg-slate-600 hover:bg-slate-700 text-white font-bold py-2 px-3 rounded-xl">Reopen</button>`
+                : ""
             }
           </div>
         `;
@@ -2944,9 +3600,52 @@
       });
     }
 
+    // ==================== RBAC MANAGEMENT VIEW ====================
+    function renderRBACView() {
+      const tbody = document.getElementById("rbac-users-tbody");
+      if (!tbody) return;
+      const entries = Object.values(rolesMap).sort((a, b) => a.email.localeCompare(b.email));
+      if (entries.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="5" class="p-5 text-center text-slate-500">No custom officer role restrictions set yet. All authenticated Firebase users currently operate as SP_ADMIN until assigned above.</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = entries
+        .map(
+          (u) => `
+        <tr class="hover:bg-slate-50">
+          <td class="p-3 font-bold text-slate-900">${u.email}</td>
+          <td class="p-3"><span class="px-2.5 py-0.5 rounded-full bg-sky-100 text-[#023e8a] font-extrabold">${u.role}</span></td>
+          <td class="p-3 text-slate-700">${u.subdiv || "All Sub-Divisions"}</td>
+          <td class="p-3 text-slate-700">${u.ps || "All Police Stations"}</td>
+          <td class="p-3 text-center">
+            <button onclick="removeOfficerRole('${u.email.replace(/'/g, "\\'")}')" class="px-2.5 py-1 rounded-lg bg-rose-100 hover:bg-rose-200 text-rose-700 font-bold">
+              Remove
+            </button>
+          </td>
+        </tr>`
+        )
+        .join("");
+    }
+
+    window.removeOfficerRole = async function (email) {
+      const key = email.trim().toLowerCase();
+      delete rolesMap[key];
+      saveLocalState();
+      renderAll();
+      if (useCloudFirestore && db && currentUser) {
+        try {
+          await deleteDoc(doc(collection(db, "crime_register_roles"), key));
+        } catch (e) {
+          console.warn(e);
+        }
+      }
+      showToast(`Removed role restriction for ${key}.`, "info");
+    };
+
     window.switchView = function (viewName) {
       document.querySelectorAll(".app-view").forEach((v) => v.classList.add("hidden"));
-      document.getElementById(`view-${viewName}`).classList.remove("hidden");
+      const target = document.getElementById(`view-${viewName}`);
+      if (target) target.classList.remove("hidden");
       document.querySelectorAll(".nav-btn").forEach((b) => {
         if (b.getAttribute("data-view") === viewName) {
           b.className = "nav-btn px-3 py-2 rounded-lg text-xs sm:text-sm font-bold bg-white text-[#023e8a] shadow flex items-center gap-1.5 transition";
@@ -2980,9 +3679,12 @@
     };
 
     function resetAllFilters(rerender = true) {
+      const perms = getPermissions();
       ["flt-month", "flt-subdiv", "flt-ps", "flt-crime-head", "flt-fir-no", "flt-io", "flt-accused", "flt-complainant", "flt-date-from", "flt-date-to", "flt-global-search"].forEach((id) => {
         document.getElementById(id).value = "";
       });
+      if (perms.ps) document.getElementById("flt-ps").value = perms.ps;
+      if (perms.subdiv) document.getElementById("flt-subdiv").value = perms.subdiv;
       document.getElementById("flt-status").value = "ALL";
       if (rerender) {
         const { enriched } = getActiveYearDataset();
@@ -3018,79 +3720,93 @@
         col88_finalJudgment: document.getElementById("f-col88-finalJudgment").value
       };
       const ev = evaluateCaseStatus(draft);
-      document.getElementById("live-due-date").textContent = ev._meta.dueDateStr;
-      document.getElementById("live-elapsed-days").textContent = `${ev._meta.daysElapsed} days`;
-      document.getElementById("f-col71-dueDate").value = ev._meta.dueDateStr;
+      document.getElementById("live-due-date").textContent = ev.col71_dueDate;
+      document.getElementById("live-elapsed-days").textContent = ev.col73_daysElapsed;
+      const badge = document.getElementById("live-disposal-badge");
+      badge.textContent = ev.col72_disposalAlert;
+      badge.className = ev._meta.isOverdue
+        ? "px-2.5 py-0.5 rounded-full font-bold bg-rose-600 text-white tabular-nums"
+        : ev._meta.isOtherDistrict
+        ? "px-2.5 py-0.5 rounded-full font-bold bg-purple-100 text-purple-800"
+        : ev._meta.isDisposed || ev._meta.isChallanOrCourt
+        ? "px-2.5 py-0.5 rounded-full font-bold bg-sky-100 text-sky-900"
+        : "px-2.5 py-0.5 rounded-full font-bold bg-emerald-100 text-emerald-800 tabular-nums";
+
+      document.getElementById("f-col71-dueDate").value = ev.col71_dueDate;
       document.getElementById("f-col72-disposalAlert").value = ev.col72_disposalAlert;
       document.getElementById("f-col73-daysElapsed").value = ev.col73_daysElapsed;
 
-      const badge = document.getElementById("live-disposal-badge");
-      if (ev._meta.isOverdue) {
-        badge.textContent = `OVERDUE (+${ev._meta.overdueDays}d)`;
-        badge.className = "px-2.5 py-0.5 rounded-full font-bold bg-rose-600 text-white";
-      } else if (ev._meta.isOtherDistrict) {
-        badge.textContent = "Other District";
-        badge.className = "px-2.5 py-0.5 rounded-full font-bold bg-purple-600 text-white";
-      } else if (ev._meta.isDisposed || ev._meta.isChallanOrCourt) {
-        badge.textContent = ev.col72_disposalAlert;
-        badge.className = "px-2.5 py-0.5 rounded-full font-bold bg-sky-600 text-white";
-      } else {
-        badge.textContent = `Under Time (${ev._meta.remainingDays}d left)`;
-        badge.className = "px-2.5 py-0.5 rounded-full font-bold bg-emerald-600 text-white";
-      }
-
-      const ioTarget = (
-        document.getElementById("f-col90-sortedIo").value.trim() ||
-        document.getElementById("f-col25-currIoName").value.trim() ||
-        document.getElementById("f-col21-firstIoName").value.trim() ||
-        "Unassigned I/O"
-      ).toLowerCase();
-      const editingId = document.getElementById("f-id").value;
-      const countExisting = casesData.filter((x) => {
-        if (String(x.year) !== String(activeYear) || x.id === editingId) return false;
-        const k = (x.col90_sortedIo || x.col25_currIoName || x.col21_firstIoName || "Unassigned I/O").trim().toLowerCase();
-        return k === ioTarget;
-      }).length;
-
-      document.getElementById("live-io-count-pill").textContent = `I/O Case Count: ${countExisting + 1}`;
+      const { ioCounts } = getActiveYearDataset();
+      const ioName = (
+        document.getElementById("f-col90-sortedIo").value ||
+        document.getElementById("f-col25-currIoName").value ||
+        document.getElementById("f-col21-firstIoName").value ||
+        ""
+      ).trim();
+      const existingId = document.getElementById("f-id").value;
+      const baseCnt = ioName ? (ioCounts[ioName] || 0) : 0;
+      const projected = !existingId && ioName ? baseCnt + 1 : baseCnt;
+      document.getElementById("live-io-count-pill").textContent = ioName
+        ? `I/O ${ioName}: ${projected} case(s)`
+        : "I/O Case Count: 0";
     }
 
-    function openNewCaseModal() {
+    window.openNewCaseModal = function () {
+      const perms = getPermissions();
+      if (!perms.canWrite) {
+        showToast("Your role is Read-Only (VIEWER). Contact SP Admin for write access.", "error");
+        return;
+      }
       if (yearsMap[activeYear]?.status === "CLOSED") {
-        showToast(`Register Year ${activeYear} is CLOSED. Open an active year or start a new year.`, "warning");
+        showToast(`Register Year ${activeYear} is CLOSED. Switch to an OPEN year or reopen ${activeYear} first.`, "error");
         return;
       }
       document.getElementById("case-editor-form").reset();
       document.getElementById("f-id").value = "";
+      document.getElementById("f-col1-serial").value = String(casesData.filter((c) => String(c.year) === activeYear).length + 1);
+      document.getElementById("f-col2-district").value = "District Keamari (South Zone, Karachi)";
+      if (perms.subdiv) document.getElementById("f-col3-subdiv").value = perms.subdiv;
+      if (perms.ps) document.getElementById("f-col4-ps").value = perms.ps;
       document.getElementById("f-col6-firYear").value = activeYear;
       document.getElementById("f-col7-firDate").value = relDate(0);
+      document.getElementById("f-col24-firstIoDate").value = relDate(0);
+      document.getElementById("editor-modal-title").textContent = `Register New FIR (Day-1 Entry) — Register ${activeYear}`;
       document.getElementById("editor-history-list").innerHTML = "";
-      document.getElementById("editor-modal-title").textContent = `Register New FIR (Day-1 Entry) — Year ${activeYear}`;
       showFormSection(1);
       updateLiveFormMetrics();
+
       const modal = document.getElementById("case-editor-modal");
       modal.classList.remove("hidden");
       modal.classList.add("flex");
-    }
+    };
 
-    window.openCaseEditor = function (id) {
-      const item = casesData.find((x) => x.id === id);
+    window.openCaseEditor = function (caseId) {
+      const perms = getPermissions();
+      if (!perms.canWrite) {
+        showToast("Your role is Read-Only (VIEWER).", "error");
+        return;
+      }
+      const item = casesData.find((c) => c.id === caseId);
       if (!item) return;
-      document.getElementById("case-editor-form").reset();
+
       document.getElementById("f-id").value = item.id;
-      document.getElementById("f-col6-firYear").value = item.year || activeYear;
+      document.getElementById("editor-modal-title").textContent = `Update Investigation Progress — FIR ${item.col5_firNo} (${item.col4_ps})`;
 
       COLUMNS_90.forEach((col) => {
-        const el = document.getElementById(`f-${col.key}`);
-        if (el && !el.readOnly) el.value = item[col.key] ?? "";
+        const el = document.getElementById(`f-${col.key.replace("_", "-")}`);
+        if (el) el.value = item[col.key] ?? "";
+      });
+      document.getElementById("f-progress-note").value = "";
+
+      const histList = document.getElementById("editor-history-list");
+      histList.innerHTML = "";
+      (item.progressLog || []).slice().reverse().forEach((h) => {
+        const d = document.createElement("div");
+        d.className = "bg-white px-2.5 py-1 rounded border border-amber-200";
+        d.innerHTML = `<strong>${h.at}:</strong> ${h.note}`;
+        histList.appendChild(d);
       });
 
-      const logs = Array.isArray(item.progressLog) ? item.progressLog : [];
-      document.getElementById("editor-history-list").innerHTML = logs.length
-        ? logs.map((l) => `<div class="bg-white px-2.5 py-1 rounded border border-amber-200"><span class="font-bold tabular-nums text-amber-900">[${l.at}]</span> ${l.note}</div>`).join("")
-        : `<div class="text-slate-400">No prior progress notes recorded.</div>`;
-
-      document.getElementById("editor-modal-title").textContent = `Update Progress — FIR # ${item.col5_firNo}`;
       showFormSection(1);
       updateLiveFormMetrics();
       const modal = document.getElementById("case-editor-modal");
@@ -3098,120 +3814,134 @@
       modal.classList.add("flex");
     };
 
-    function closeCaseEditor() {
+    function closeCaseEditorModal() {
       const modal = document.getElementById("case-editor-modal");
       modal.classList.add("hidden");
       modal.classList.remove("flex");
     }
 
-    async function saveCaseForm(e) {
+    async function handleSaveCaseForm(e) {
       e.preventDefault();
       const existingId = document.getElementById("f-id").value;
-      const existingObj = existingId ? casesData.find((x) => x.id === existingId) : null;
+      const existingRecord = existingId ? casesData.find((c) => c.id === existingId) : null;
 
-      const record = {
-        year: String(document.getElementById("f-col6-firYear").value || activeYear),
-        updatedBy: currentUser?.email || "system",
-        progressLog: existingObj && Array.isArray(existingObj.progressLog) ? [...existingObj.progressLog] : []
+      const payload = {
+        year: existingRecord ? String(existingRecord.year) : String(activeYear)
       };
 
       COLUMNS_90.forEach((col) => {
-        const el = document.getElementById(`f-${col.key}`);
-        if (!el) return;
-        record[col.key] = el.type === "number" ? Number(el.value || 0) : el.value.trim();
+        const el = document.getElementById(`f-${col.key.replace("_", "-")}`);
+        if (el) payload[col.key] = el.value.trim();
       });
 
-      if (!record.col90_sortedIo) {
-        record.col90_sortedIo = record.col25_currIoName || record.col21_firstIoName || "Unassigned I/O";
+      if (!payload.col90_sortedIo) {
+        payload.col90_sortedIo = payload.col25_currIoName || payload.col21_firstIoName || "Unassigned I/O";
       }
+
+      const ev = evaluateCaseStatus(payload);
+      payload.col71_dueDate = ev.col71_dueDate;
+      payload.col72_disposalAlert = ev.col72_disposalAlert;
+      payload.col73_daysElapsed = ev.col73_daysElapsed;
 
       const noteText = document.getElementById("f-progress-note").value.trim();
-      const stamp = new Date().toISOString().replace("T", " ").slice(0, 16);
-      if (noteText) record.progressLog.push({ at: stamp, note: `${noteText} (${currentUser?.email || "user"})` });
-      else if (!existingId) record.progressLog.push({ at: stamp, note: `Day-1 FIR registered (${record.col5_firNo}); 14-day disposal timer started.` });
+      const logArr = existingRecord && Array.isArray(existingRecord.progressLog) ? [...existingRecord.progressLog] : [];
+      const stamp = new Date().toISOString().slice(0, 16).replace("T", " ");
+      logArr.push({
+        at: stamp,
+        note: noteText || (existingId ? "Investigation progress updated." : "Day-1 FIR registered; 14-day disposal timer started.")
+      });
+      payload.progressLog = logArr;
 
-      try {
-        if (existingId) {
-          casesData = casesData.map((x) => (x.id === existingId ? { ...x, ...record, id: existingId } : x));
-        } else {
-          const tempId = `fir-${Date.now()}`;
-          casesData.unshift({ id: tempId, ...record });
-        }
-        saveLocalState();
-        renderAll();
-
-        if (useCloudFirestore && db && currentUser) {
-          const colRef = collection(db, "crime_register");
-          if (existingId && !existingId.startsWith("fir-") && !existingId.startsWith("seed-")) {
-            await updateDoc(doc(colRef, existingId), record);
+      if (useCloudFirestore && db && currentUser) {
+        try {
+          const casesCol = collection(db, "crime_register");
+          if (existingId) {
+            await updateDoc(doc(casesCol, existingId), payload);
+            showToast(`Updated FIR ${payload.col5_firNo} in Firestore.`, "success");
           } else {
-            await addDoc(colRef, record);
+            await addDoc(casesCol, payload);
+            showToast(`Registered FIR ${payload.col5_firNo} in Firestore.`, "success");
           }
+          closeCaseEditorModal();
+          return;
+        } catch (err) {
+          console.error("Firestore save error:", err);
+          showToast("Firestore write failed; saved locally.", "warning");
         }
-        closeCaseEditor();
-        showToast(existingId ? `FIR # ${record.col5_firNo} progress updated.` : `FIR # ${record.col5_firNo} registered on Day 1.`, "success");
-      } catch (err) {
-        console.error("Save error:", err);
-        showToast("Saved locally; check Firestore rules for cloud sync.", "warning");
-        closeCaseEditor();
       }
+
+      if (existingId) {
+        const idx = casesData.findIndex((c) => c.id === existingId);
+        if (idx !== -1) casesData[idx] = { ...casesData[idx], ...payload, id: existingId };
+        showToast(`Updated FIR ${payload.col5_firNo} (Local Store).`, "success");
+      } else {
+        casesData.unshift({ ...payload, id: "case-" + Date.now() });
+        showToast(`Registered FIR ${payload.col5_firNo} (Local Store).`, "success");
+      }
+      saveLocalState();
+      closeCaseEditorModal();
+      renderAll();
     }
 
-    window.deleteCaseItem = async function (id, firNo) {
-      const ok = await confirmAction("Delete FIR Record", `Remove FIR # ${firNo} from the register?`);
+    window.deleteCaseItem = async function (caseId, firNo) {
+      const ok = await confirmAction("Delete FIR Record", `Delete FIR ${firNo} from Register ${activeYear}?`);
       if (!ok) return;
-      try {
-        casesData = casesData.filter((x) => x.id !== id);
-        selectedRowIds.delete(id);
-        saveLocalState();
-        renderAll();
 
-        if (useCloudFirestore && db && currentUser && !id.startsWith("fir-") && !id.startsWith("seed-")) {
-          await deleteDoc(doc(db, "crime_register", id));
+      if (useCloudFirestore && db && currentUser) {
+        try {
+          await deleteDoc(doc(collection(db, "crime_register"), caseId));
+          selectedRowIds.delete(caseId);
+          showToast(`Deleted FIR ${firNo} from Firestore.`, "info");
+          return;
+        } catch (err) {
+          console.error("Firestore delete error:", err);
         }
-        showToast(`FIR # ${firNo} deleted.`, "info");
-      } catch (err) {
-        console.error("Delete error:", err);
       }
+
+      casesData = casesData.filter((c) => c.id !== caseId);
+      selectedRowIds.delete(caseId);
+      saveLocalState();
+      renderAll();
+      showToast(`Deleted FIR ${firNo}.`, "info");
     };
 
-    window.openCaseDetail = function (id) {
+    window.openCaseDetail = function (caseId) {
       const { enriched } = getActiveYearDataset();
-      const item = enriched.find((x) => x.id === id) || evaluateCaseStatus(casesData.find((x) => x.id === id));
+      const item = enriched.find((c) => c.id === caseId);
       if (!item) return;
+      activeDetailCaseId = caseId;
 
-      activeDetailCaseId = item.id;
-      document.getElementById("detail-modal-title").textContent = `90-Column Record — FIR # ${item.col5_firNo} (${item.col4_ps})`;
-      const groups = [...new Set(COLUMNS_90.map((c) => c.group))];
+      document.getElementById("detail-modal-title").textContent = `FIR ${item.col5_firNo} — ${item.col4_ps} (${item.col72_disposalAlert})`;
       const body = document.getElementById("detail-modal-body");
       body.innerHTML = "";
 
+      const groups = [...new Set(COLUMNS_90.map((c) => c.group))];
       groups.forEach((grp) => {
-        const colsInGrp = COLUMNS_90.filter((c) => c.group === grp);
         const sec = document.createElement("div");
-        sec.className = "border border-slate-200 rounded-xl p-3.5 bg-slate-50/60";
-        sec.innerHTML = `<h4 class="font-extrabold text-[#023e8a] border-b border-slate-200 pb-1 mb-2.5">${grp}</h4>`;
-        const grid = document.createElement("div");
-        grid.className = "grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2.5";
-        colsInGrp.forEach((col) => {
-          const val = item[col.key] ?? "—";
-          const cell = document.createElement("div");
-          cell.className = "bg-white p-2 rounded-lg border border-slate-100";
-          cell.innerHTML = `<span class="text-[10px] font-semibold text-slate-500 block">${col.label}</span><span class="font-bold text-slate-900 break-words">${String(val || "—")}</span>`;
-          grid.appendChild(cell);
-        });
-        sec.appendChild(grid);
+        sec.className = "border border-slate-200 rounded-xl overflow-hidden";
+        const cols = COLUMNS_90.filter((c) => c.group === grp);
+        sec.innerHTML = `
+          <div class="bg-slate-100 px-3.5 py-2 font-extrabold text-[#023e8a] border-b border-slate-200">${grp}</div>
+          <div class="p-3 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2.5 bg-white">
+            ${cols
+              .map((c) => {
+                const v = c.key === "col90_sortedIo" ? `${item._ioKey} (${item._ioTotalCount} cases)` : (item[c.key] || "—");
+                return `<div class="bg-slate-50 rounded-lg p-2 border border-slate-100"><div class="text-[10px] font-bold text-slate-500">${c.label}</div><div class="font-semibold text-slate-900 mt-0.5 break-words">${v}</div></div>`;
+              })
+              .join("")}
+          </div>
+        `;
         body.appendChild(sec);
       });
 
-      const logs = Array.isArray(item.progressLog) ? item.progressLog : [];
-      if (logs.length > 0) {
-        const logSec = document.createElement("div");
-        logSec.className = "border border-amber-200 rounded-xl p-3.5 bg-amber-50/60";
-        logSec.innerHTML = `<h4 class="font-extrabold text-amber-900 mb-2">Investigation Progress Log</h4>` +
-          logs.map((l) => `<div class="text-xs py-1 border-b border-amber-200/60 last:border-0"><strong class="tabular-nums">[${l.at}]</strong> ${l.note}</div>`).join("");
-        body.appendChild(logSec);
-      }
+      document.getElementById("detail-edit-btn").onclick = () => {
+        closeDetailModal();
+        openCaseEditor(caseId);
+      };
+      document.getElementById("detail-whatsapp-btn").onclick = () => {
+        closeDetailModal();
+        shareSingleFirWhatsApp(caseId);
+      };
 
       const modal = document.getElementById("case-detail-modal");
       modal.classList.remove("hidden");
@@ -3224,11 +3954,398 @@
       modal.classList.remove("flex");
     };
 
+    // ==================== BULK EXCEL / CSV IMPORT MODULE ====================
+    window.openBulkImportModal = function () {
+      const perms = getPermissions();
+      if (!perms.canImport) {
+        showToast("Your role does not have bulk import permission.", "error");
+        return;
+      }
+      if (yearsMap[activeYear]?.status === "CLOSED") {
+        showToast(`Register Year ${activeYear} is CLOSED. Switch to an OPEN year first.`, "error");
+        return;
+      }
+      parsedBulkRows = [];
+      document.getElementById("bulk-import-file-input").value = "";
+      document.getElementById("bulk-import-year").value = activeYear;
+      document.getElementById("bulk-import-summary-bar").classList.add("hidden");
+      document.getElementById("bulk-import-preview-wrap").classList.add("hidden");
+      document.getElementById("confirm-bulk-import-btn").disabled = true;
+
+      const modal = document.getElementById("bulk-import-modal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    };
+
+    window.closeBulkImportModal = function () {
+      const modal = document.getElementById("bulk-import-modal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    };
+
+    window.downloadImportTemplateXLSX = function () {
+      if (typeof XLSX === "undefined") {
+        showToast("Spreadsheet engine still loading; please retry in a second.", "warning");
+        return;
+      }
+      const headerRow = {};
+      COLUMNS_90.forEach((c) => {
+        headerRow[c.label] = "";
+      });
+      headerRow["1. S #"] = "1";
+      headerRow["2. District / Zone"] = "District Keamari (South Zone, Karachi)";
+      headerRow["3. Sub-Division"] = "Keamari Sub-Division";
+      headerRow["4. Police Station (PS)"] = "Jackson PS";
+      headerRow["5. FIR No."] = "310/2026";
+      headerRow["6. FIR Year"] = activeYear;
+      headerRow["7. FIR Date"] = relDate(0);
+      headerRow["11. Crime Head"] = "Narcotics (CNSA)";
+      headerRow["12. Under Sections (U/S)"] = "9(2)3 CNSA";
+      headerRow["13. Complainant Name"] = "Sample Complainant ASI";
+      headerRow["21. First I/O Name & Rank"] = "Arshad SI";
+      headerRow["78. Disposal Category"] = "Under Investigation";
+
+      const ws = XLSX.utils.json_to_sheet([headerRow]);
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, "FIR_Import_Template");
+      XLSX.writeFile(wb, `PSRMS_Keamari_90Col_Template_${activeYear}.xlsx`);
+      showToast("Downloaded 90-column Excel import template.", "success");
+    };
+
+    function mapRawImportedRow(rawObj, rowIndex) {
+      const normEntries = Object.entries(rawObj || {}).map(([k, v]) => [
+        String(k).trim().toLowerCase().replace(/[^a-z0-9]/g, ""),
+        v
+      ]);
+
+      const pick = (...aliases) => {
+        for (const al of aliases) {
+          const cleanAl = al.toLowerCase().replace(/[^a-z0-9]/g, "");
+          const hit = normEntries.find(([nk]) => nk === cleanAl || nk.endsWith(cleanAl) || nk.includes(cleanAl));
+          if (hit && hit[1] !== undefined && hit[1] !== null && String(hit[1]).trim() !== "") {
+            return String(hit[1]).trim();
+          }
+        }
+        return "";
+      };
+
+      const mapped = {
+        year: String(activeYear),
+        col6_firYear: String(activeYear),
+        col2_district: "District Keamari (South Zone, Karachi)",
+        col3_subdiv: "Keamari Sub-Division",
+        col4_ps: "Jackson PS",
+        col11_crimeHead: "Other Offences",
+        col78_disposalCat: "Under Investigation",
+        progressLog: [{ at: new Date().toISOString().slice(0, 16).replace("T", " "), note: "Imported via Bulk Excel/CSV Importer." }]
+      };
+
+      // Map by exact column number prefix or label
+      COLUMNS_90.forEach((c) => {
+        const colPrefix = `${c.col}`;
+        const labelClean = c.label.toLowerCase().replace(/[^a-z0-9]/g, "");
+        const hit = normEntries.find(([nk]) => nk === labelClean || nk.startsWith(colPrefix + labelClean.slice(colPrefix.length)));
+        if (hit && hit[1] !== undefined && hit[1] !== null && String(hit[1]).trim() !== "") {
+          mapped[c.key] = String(hit[1]).trim();
+        }
+      });
+
+      // Fallback smart aliases for standard police Excel sheets
+      if (!mapped.col1_serial) mapped.col1_serial = pick("serial", "sno", "srno") || String(rowIndex + 1);
+      if (!mapped.col3_subdiv) mapped.col3_subdiv = pick("subdivision", "subdiv", "division") || "Keamari Sub-Division";
+      if (!mapped.col4_ps) {
+        const psVal = pick("policestation", "ps", "thana");
+        if (psVal) {
+          const matchedPs = POLICE_STATIONS.find((p) => p.toLowerCase().includes(psVal.toLowerCase().replace(/\s*ps$/i, "")));
+          mapped.col4_ps = matchedPs || psVal;
+        }
+      }
+      if (!mapped.col5_firNo) mapped.col5_firNo = pick("firno", "firnumber", "fir") || `IMP-${rowIndex + 1}/${activeYear}`;
+      const rawDate = pick("firdate", "dateoffir", "date");
+      mapped.col7_firDate = normalizeDateString(mapped.col7_firDate || rawDate) || relDate(0);
+      if (!mapped.col11_crimeHead) mapped.col11_crimeHead = pick("crimehead", "offencehead", "head") || "Other Offences";
+      if (!mapped.col12_sections) mapped.col12_sections = pick("undersections", "sections", "us", "section") || "PPC";
+      if (!mapped.col13_compName) mapped.col13_compName = pick("complainantname", "complainant", "informant") || "State";
+      if (!mapped.col16_compPhone) mapped.col16_compPhone = pick("complainantcontact", "compphone", "mobile", "phone");
+      if (!mapped.col21_firstIoName) mapped.col21_firstIoName = pick("firstioname", "ioname", "investigatingofficer", "io") || "Unassigned I/O";
+      if (!mapped.col31_accName) mapped.col31_accName = pick("accusedname", "accused");
+      if (!mapped.col37_accStatus) mapped.col37_accStatus = pick("accusedstatus", "arreststatus");
+      if (!mapped.col57_recDetails) mapped.col57_recDetails = pick("recoveredproperty", "recovery");
+      if (!mapped.col58_recValue) mapped.col58_recValue = pick("recoveredvalue", "recvalue");
+      if (!mapped.col60_weapon) mapped.col60_weapon = pick("weapon", "arms");
+      if (!mapped.col61_narcotics) mapped.col61_narcotics = pick("narcotics", "contraband");
+      if (!mapped.col62_vehicle) mapped.col62_vehicle = pick("vehicle", "motorcycle");
+      if (!mapped.col78_disposalCat) mapped.col78_disposalCat = pick("disposalcategory", "disposal", "category") || "Under Investigation";
+      if (!mapped.col79_challanNo) mapped.col79_challanNo = pick("challanno", "challan", "frtno");
+      if (!mapped.col85_courtCaseNo) mapped.col85_courtCaseNo = pick("courtcaseno", "court");
+      if (!mapped.col90_sortedIo) mapped.col90_sortedIo = mapped.col25_currIoName || mapped.col21_firstIoName;
+
+      const ev = evaluateCaseStatus(mapped);
+      mapped.col71_dueDate = ev.col71_dueDate;
+      mapped.col72_disposalAlert = ev.col72_disposalAlert;
+      mapped.col73_daysElapsed = ev.col73_daysElapsed;
+      return mapped;
+    }
+
+    function handleBulkFileSelected(e) {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      if (typeof XLSX === "undefined") {
+        showToast("Excel parser library not loaded yet.", "error");
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = (evt) => {
+        try {
+          const data = new Uint8Array(evt.target.result);
+          const workbook = XLSX.read(data, { type: "array", cellDates: true });
+          const firstSheet = workbook.Sheets[workbook.SheetNames[0]];
+          const rawRows = XLSX.utils.sheet_to_json(firstSheet, { defval: "" });
+          if (!rawRows.length) {
+            showToast("The uploaded file has no data rows.", "warning");
+            return;
+          }
+          parsedBulkRows = rawRows.map((r, idx) => mapRawImportedRow(r, idx));
+
+          document.getElementById("bulk-import-summary-bar").classList.remove("hidden");
+          document.getElementById("bulk-import-status-text").textContent = `Parsed ${parsedBulkRows.length} FIR row(s) from "${file.name}"`;
+          document.getElementById("bulk-import-preview-wrap").classList.remove("hidden");
+          document.getElementById("confirm-bulk-import-btn").disabled = false;
+
+          const tbody = document.getElementById("bulk-import-preview-tbody");
+          tbody.innerHTML = parsedBulkRows
+            .slice(0, 50)
+            .map(
+              (r, i) => `
+            <tr>
+              <td class="p-2 tabular-nums">${i + 1}</td>
+              <td class="p-2 font-semibold">${r.col4_ps}</td>
+              <td class="p-2 font-extrabold text-[#023e8a] tabular-nums">${r.col5_firNo}</td>
+              <td class="p-2 tabular-nums">${r.col7_firDate}</td>
+              <td class="p-2">${r.col12_sections}</td>
+              <td class="p-2">${r.col13_compName}</td>
+              <td class="p-2 font-semibold">${r.col21_firstIoName}</td>
+              <td class="p-2 text-[10px] font-bold">${r.col72_disposalAlert}</td>
+            </tr>`
+            )
+            .join("");
+        } catch (err) {
+          console.error("Bulk parse error:", err);
+          showToast("Could not parse file. Ensure valid .xlsx, .xls, or .csv format.", "error");
+        }
+      };
+      reader.readAsArrayBuffer(file);
+    }
+
+    async function executeBulkImport() {
+      if (!parsedBulkRows.length) return;
+      const skipDups = document.getElementById("bulk-import-skip-dups").checked;
+      const existingKeys = new Set(
+        casesData
+          .filter((c) => String(c.year) === String(activeYear))
+          .map((c) => `${(c.col4_ps || "").toLowerCase()}|${(c.col5_firNo || "").toLowerCase()}`)
+      );
+
+      let importedCount = 0;
+      let skippedCount = 0;
+
+      for (const row of parsedBulkRows) {
+        const dupKey = `${(row.col4_ps || "").toLowerCase()}|${(row.col5_firNo || "").toLowerCase()}`;
+        if (skipDups && existingKeys.has(dupKey)) {
+          skippedCount++;
+          continue;
+        }
+        existingKeys.add(dupKey);
+
+        if (useCloudFirestore && db && currentUser) {
+          try {
+            await addDoc(collection(db, "crime_register"), row);
+            importedCount++;
+            continue;
+          } catch (e) {
+            console.warn("Firestore bulk row fallback:", e);
+          }
+        }
+        casesData.unshift({ ...row, id: `imp-${Date.now()}-${importedCount}` });
+        importedCount++;
+      }
+
+      saveLocalState();
+      closeBulkImportModal();
+      renderAll();
+      showToast(
+        `Imported ${importedCount} FIR(s) into Register ${activeYear}${skippedCount ? ` (${skippedCount} duplicate(s) skipped)` : ""}.`,
+        "success"
+      );
+    }
+
+    // ==================== WHATSAPP SHARE & OFFICIAL BRIEF MODULE ====================
+    function buildWhatsAppMessage(preset, targetCase = null) {
+      const { enriched } = getActiveYearDataset();
+      const todayStr = new Date().toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" });
+
+      if (preset === "SINGLE_FIR" && targetCase) {
+        const c = evaluateCaseStatus(targetCase);
+        return [
+          `*SINDH POLICE — DISTRICT KEAMARI (INVESTIGATION)*`,
+          `*CASE PROGRESS CARD (REGISTER ${activeYear})*`,
+          `• *FIR No:* ${c.col5_firNo} | *Date:* ${c.col7_firDate}`,
+          `• *Police Station:* ${c.col4_ps} (${c.col3_subdiv})`,
+          `• *Sections:* ${c.col12_sections} (${c.col11_crimeHead})`,
+          `• *Complainant:* ${c.col13_compName} ${c.col16_compPhone ? `(${c.col16_compPhone})` : ""}`,
+          `• *Assigned I/O:* ${c.col90_sortedIo || c.col21_firstIoName}`,
+          `• *Accused / Status:* ${c.col31_accName || "Unknown"} — ${c.col37_accStatus || "Under Investigation"}`,
+          `• *Recovery:* ${c.col57_recDetails || "Nil"}`,
+          `• *14-Day Status:* ${c.col72_disposalAlert} (Due: ${c.col71_dueDate})`,
+          `• *Disposal / Court:* ${c.col78_disposalCat}${c.col79_challanNo ? ` | ${c.col79_challanNo}` : ""}${c.col85_courtCaseNo ? ` | ${c.col85_courtCaseNo}` : ""}`,
+          `• *Remarks:* ${c.col75_scrutinyObs || "In progress"}`
+        ].join("\n");
+      }
+
+      if (preset === "OVERDUE") {
+        const overdue = enriched.filter((c) => c._meta.isOverdue).sort((a, b) => b._meta.overdueDays - a._meta.overdueDays);
+        const lines = [
+          `*URGENT — OVERDUE (>14 DAYS) INVESTIGATION LIST*`,
+          `*Office of SP Investigation, District Keamari*`,
+          `*Date:* ${todayStr} | *Register Year:* ${activeYear}`,
+          `*Total Overdue Cases:* ${overdue.length}`,
+          `----------------------------------------`
+        ];
+        if (!overdue.length) {
+          lines.push("No overdue cases pending.");
+        } else {
+          overdue.forEach((c, idx) => {
+            lines.push(
+              `${idx + 1}. *FIR ${c.col5_firNo}* (${c.col4_ps}) — *+${c._meta.overdueDays}d Overdue* | U/S: ${c.col12_sections} | I/O: ${c._ioKey} | Stage: ${c.col75_scrutinyObs || "Pending"}`
+            );
+          });
+        }
+        lines.push(`----------------------------------------\n_Please submit case diaries / final reports at SP Investigation Office immediately._`);
+        return lines.join("\n");
+      }
+
+      if (preset === "FILTERED") {
+        const filtered = getFilteredRegisterRows(enriched);
+        const chosen = selectedRowIds.size > 0 ? filtered.filter((r) => selectedRowIds.has(r.id)) : filtered;
+        const lines = [
+          `*PSRMS KEAMARI — CASE LIST (${chosen.length} FIRs)*`,
+          `*Register Year:* ${activeYear} | *Date:* ${todayStr}`,
+          `----------------------------------------`
+        ];
+        chosen.slice(0, 35).forEach((c, idx) => {
+          lines.push(
+            `${idx + 1}. *FIR ${c.col5_firNo}* (${c.col4_ps}) | ${c.col12_sections} | I/O: ${c._ioKey} | *${c.col72_disposalAlert}*`
+          );
+        });
+        if (chosen.length > 35) lines.push(`...and ${chosen.length - 35} more FIRs.`);
+        return lines.join("\n");
+      }
+
+      if (preset === "URDU_BRIEF") {
+        const total = enriched.length;
+        const under = enriched.filter((c) => c._meta.isUnderTime).length;
+        const over = enriched.filter((c) => c._meta.isOverdue).length;
+        const done = enriched.filter((c) => c._meta.isChallanOrCourt || c._meta.isDisposed).length;
+        return [
+          `*سندھ پولیس — دفتر ایس پی انوسٹی گیشن ڈسٹرکٹ کیماڑی کراچی*`,
+          `*یومیہ کرائم رجسٹر و 14 یوم ڈسپوزل رپورٹ (${todayStr})*`,
+          `• *رجسٹر سال:* ${activeYear}`,
+          `• *کل درج مقدمات:* ${total}`,
+          `• *انڈر ٹائم (14 یوم کے اندر):* ${under}`,
+          `• *اوور ڈیو (14 یوم سے زائد):* ${over}`,
+          `• *چالان / یکسو شدہ مقدمات:* ${done}`,
+          `----------------------------------------`,
+          `*ترجمان انوسٹی گیشن پولیس ڈسٹرکٹ کیماڑی کراچی*`
+        ].join("\n");
+      }
+
+      // Default: BRIEF / COMMAND_REPORT
+      const total = enriched.length;
+      const under = enriched.filter((c) => c._meta.isUnderTime).length;
+      const over = enriched.filter((c) => c._meta.isOverdue).length;
+      const spPend = enriched.filter((c) => c._meta.isSpPending).length;
+      const done = enriched.filter((c) => c._meta.isChallanOrCourt || c._meta.isDisposed).length;
+
+      const psBreakdown = POLICE_STATIONS.map((ps) => {
+        const sub = enriched.filter((c) => c.col4_ps === ps);
+        if (!sub.length) return null;
+        const ov = sub.filter((c) => c._meta.isOverdue).length;
+        const dn = sub.filter((c) => c._meta.isChallanOrCourt || c._meta.isDisposed).length;
+        return `• ${ps}: Total ${sub.length} | Done ${dn} | Overdue ${ov}`;
+      })
+        .filter(Boolean)
+        .join("\n");
+
+      return [
+        `*SINDH POLICE — SP INVESTIGATION DISTRICT KEAMARI*`,
+        `*CRIME REGISTER & 14-DAY DISPOSAL BRIEF*`,
+        `*Date:* ${todayStr} | *Register Year:* ${activeYear}`,
+        `----------------------------------------`,
+        `• *Total Registered:* ${total}`,
+        `• *Under Time (<=14d):* ${under}`,
+        `• *Overdue (>14d):* ${over}`,
+        `• *SP Office Scrutiny Pending:* ${spPend}`,
+        `• *Challan / Court / Disposed:* ${done}`,
+        `----------------------------------------`,
+        `*PS-WISE SUMMARY:*`,
+        psBreakdown || "• No FIRs recorded yet.",
+        `----------------------------------------`,
+        `_Generated via PSRMS Keamari Investigation Portal_`
+      ].join("\n");
+    }
+
+    window.openWhatsAppShareModal = function (preset = "BRIEF", targetCase = null) {
+      const sel = document.getElementById("wa-format-select");
+      sel.value = preset === "COMMAND_REPORT" ? "BRIEF" : preset;
+      const text = buildWhatsAppMessage(sel.value, targetCase);
+      const ta = document.getElementById("wa-message-textarea");
+      ta.value = text;
+      document.getElementById("wa-char-count").textContent = `${text.length} chars`;
+
+      const modal = document.getElementById("whatsapp-share-modal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    };
+
+    window.closeWhatsAppShareModal = function () {
+      const modal = document.getElementById("whatsapp-share-modal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    };
+
+    window.shareSingleFirWhatsApp = function (caseId) {
+      const item = casesData.find((c) => c.id === caseId);
+      if (!item) return;
+      openWhatsAppShareModal("SINGLE_FIR", item);
+    };
+
+    window.shareIOWorkloadWhatsApp = function (ioName) {
+      const { enriched } = getActiveYearDataset();
+      const ioCases = enriched.filter((c) => c._ioKey === ioName);
+      const todayStr = new Date().toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" });
+      const msg = [
+        `*INVESTIGATION DOCKET — ${ioName.toUpperCase()}*`,
+        `*District Keamari | Date:* ${todayStr} | *Year:* ${activeYear}`,
+        `*Total Assigned:* ${ioCases.length} | *Overdue:* ${ioCases.filter((c) => c._meta.isOverdue).length}`,
+        `----------------------------------------`,
+        ...ioCases.map(
+          (c, i) => `${i + 1}. *FIR ${c.col5_firNo}* (${c.col4_ps}) | ${c.col12_sections} | *${c.col72_disposalAlert}*`
+        )
+      ].join("\n");
+
+      openWhatsAppShareModal("FILTERED");
+      const ta = document.getElementById("wa-message-textarea");
+      ta.value = msg;
+      document.getElementById("wa-char-count").textContent = `${msg.length} chars`;
+    };
+
+    // ==================== CUSTOM MEETING PRINT BUILDER ====================
     window.openCustomPrintModal = function () {
       const { enriched } = getActiveYearDataset();
       const filtered = getFilteredRegisterRows(enriched);
-      document.getElementById("cprint-selected-cnt").textContent = selectedRowIds.size;
       document.getElementById("cprint-filtered-cnt").textContent = filtered.length;
+      document.getElementById("cprint-selected-cnt").textContent = selectedRowIds.size;
+
       const modal = document.getElementById("custom-print-modal");
       modal.classList.remove("hidden");
       modal.classList.add("flex");
@@ -3240,70 +4357,80 @@
       modal.classList.remove("flex");
     };
 
-    window.toggleAllPrintColGroups = function (checked) {
-      document.querySelectorAll(".cprint-grp-cb").forEach((cb) => (cb.checked = checked));
+    window.toggleAllPrintColGroups = function (state) {
+      document.querySelectorAll(".cprint-grp-cb").forEach((cb) => (cb.checked = state));
     };
 
-    window.runPrintJob = function (rowScope, allowedGroupsSet, customTitle) {
+    window.runPrintJob = function (scope = "FILTERED", allowedGroupsSet = null, customTitle = null) {
+      switchView("register");
       const { enriched } = getActiveYearDataset();
-      const filtered = getFilteredRegisterRows(enriched);
+      renderRegisterTable(enriched);
 
-      let targetIds = new Set();
-      if (rowScope === "SELECTED") {
-        if (selectedRowIds.size === 0) {
-          showToast("Check at least one row or choose 'All Currently Filtered Rows'.", "warning");
-          return;
-        }
-        targetIds = new Set(selectedRowIds);
-      } else {
-        if (filtered.length === 0) {
-          showToast("No filtered rows to print.", "warning");
-          return;
-        }
-        filtered.forEach((r) => targetIds.add(r.id));
-      }
+      const rows = document.querySelectorAll("#crime-register-tbody tr[data-case-id]");
+      let printedCount = 0;
 
-      const wasHidden = document.getElementById("view-register").classList.contains("hidden");
-      if (wasHidden) renderRegisterTable(enriched);
-
-      document.querySelectorAll("#crime-register-tbody tr[data-case-id]").forEach((tr) => {
+      rows.forEach((tr) => {
         const rid = tr.getAttribute("data-case-id");
-        if (!targetIds.has(rid)) tr.classList.add("print-exclude-row");
+        const include = scope === "SELECTED" ? selectedRowIds.has(rid) : true;
+        if (include) {
+          tr.classList.remove("print-exclude-row");
+          printedCount++;
+        } else {
+          tr.classList.add("print-exclude-row");
+        }
       });
 
-      if (allowedGroupsSet) {
-        document.querySelectorAll("#crime-register-table [data-col-group]").forEach((el) => {
-          const grp = el.getAttribute("data-col-group");
-          if (!allowedGroupsSet.has(grp)) el.classList.add("print-exclude-col");
-        });
+      if (scope === "SELECTED" && printedCount === 0) {
+        showToast("No rows checked! Check rows in the table or choose 'All Currently Filtered Rows'.", "warning");
+        return;
       }
 
+      document.querySelectorAll("[data-col-group]").forEach((cell) => {
+        const grp = cell.getAttribute("data-col-group");
+        if (!allowedGroupsSet || allowedGroupsSet.has(grp)) {
+          cell.classList.remove("print-exclude-col");
+        } else {
+          cell.classList.add("print-exclude-col");
+        }
+      });
+
+      document.getElementById("print-report-title").textContent = customTitle || "90-Column Crime Register & 14-Day Investigation Disposal Report";
       document.getElementById("print-meta-year").textContent = activeYear;
-      document.getElementById("print-meta-count").textContent = targetIds.size;
+      document.getElementById("print-meta-count").textContent = printedCount;
       document.getElementById("print-meta-date").textContent = new Date().toLocaleDateString("en-GB");
-      document.getElementById("print-report-title").textContent =
-        customTitle || (rowScope === "SELECTED" ? `Selected Meeting FIR Sheet (${targetIds.size} Cases)` : `Filtered Crime Register Sheet (${targetIds.size} Cases)`);
 
       window.print();
 
       setTimeout(() => {
         document.querySelectorAll(".print-exclude-row").forEach((el) => el.classList.remove("print-exclude-row"));
-        document.querySelectorAll("#crime-register-table [data-col-group].print-exclude-col").forEach((el) => el.classList.remove("print-exclude-col"));
-      }, 450);
+        document.querySelectorAll("[data-col-group].print-exclude-col").forEach((el) => el.classList.remove("print-exclude-col"));
+      }, 600);
     };
 
-    function downloadCSV(rows, filename) {
+    window.exportCurrentFilteredCSV = function () {
+      const { enriched } = getActiveYearDataset();
+      const rows = getFilteredRegisterRows(enriched);
+      downloadCSVFile(rows, `Keamari_90Col_Register_${activeYear}_Filtered.csv`);
+    };
+
+    window.exportYearCSV = function (yr) {
+      const yrCases = casesData.filter((c) => String(c.year) === String(yr)).map((c) => evaluateCaseStatus(c));
+      downloadCSVFile(yrCases, `Keamari_90Col_Register_${yr}_Full.csv`);
+    };
+
+    function downloadCSVFile(rows, filename) {
       if (!rows || rows.length === 0) {
         showToast("No records available to export.", "warning");
         return;
       }
-      const headers = COLUMNS_90.map((c) => c.label);
-      const esc = (v) => `"${String(v ?? "").replace(/"/g, '""')}"`;
-      const lines = rows.map((r, idx) => {
-        const ev = evaluateCaseStatus(r);
-        return COLUMNS_90.map((col) => esc(col.col === 1 && !ev[col.key] ? String(idx + 1) : (ev[col.key] ?? ""))).join(",");
-      });
-      const csv = "\uFEFF" + [headers.map(esc).join(","), ...lines].join("\n");
+      const headers = COLUMNS_90.map((c) => `"${c.label.replace(/"/g, '""')}"`).join(",");
+      const lines = rows.map((r, idx) =>
+        COLUMNS_90.map((col) => {
+          let val = col.col === 1 && !r[col.key] ? String(idx + 1) : (r[col.key] ?? "");
+          return `"${String(val).replace(/"/g, '""')}"`;
+        }).join(",")
+      );
+      const csv = "\uFEFF" + [headers, ...lines].join("\r\n");
       const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
@@ -3311,25 +4438,57 @@
       a.download = filename;
       document.body.appendChild(a);
       a.click();
-      a.remove();
+      document.body.removeChild(a);
       URL.revokeObjectURL(url);
-      showToast(`Exported ${rows.length} record(s) to CSV.`, "success");
+      showToast(`Exported ${rows.length} records to ${filename}`, "success");
     }
 
-    window.exportCurrentFilteredCSV = function () {
-      const { enriched } = getActiveYearDataset();
-      const filtered = getFilteredRegisterRows(enriched);
-      const rows = selectedRowIds.size > 0 ? filtered.filter((r) => selectedRowIds.has(r.id)) : filtered;
-      downloadCSV(rows, `Keamari_Crime_Register_${activeYear}.csv`);
-    };
+    window.setYearClosedState = async function (yr, newStatus) {
+      const perms = getPermissions();
+      if (!perms.isAdmin) {
+        showToast("Only SP_ADMIN can close or reopen register years.", "error");
+        return;
+      }
+      const label = newStatus === "CLOSED" ? "Close / Archive" : "Reopen";
+      const ok = await confirmAction(
+        `${label} Register Year ${yr}`,
+        newStatus === "CLOSED"
+          ? `Closing Year ${yr} prevents new Day-1 FIR entries in ${yr} while keeping existing records searchable, updatable, and printable.`
+          : `Reopening Year ${yr} allows adding new Day-1 FIRs again.`
+      );
+      if (!ok) return;
 
-    window.exportYearCSV = function (yr) {
-      downloadCSV(casesData.filter((c) => String(c.year) === String(yr)), `Keamari_Crime_Register_${yr}.csv`);
+      const updatedYear = {
+        year: String(yr),
+        status: newStatus,
+        closedAt: newStatus === "CLOSED" ? new Date().toISOString().split("T")[0] : ""
+      };
+
+      if (useCloudFirestore && db && currentUser) {
+        try {
+          await setDoc(doc(collection(db, "crime_register_years"), String(yr)), updatedYear);
+          showToast(`Register Year ${yr} marked ${newStatus} in Firestore.`, "success");
+          return;
+        } catch (err) {
+          console.error(err);
+        }
+      }
+
+      yearsMap[String(yr)] = updatedYear;
+      saveLocalState();
+      renderAll();
+      showToast(`Register Year ${yr} marked ${newStatus}.`, "success");
     };
 
     function openRolloverModal() {
+      const perms = getPermissions();
+      if (!perms.isAdmin) {
+        showToast("Only SP_ADMIN can start a new register year.", "error");
+        return;
+      }
+      const maxYr = Math.max(...Object.keys(yearsMap).map(Number));
+      document.getElementById("rollover-new-year").value = maxYr + 1;
       document.getElementById("rollover-curr-year-span").textContent = activeYear;
-      document.getElementById("rollover-new-year").value = Number(activeYear) + 1;
       const modal = document.getElementById("rollover-modal");
       modal.classList.remove("hidden");
       modal.classList.add("flex");
@@ -3343,56 +4502,45 @@
 
     async function handleRolloverSubmit(e) {
       e.preventDefault();
-      const nextYear = String(document.getElementById("rollover-new-year").value).trim();
-      const closeCurrent = document.getElementById("rollover-close-current").checked;
-      if (!nextYear) return;
+      const newYr = String(document.getElementById("rollover-new-year").value).trim();
+      const closeCurr = document.getElementById("rollover-close-current").checked;
+      if (!newYr || newYr.length !== 4) return;
 
-      try {
-        if (closeCurrent && yearsMap[activeYear] && activeYear !== nextYear) {
-          yearsMap[activeYear] = { ...yearsMap[activeYear], status: "CLOSED", closedAt: new Date().toISOString().split("T")[0] };
-        }
-        yearsMap[nextYear] = { year: nextYear, status: "OPEN" };
-        activeYear = nextYear;
-        selectedRowIds.clear();
-        saveLocalState();
-        renderAll();
+      const newYrObj = { year: newYr, status: "OPEN", closedAt: "" };
+      const currYrObj = closeCurr
+        ? { year: String(activeYear), status: "CLOSED", closedAt: new Date().toISOString().split("T")[0] }
+        : null;
 
-        if (useCloudFirestore && db && currentUser) {
+      if (useCloudFirestore && db && currentUser) {
+        try {
           const yCol = collection(db, "crime_register_years");
-          if (closeCurrent && activeYear !== nextYear) {
-            await setDoc(doc(yCol, activeYear), yearsMap[activeYear], { merge: true });
-          }
-          await setDoc(doc(yCol, nextYear), { year: nextYear, status: "OPEN" }, { merge: true });
+          if (currYrObj) await setDoc(doc(yCol, String(activeYear)), currYrObj);
+          await setDoc(doc(yCol, newYr), newYrObj);
+          activeYear = newYr;
+          closeRolloverModal();
+          showToast(`Started fresh Register Year ${newYr} in Firestore.`, "success");
+          return;
+        } catch (err) {
+          console.error(err);
         }
-        closeRolloverModal();
-        showToast(`Register Year ${nextYear} started cleanly.`, "success");
-      } catch (err) {
-        console.error("Rollover error:", err);
       }
+
+      if (currYrObj) yearsMap[String(activeYear)] = currYrObj;
+      yearsMap[newYr] = newYrObj;
+      activeYear = newYr;
+      saveLocalState();
+      closeRolloverModal();
+      renderAll();
+      showToast(`Started fresh Register Year ${newYr}.`, "success");
     }
 
-    window.setYearClosedState = async function (yr, targetStatus) {
-      const ok = await confirmAction(
-        `${targetStatus === "CLOSED" ? "Close" : "Reopen"} Register Year ${yr}`,
-        targetStatus === "CLOSED"
-          ? `Closing Year ${yr} archives it for the new year and blocks new Day-1 FIR entries in ${yr}, while keeping all records open for viewing, progress updates, meeting prints, and CSV export.`
-          : `Reopen Register Year ${yr}?`
-      );
-      if (!ok) return;
-
-      try {
-        yearsMap[yr] = { ...(yearsMap[yr] || { year: yr }), status: targetStatus };
-        saveLocalState();
-        renderAll();
-
-        if (useCloudFirestore && db && currentUser) {
-          await setDoc(doc(db, "crime_register_years", yr), { year: yr, status: targetStatus }, { merge: true });
-        }
-        showToast(`Register Year ${yr} marked ${targetStatus}.`, "success");
-      } catch (err) {
-        console.error("Year status error:", err);
-      }
-    };
+    function openFirestoreModal() {
+      const cfg = getActiveFirebaseConfig();
+      document.getElementById("firestore-json-input").value = JSON.stringify(cfg, null, 2);
+      const modal = document.getElementById("firestore-config-modal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    }
 
     window.closeFirestoreModal = function () {
       const modal = document.getElementById("firestore-config-modal");
@@ -3400,89 +4548,93 @@
       modal.classList.remove("flex");
     };
 
-    document.addEventListener("DOMContentLoaded", async () => {
-      buildStaticStructure();
-      loadLocalState();
-      setupPWA();
-      updateClock();
-      setInterval(updateClock, 60000);
+    async function saveFirestoreConfig() {
+      const raw = document.getElementById("firestore-json-input").value.trim();
+      if (!raw) return;
+      try {
+        const parsed = JSON.parse(raw);
+        if (!parsed.projectId || !parsed.apiKey) throw new Error("Missing projectId or apiKey");
+        localStorage.setItem(FIRESTORE_CFG_KEY, JSON.stringify(parsed));
+        closeFirestoreModal();
+        showToast("Firebase configuration updated. Reconnecting...", "success");
+        await initFirebaseAuthAndServices();
+      } catch (e) {
+        showToast("Invalid Firebase JSON config: " + e.message, "error");
+      }
+    }
 
-      // Login form handlers
-      const loginForm = document.getElementById("firebase-login-form");
-      const loginErrorBox = document.getElementById("login-error-box");
-      const loginSubmitBtn = document.getElementById("firebase-login-submit-btn");
+    async function clearFirestoreConfig() {
+      localStorage.removeItem(FIRESTORE_CFG_KEY);
+      closeFirestoreModal();
+      showToast("Restored default keamari-crime-register Firebase config.", "info");
+      await initFirebaseAuthAndServices();
+    }
+
+    function bindEvents() {
+      // Login Form
+      document.getElementById("firebase-login-form").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const email = document.getElementById("login-email").value.trim();
+        const password = document.getElementById("login-password").value;
+        const errBox = document.getElementById("login-error-box");
+        const submitBtn = document.getElementById("firebase-login-submit-btn");
+
+        errBox.classList.add("hidden");
+        submitBtn.disabled = true;
+        submitBtn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i><span>Authenticating...</span>`;
+
+        try {
+          if (!auth) throw new Error("Firebase Authentication is not initialized.");
+          await signInWithEmailAndPassword(auth, email, password);
+          showToast("Signed in successfully.", "success");
+        } catch (err) {
+          console.error("Login error:", err);
+          let msg = "Sign-in failed. Please verify your email and password.";
+          if (err.code === "auth/invalid-credential" || err.code === "auth/wrong-password" || err.code === "auth/user-not-found") {
+            msg = "Invalid email or password. Ensure this user is created in Firebase Authentication -> Users.";
+          } else if (err.code === "auth/too-many-requests") {
+            msg = "Too many failed attempts. Please wait a moment and try again.";
+          } else if (err.message) {
+            msg = err.message;
+          }
+          errBox.textContent = msg;
+          errBox.classList.remove("hidden");
+        } finally {
+          submitBtn.disabled = false;
+          submitBtn.innerHTML = `<i class="fa-solid fa-right-to-bracket"></i><span>Sign In to Crime Register</span>`;
+        }
+      });
 
       document.getElementById("toggle-login-pass-btn").addEventListener("click", () => {
         const inp = document.getElementById("login-password");
-        const icon = document.querySelector("#toggle-login-pass-btn i");
-        if (inp.type === "password") {
-          inp.type = "text";
-          icon.className = "fa-solid fa-eye-slash";
-        } else {
-          inp.type = "password";
-          icon.className = "fa-solid fa-eye";
-        }
+        inp.type = inp.type === "password" ? "text" : "password";
       });
 
-      loginForm.addEventListener("submit", async (e) => {
-        e.preventDefault();
-        loginErrorBox.classList.add("hidden");
-        loginErrorBox.textContent = "";
-
-        if (!auth) {
-          loginErrorBox.textContent = "Firebase Auth is not initialized yet. Check Firebase Config.";
-          loginErrorBox.classList.remove("hidden");
-          return;
-        }
-
-        const email = document.getElementById("login-email").value.trim();
-        const password = document.getElementById("login-password").value;
-
-        loginSubmitBtn.disabled = true;
-        loginSubmitBtn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i><span>Signing In...</span>`;
-
-        try {
-          await signInWithEmailAndPassword(auth, email, password);
-          document.getElementById("login-password").value = "";
-          showToast(`Signed in as ${email}`, "success");
-        } catch (err) {
-          console.error("Sign-in error:", err);
-          let friendly = "Invalid email or password.";
-          if (err?.code === "auth/user-not-found" || err?.code === "auth/invalid-credential") {
-            friendly = "Invalid credentials. Make sure this user exists in Firebase Authentication > Users.";
-          } else if (err?.code === "auth/too-many-requests") {
-            friendly = "Too many failed attempts. Please wait a moment and try again.";
-          } else if (err?.code === "auth/network-request-failed") {
-            friendly = "Network error. Check internet connection.";
-          } else if (err?.message) {
-            friendly = err.message;
-          }
-          loginErrorBox.textContent = friendly;
-          loginErrorBox.classList.remove("hidden");
-        } finally {
-          loginSubmitBtn.disabled = false;
-          loginSubmitBtn.innerHTML = `<i class="fa-solid fa-right-to-bracket"></i><span>Sign In to Crime Register</span>`;
-        }
-      });
+      document.getElementById("auth-screen-cfg-btn").addEventListener("click", openFirestoreModal);
 
       document.getElementById("firebase-logout-btn").addEventListener("click", async () => {
+        if (!auth) return;
         try {
-          if (auth) await signOut(auth);
-          showToast("Logged out securely.", "info");
-        } catch (err) {
-          console.error("Logout error:", err);
-          showToast("Could not log out cleanly.", "error");
+          await signOut(auth);
+          showToast("Signed out safely.", "info");
+        } catch (e) {
+          console.error("Sign-out error:", e);
         }
       });
 
-      // UI & Register handlers
       document.getElementById("toggle-sidebar-btn").addEventListener("click", () => {
-        document.getElementById("left-sidebar").classList.toggle("hidden");
+        const sb = document.getElementById("left-sidebar");
+        sb.classList.toggle("hidden");
       });
 
       document.querySelectorAll(".nav-btn").forEach((btn) => {
         btn.addEventListener("click", () => switchView(btn.getAttribute("data-view")));
       });
+
+      document.getElementById("top-new-fir-btn").addEventListener("click", openNewCaseModal);
+      document.getElementById("top-import-btn").addEventListener("click", openBulkImportModal);
+      document.getElementById("sidebar-add-year-btn").addEventListener("click", openRolloverModal);
+      document.getElementById("open-rollover-modal-btn").addEventListener("click", openRolloverModal);
 
       ["header-year-select", "dash-year-select", "flt-year"].forEach((id) => {
         document.getElementById(id).addEventListener("change", (e) => selectRegisterYear(e.target.value));
@@ -3493,45 +4645,21 @@
         renderDashboard(enriched);
       });
 
-      document.getElementById("top-new-fir-btn").addEventListener("click", openNewCaseModal);
-      document.getElementById("close-editor-modal-btn").addEventListener("click", closeCaseEditor);
-      document.getElementById("back-from-editor-btn").addEventListener("click", closeCaseEditor);
-      document.getElementById("cancel-editor-modal-btn").addEventListener("click", closeCaseEditor);
-      document.getElementById("case-editor-form").addEventListener("submit", saveCaseForm);
-
-      document.querySelectorAll(".fsec-btn").forEach((btn) => {
-        btn.addEventListener("click", () => showFormSection(Number(btn.getAttribute("data-fsec"))));
-      });
-      document.getElementById("prev-sec-btn").addEventListener("click", () => showFormSection(currentEditorSection - 1));
-      document.getElementById("next-sec-btn").addEventListener("click", () => showFormSection(currentEditorSection + 1));
-
-      ["f-col7-firDate", "f-col12-sections", "f-col21-firstIoName", "f-col25-currIoName", "f-col28-transferOrder", "f-col74-spRecDate", "f-col75-scrutinyObs", "f-col77-spApprovalDate", "f-col78-disposalCat", "f-col80-challanCutDate", "f-col83-courtSubmitDate", "f-col84-courtApprovalDate", "f-col88-finalJudgment", "f-col90-sortedIo"].forEach((id) => {
-        document.getElementById(id).addEventListener("input", updateLiveFormMetrics);
-        document.getElementById(id).addEventListener("change", updateLiveFormMetrics);
-      });
-
-      document.getElementById("detail-edit-btn").addEventListener("click", () => {
-        const id = activeDetailCaseId;
-        closeDetailModal();
-        if (id) openCaseEditor(id);
-      });
-
-      ["flt-month", "flt-subdiv", "flt-ps", "flt-status", "flt-crime-head", "flt-fir-no", "flt-io", "flt-accused", "flt-complainant", "flt-date-from", "flt-date-to", "flt-global-search"].forEach((id) => {
-        const el = document.getElementById(id);
-        el.addEventListener("input", () => {
-          const { enriched } = getActiveYearDataset();
-          renderRegisterTable(enriched);
-        });
-        el.addEventListener("change", () => {
+      ["flt-month", "flt-subdiv", "flt-ps", "flt-status", "flt-crime-head", "flt-date-from", "flt-date-to"].forEach((id) => {
+        document.getElementById(id).addEventListener("change", () => {
           const { enriched } = getActiveYearDataset();
           renderRegisterTable(enriched);
         });
       });
 
-      document.getElementById("flt-reset-btn").addEventListener("click", () => {
-        resetAllFilters(true);
-        showToast("Filters reset.", "info");
+      ["flt-fir-no", "flt-io", "flt-accused", "flt-complainant", "flt-global-search"].forEach((id) => {
+        document.getElementById(id).addEventListener("input", () => {
+          const { enriched } = getActiveYearDataset();
+          renderRegisterTable(enriched);
+        });
       });
+
+      document.getElementById("flt-reset-btn").addEventListener("click", () => resetAllFilters(true));
 
       document.getElementById("master-row-cb").addEventListener("change", (e) => {
         const { enriched } = getActiveYearDataset();
@@ -3543,7 +4671,8 @@
 
       document.getElementById("select-filtered-btn").addEventListener("click", () => {
         const { enriched } = getActiveYearDataset();
-        getFilteredRegisterRows(enriched).forEach((r) => selectedRowIds.add(r.id));
+        const rows = getFilteredRegisterRows(enriched);
+        rows.forEach((r) => selectedRowIds.add(r.id));
         renderRegisterTable(enriched);
       });
 
@@ -3553,16 +4682,46 @@
         renderRegisterTable(enriched);
       });
 
+      document.querySelectorAll(".fsec-btn").forEach((btn) => {
+        btn.addEventListener("click", () => showFormSection(Number(btn.getAttribute("data-fsec"))));
+      });
+      document.getElementById("prev-sec-btn").addEventListener("click", () => showFormSection(currentEditorSection - 1));
+      document.getElementById("next-sec-btn").addEventListener("click", () => showFormSection(currentEditorSection + 1));
+
+      [
+        "f-col7-firDate",
+        "f-col12-sections",
+        "f-col21-firstIoName",
+        "f-col25-currIoName",
+        "f-col28-transferOrder",
+        "f-col74-spRecDate",
+        "f-col75-scrutinyObs",
+        "f-col77-spApprovalDate",
+        "f-col78-disposalCat",
+        "f-col80-challanCutDate",
+        "f-col83-courtSubmitDate",
+        "f-col84-courtApprovalDate",
+        "f-col88-finalJudgment",
+        "f-col90-sortedIo"
+      ].forEach((id) => {
+        const el = document.getElementById(id);
+        if (el) {
+          el.addEventListener("input", updateLiveFormMetrics);
+          el.addEventListener("change", updateLiveFormMetrics);
+        }
+      });
+
+      document.getElementById("case-editor-form").addEventListener("submit", handleSaveCaseForm);
+      document.getElementById("close-editor-modal-btn").addEventListener("click", closeCaseEditorModal);
+      document.getElementById("cancel-editor-modal-btn").addEventListener("click", closeCaseEditorModal);
+      document.getElementById("back-from-editor-btn").addEventListener("click", closeCaseEditorModal);
+
       document.getElementById("execute-custom-print-btn").addEventListener("click", () => {
         const scope = document.querySelector('input[name="printRowScope"]:checked')?.value || "FILTERED";
-        const selectedGroups = new Set(Array.from(document.querySelectorAll(".cprint-grp-cb:checked")).map((cb) => cb.value));
-        if (selectedGroups.size === 0) {
-          showToast("Select at least one column group.", "warning");
-          return;
-        }
+        const allowed = new Set(Array.from(document.querySelectorAll(".cprint-grp-cb:checked")).map((cb) => cb.value));
         const customTitle = document.getElementById("cprint-title-input").value.trim();
         closeCustomPrintModal();
-        runPrintJob(scope, selectedGroups, customTitle);
+        runPrintJob(scope, allowed, customTitle);
       });
 
       document.getElementById("io-table-search").addEventListener("input", () => {
@@ -3570,43 +4729,89 @@
         renderOfficersTable(enriched);
       });
 
-      document.getElementById("sidebar-add-year-btn").addEventListener("click", openRolloverModal);
-      document.getElementById("open-rollover-modal-btn").addEventListener("click", openRolloverModal);
       document.getElementById("rollover-form").addEventListener("submit", handleRolloverSubmit);
 
-      const openCfgModal = () => {
-        document.getElementById("firestore-json-input").value = JSON.stringify(getActiveFirebaseConfig(), null, 2);
-        const modal = document.getElementById("firestore-config-modal");
-        modal.classList.remove("hidden");
-        modal.classList.add("flex");
-      };
+      // RBAC Form Submit
+      document.getElementById("rbac-assign-form").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const perms = getPermissions();
+        if (!perms.isAdmin) {
+          showToast("Only SP_ADMIN can assign officer roles.", "error");
+          return;
+        }
+        const email = document.getElementById("rbac-email-input").value.trim().toLowerCase();
+        const role = document.getElementById("rbac-role-select").value;
+        const subdiv = document.getElementById("rbac-subdiv-select").value;
+        const ps = document.getElementById("rbac-ps-select").value;
+        if (!email) return;
 
-      document.getElementById("open-firestore-modal-btn").addEventListener("click", openCfgModal);
-      document.getElementById("auth-screen-cfg-btn").addEventListener("click", openCfgModal);
+        const record = { email, role, subdiv, ps };
+        rolesMap[email] = record;
+        saveLocalState();
+        renderAll();
+        document.getElementById("rbac-assign-form").reset();
 
-      document.getElementById("save-firestore-cfg-btn").addEventListener("click", async () => {
-        const raw = document.getElementById("firestore-json-input").value.trim();
+        if (useCloudFirestore && db && currentUser) {
+          try {
+            await setDoc(doc(collection(db, "crime_register_roles"), email), record);
+            showToast(`Saved role ${role} for ${email} in Firestore.`, "success");
+            return;
+          } catch (err) {
+            console.warn(err);
+          }
+        }
+        showToast(`Saved role ${role} for ${email}.`, "success");
+      });
+
+      // Bulk Import Listeners
+      document.getElementById("bulk-import-file-input").addEventListener("change", handleBulkFileSelected);
+      document.getElementById("confirm-bulk-import-btn").addEventListener("click", executeBulkImport);
+
+      // WhatsApp Modal Listeners
+      document.getElementById("wa-format-select").addEventListener("change", (e) => {
+        const targetCase = activeDetailCaseId ? casesData.find((c) => c.id === activeDetailCaseId) : null;
+        const text = buildWhatsAppMessage(e.target.value, targetCase);
+        const ta = document.getElementById("wa-message-textarea");
+        ta.value = text;
+        document.getElementById("wa-char-count").textContent = `${text.length} chars`;
+      });
+
+      document.getElementById("wa-message-textarea").addEventListener("input", (e) => {
+        document.getElementById("wa-char-count").textContent = `${e.target.value.length} chars`;
+      });
+
+      document.getElementById("wa-copy-text-btn").addEventListener("click", async () => {
+        const text = document.getElementById("wa-message-textarea").value;
         try {
-          const parsed = JSON.parse(raw);
-          if (!parsed.projectId) throw new Error("Missing projectId");
-          localStorage.setItem(FIRESTORE_CFG_KEY, JSON.stringify(parsed));
-          closeFirestoreModal();
-          await initFirebaseAuthAndServices();
-          showToast("Firebase configuration updated.", "success");
-        } catch (err) {
-          showToast("Please paste valid Firebase Web Config JSON.", "error");
+          await navigator.clipboard.writeText(text);
+          showToast("Copied formatted brief to clipboard.", "success");
+        } catch (e) {
+          showToast("Select and copy text from the preview box.", "info");
         }
       });
 
-      document.getElementById("clear-firestore-cfg-btn").addEventListener("click", async () => {
-        localStorage.removeItem(FIRESTORE_CFG_KEY);
-        closeFirestoreModal();
-        await initFirebaseAuthAndServices();
-        showToast("Reset to default Firebase project config.", "info");
+      document.getElementById("wa-open-app-btn").addEventListener("click", () => {
+        const text = document.getElementById("wa-message-textarea").value;
+        const phone = document.getElementById("wa-recipient-phone").value.replace(/[^0-9]/g, "");
+        const encoded = encodeURIComponent(text);
+        const waUrl = phone ? `https://wa.me/${phone}?text=${encoded}` : `https://api.whatsapp.com/send?text=${encoded}`;
+        window.open(waUrl, "_blank", "noopener");
       });
 
+      document.getElementById("open-firestore-modal-btn").addEventListener("click", openFirestoreModal);
+      document.getElementById("save-firestore-cfg-btn").addEventListener("click", saveFirestoreConfig);
+      document.getElementById("clear-firestore-cfg-btn").addEventListener("click", clearFirestoreConfig);
+    }
+
+    (async function init() {
+      buildStaticStructure();
+      loadLocalState();
+      setupPWA();
+      bindEvents();
+      updateClock();
+      setInterval(updateClock, 30000);
       await initFirebaseAuthAndServices();
-    });
+    })();
   </script>
 </body>
 </html>
