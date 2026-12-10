@@ -1454,9 +1454,16 @@
     function parseLocalDate(dateStr) {
       if (!dateStr) return null;
       const clean = String(dateStr).trim().slice(0, 10);
-      const parts = clean.split("-");
-      if (parts.length !== 3) return null;
-      const y = Number(parts[0]), m = Number(parts[1]), d = Number(parts[2]);
+      let y, m, d;
+      if (/^\d{4}-\d{1,2}-\d{1,2}$/.test(clean)) {
+        [y, m, d] = clean.split("-").map(Number);
+      } else if (/^\d{1,2}[\/\-]\d{1,2}[\/\-]\d{4}$/.test(clean)) {
+        [d, m, y] = clean.split(/[\/\-]/).map(Number);
+      } else {
+        const dt = new Date(dateStr);
+        if (Number.isNaN(dt.getTime())) return null;
+        return new Date(dt.getFullYear(), dt.getMonth(), dt.getDate(), 0, 0, 0, 0);
+      }
       if (!y || !m || !d) return null;
       return new Date(y, m - 1, d, 0, 0, 0, 0);
     }
@@ -1479,11 +1486,12 @@
      * 1) All day counting starts strictly from FIR Date (col7_firDate), regardless of entry date or occurrence date.
      * 2) Once 14 full days after FIR Date pass (i.e., on the 15th day: daysElapsed >= 15), an un-challaned case
      *    automatically moves from Under Time / Pending into Overdue (> 14D).
-     * 3) Once Challan Cut Date (col80_challanCutDate) is recorded, the case automatically moves from
-     *    Pending / Overdue into Disposed.
+     * 3) Once Challan Cut Date (col80_challanCutDate) or Challan Submission Date (col74_challanSubmissionDate)
+     *    is recorded, the case automatically moves from Pending / Overdue into Disposed.
      */
     function evaluateCaseStatus(c) {
-      const firDate = parseLocalDate(c.col7_firDate);
+      const rawFirDate = c.col7_firDate || c.firDate || "";
+      const firDate = parseLocalDate(rawFirDate);
       const today = getTodayDateOnly();
       let daysElapsed = 0;
       if (firDate) {
@@ -1491,11 +1499,19 @@
         daysElapsed = Math.max(0, Math.floor(diffMs / 86400000));
       }
 
-      const deadlineDate = firDate ? new Date(firDate.getFullYear(), firDate.getMonth(), firDate.getDate() + 14) : null;
+      const deadlineDate = firDate
+        ? new Date(firDate.getFullYear(), firDate.getMonth(), firDate.getDate() + 14)
+        : null;
       const day14LimitStr = deadlineDate ? formatDateISO(deadlineDate) : "-";
 
-      const challanCutDateStr = (c.col80_challanCutDate || "").trim();
+      const challanCutDateStr = (
+        c.col80_challanCutDate ||
+        c.col74_challanSubmissionDate ||
+        c.challanDate ||
+        ""
+      ).trim();
       const hasChallanDate = Boolean(challanCutDateStr);
+
       const isOtherDistrict = Boolean(
         (c.col41_otherDistrictFlag && c.col41_otherDistrictFlag.toLowerCase().startsWith("yes")) ||
         c.col81_disposalCategory === "Transferred"
@@ -2603,6 +2619,7 @@
 
       const firDateFld = document.getElementById("fld-col7_firDate");
       const challanDateFld = document.getElementById("fld-col80_challanCutDate");
+      const challanSubFld = document.getElementById("fld-col74_challanSubmissionDate");
       const syncLiveClock = () => {
         const snapshot = readEditorFormValues();
         const st = evaluateCaseStatus(snapshot);
@@ -2631,6 +2648,7 @@
       };
       if (firDateFld) firDateFld.addEventListener("change", syncLiveClock);
       if (challanDateFld) challanDateFld.addEventListener("change", syncLiveClock);
+      if (challanSubFld) challanSubFld.addEventListener("change", syncLiveClock);
       syncLiveClock();
     }
 
