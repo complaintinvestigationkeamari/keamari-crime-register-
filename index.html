@@ -1502,7 +1502,6 @@
         }
       }
       let clean = String(dateStr).trim();
-      // Handle date ranges such as "22.12.2025 To 31.12.2025" by extracting start date
       const rangeMatch = clean.match(/^(\d{1,2}[.\-\/]\d{1,2}[.\-\/]\d{2,4})\s*(?:to|\-|–|—)\s*/i);
       if (rangeMatch) clean = rangeMatch[1];
 
@@ -3094,6 +3093,112 @@
       URL.revokeObjectURL(url);
     };
 
+    function findHeaderRowIndex(aoa) {
+      const keywords = [
+        "fir", "ps", "police station", "i/o", "io", "report", "date",
+        "complainant", "accused", "section", "challan", "status", "class", "frt"
+      ];
+      let bestIdx = 0;
+      let bestScore = -1;
+
+      for (let i = 0; i < Math.min(aoa.length, 15); i++) {
+        const row = aoa[i] || [];
+        let score = 0;
+        for (const cell of row) {
+          const txt = String(cell || "").trim().toLowerCase();
+          if (!txt) continue;
+          if (keywords.some((kw) => txt === kw || txt.includes(kw))) {
+            score += 1;
+          }
+        }
+        if (score > bestScore) {
+          bestScore = score;
+          bestIdx = i;
+        }
+      }
+      return bestScore >= 2 ? bestIdx : 0;
+    }
+
+    function detectColumnKeyByFuzzyName(rawKey) {
+      const k = String(rawKey || "").trim().toLowerCase().replace(/[\s_]+/g, " ");
+      if (!k || k.startsWith("unnamed: 0")) return null;
+
+      const exactMap = {
+        "ps": "col3_policeStation",
+        "police station": "col3_policeStation",
+        "thana": "col3_policeStation",
+        "sub division": "col2_subDivision",
+        "sub-division": "col2_subDivision",
+        "subdivision": "col2_subDivision",
+        "fir no": "col5_firNo",
+        "fir no.": "col5_firNo",
+        "fir number": "col5_firNo",
+        "fir#": "col5_firNo",
+        "under section": "col11_sectionsLaw",
+        "sections": "col11_sectionsLaw",
+        "section": "col11_sectionsLaw",
+        "date of report": "col7_firDate",
+        "report date": "col7_firDate",
+        "fir date": "col7_firDate",
+        "date of offence": "col9_occurrenceDateTime",
+        "offence date": "col9_occurrenceDateTime",
+        "case pertains to": "col13_wardMohalla",
+        "pertains to": "col13_wardMohalla",
+        "unnamed: 1": "col14_gpsCoordinates",
+        "unnamed: 2": "col15_psEntryNo",
+        "name of complainant": "col16_complainantName",
+        "complainant": "col16_complainantName",
+        "complainant name": "col16_complainantName",
+        "name of accused nominated": "col21_accusedNames",
+        "accused nominated": "col21_accusedNames",
+        "accused": "col21_accusedNames",
+        "name of accused arrested": "col26_accusedAddress",
+        "accused arrested": "col26_accusedAddress",
+        "property stolen/snatch/recoverd": "col52_stolenPropertyDesc",
+        "property stolen/snatch/recovered": "col52_stolenPropertyDesc",
+        "property": "col52_stolenPropertyDesc",
+        "brief facts of case": "col30_motiveBrief",
+        "brief facts": "col30_motiveBrief",
+        "facts": "col30_motiveBrief",
+        "name of i/o": "col31_ioName",
+        "name of io": "col31_ioName",
+        "i/o": "col31_ioName",
+        "io": "col31_ioName",
+        "io name": "col31_ioName",
+        "status of case": "col68_spApprovalStatus",
+        "case status": "col68_spApprovalStatus",
+        "status": "col68_spApprovalStatus",
+        "frt": "col74_challanSubmissionDate",
+        "charge sheet": "col75_courtSubmissionDate",
+        "chargesheet": "col75_courtSubmissionDate",
+        "challan date": "col80_challanCutDate",
+        "remarks": "col90_remarks"
+      };
+
+      if (exactMap[k]) return exactMap[k];
+
+      if (k.includes("fir") && (k.includes("no") || k.includes("num") || k.includes("#"))) return "col5_firNo";
+      if (k === "ps" || k.includes("police station") || k.includes("thana")) return "col3_policeStation";
+      if (k.includes("report") && k.includes("date")) return "col7_firDate";
+      if (k.includes("fir") && k.includes("date")) return "col7_firDate";
+      if (k.includes("offence") && k.includes("date")) return "col9_occurrenceDateTime";
+      if (k.includes("section")) return "col11_sectionsLaw";
+      if (k.includes("pertain")) return "col13_wardMohalla";
+      if (k.includes("complainant")) return "col16_complainantName";
+      if (k.includes("arrest") && k.includes("accused")) return "col26_accusedAddress";
+      if (k.includes("accused")) return "col21_accusedNames";
+      if (k.includes("property") || k.includes("stolen") || k.includes("snatch") || k.includes("recover")) return "col52_stolenPropertyDesc";
+      if (k.includes("fact") || k.includes("brief")) return "col30_motiveBrief";
+      if (k === "i/o" || k === "io" || k.includes("i/o") || k.includes("investigat")) return "col31_ioName";
+      if (k.includes("status") || k.includes("disposal")) return "col68_spApprovalStatus";
+      if (k.includes("charge") && k.includes("sheet")) return "col75_courtSubmissionDate";
+      if (k.includes("frt")) return "col74_challanSubmissionDate";
+      if (k.includes("challan") && k.includes("date")) return "col80_challanCutDate";
+      if (k.includes("remark")) return "col90_remarks";
+
+      return null;
+    }
+
     function mapRawRowToCase(rawRow) {
       const rec = {
         registerYear: Number(state.activeYear),
@@ -3104,74 +3209,15 @@
         col81_disposalCategory: "Under Investigation"
       };
 
-      const aliasMap = {
-        ps: "col3_policeStation",
-        policestation: "col3_policeStation",
-        "police station": "col3_policeStation",
-        col3_policestation: "col3_policeStation",
-        subdivision: "col2_subDivision",
-        "sub-division": "col2_subDivision",
-        col2_subdivision: "col2_subDivision",
-        firno: "col5_firNo",
-        "fir no": "col5_firNo",
-        "fir no.": "col5_firNo",
-        "fir number": "col5_firNo",
-        col5_firno: "col5_firNo",
-        "under section": "col11_sectionsLaw",
-        undersection: "col11_sectionsLaw",
-        sections: "col11_sectionsLaw",
-        section: "col11_sectionsLaw",
-        col11_sectionslaw: "col11_sectionsLaw",
-        "date of report": "col7_firDate",
-        dateofreport: "col7_firDate",
-        firdate: "col7_firDate",
-        "fir date": "col7_firDate",
-        col7_firdate: "col7_firDate",
-        "date of offence": "col9_occurrenceDateTime",
-        dateofoffence: "col9_occurrenceDateTime",
-        "case pertains to": "col13_wardMohalla",
-        casepertainsto: "col13_wardMohalla",
-        "unnamed: 1": "col14_gpsCoordinates",
-        unnamed_1: "col14_gpsCoordinates",
-        "unnamed: 2": "col15_psEntryNo",
-        unnamed_2: "col15_psEntryNo",
-        "name of complainant": "col16_complainantName",
-        nameofcomplainant: "col16_complainantName",
-        complainant: "col16_complainantName",
-        col16_complainantname: "col16_complainantName",
-        "name of accused nominated": "col21_accusedNames",
-        nameofaccusednominated: "col21_accusedNames",
-        accused: "col21_accusedNames",
-        col21_accusednames: "col21_accusedNames",
-        "name of accused arrested": "col26_accusedAddress",
-        nameofaccusedarrested: "col26_accusedAddress",
-        "property stolen/snatch/recoverd": "col52_stolenPropertyDesc",
-        "property stolen/snatch/recovered": "col52_stolenPropertyDesc",
-        propertystolensnatchrecoverd: "col52_stolenPropertyDesc",
-        "brief facts of case": "col30_motiveBrief",
-        brieffactsofcase: "col30_motiveBrief",
-        "name of i/o": "col31_ioName",
-        nameofio: "col31_ioName",
-        io: "col31_ioName",
-        "i/o": "col31_ioName",
-        col31_ioname: "col31_ioName",
-        "status of case": "col68_spApprovalStatus",
-        statusofcase: "col68_spApprovalStatus",
-        frt: "col74_challanSubmissionDate",
-        "charge sheet": "col75_courtSubmissionDate",
-        chargesheet: "col75_courtSubmissionDate",
-        challandate: "col80_challanCutDate",
-        "challan date": "col80_challanCutDate",
-        col80_challancutdate: "col80_challanCutDate",
-        remarks: "col90_remarks",
-        col90_remarks: "col90_remarks"
-      };
-
       Object.entries(rawRow || {}).forEach(([k, v]) => {
-        const cleanK = String(k || "").trim().toLowerCase().replace(/\s+/g, " ");
+        const cleanK = String(k || "").trim().toLowerCase();
         const directCol = COLUMNS_90.find((c) => c.key.toLowerCase() === cleanK || c.label.toLowerCase() === cleanK);
-        const targetKey = directCol ? directCol.key : aliasMap[cleanK];
-        if (targetKey) rec[targetKey] = v === null || v === undefined ? "" : String(v).trim();
+        const targetKey = directCol ? directCol.key : detectColumnKeyByFuzzyName(k);
+        if (targetKey && v !== null && v !== undefined && String(v).trim() !== "") {
+          if (!rec[targetKey] || rec[targetKey] === "P/IO") {
+            rec[targetKey] = String(v).trim();
+          }
+        }
       });
 
       rec.col3_policeStation = normalizePoliceStationName(rec.col3_policeStation);
@@ -3204,15 +3250,32 @@
       const frtVal = String(rec.col74_challanSubmissionDate || "").trim().toLowerCase();
       const csVal = String(rec.col75_courtSubmissionDate || "").trim().toLowerCase();
 
-      if (rec.col68_spApprovalStatus === "Challan" || csVal === "x" || csVal === "yes" || Boolean((rec.col80_challanCutDate || "").trim())) {
+      if (
+        rec.col68_spApprovalStatus === "Challan" ||
+        csVal === "x" ||
+        csVal === "yes" ||
+        Boolean((rec.col80_challanCutDate || "").trim())
+      ) {
         rec.col81_disposalCategory = "Challan Submitted";
         rec.col73_challanType = "Challan (173 CrPC)";
-      } else if (["a class", "b class", "c class"].includes(rec.col68_spApprovalStatus.toLowerCase()) || frtVal === "x" || frtVal === "yes") {
+        if (!rec.col68_spApprovalStatus || rec.col68_spApprovalStatus === "P/IO") {
+          rec.col68_spApprovalStatus = "Challan";
+        }
+      } else if (
+        ["a class", "b class", "c class"].includes(String(rec.col68_spApprovalStatus || "").toLowerCase()) ||
+        frtVal === "x" ||
+        frtVal === "yes"
+      ) {
         rec.col81_disposalCategory = "Cancelled / 'A'/'B'/'C' Class";
         if (rec.col68_spApprovalStatus === "A Class") rec.col73_challanType = "'A' Class (Untraced)";
         else if (rec.col68_spApprovalStatus === "B Class") rec.col73_challanType = "'B' Class (False)";
         else if (rec.col68_spApprovalStatus === "C Class") rec.col73_challanType = "'C' Class (Non-Cognizable / Mistake)";
-        else rec.col73_challanType = "'A' Class (Untraced)";
+        else {
+          rec.col73_challanType = "'A' Class (Untraced)";
+          if (!rec.col68_spApprovalStatus || rec.col68_spApprovalStatus === "P/IO") {
+            rec.col68_spApprovalStatus = "A Class";
+          }
+        }
       } else {
         rec.col81_disposalCategory = "Under Investigation";
         if (!rec.col68_spApprovalStatus) rec.col68_spApprovalStatus = "P/IO";
@@ -3227,11 +3290,33 @@
       try {
         const buf = await file.arrayBuffer();
         const wb = XLSX.read(buf, { type: "array" });
-        const targetSheetName = wb.SheetNames.find((n) => n.trim().toLowerCase() === "main crime") || wb.SheetNames[0];
-        const jsonRows = XLSX.utils.sheet_to_json(wb.Sheets[targetSheetName], { defval: "" });
-        parsedImportRows = jsonRows.map(mapRawRowToCase).filter((r) => (r.col5_firNo || "").trim() || (r.col7_firDate || "").trim() || (r.col31_ioName || "").trim());
+        const targetSheetName =
+          wb.SheetNames.find((n) => n.trim().toLowerCase() === "main crime") || wb.SheetNames[0];
+        const ws = wb.Sheets[targetSheetName];
 
-        document.getElementById("import-filename-label").textContent = `${file.name} (${targetSheetName})`;
+        const aoa = XLSX.utils.sheet_to_json(ws, { header: 1, defval: "" });
+        const headerRowIdx = findHeaderRowIndex(aoa);
+        const jsonRows = XLSX.utils.sheet_to_json(ws, { range: headerRowIdx, defval: "" });
+
+        parsedImportRows = jsonRows
+          .map((rawRow) => {
+            const mapped = mapRawRowToCase(rawRow);
+            const nonEmptyEntries = Object.entries(rawRow || {}).filter(([, v]) => String(v ?? "").trim() !== "");
+            if (!mapped.col5_firNo && nonEmptyEntries.length > 0) {
+              const possibleFir = nonEmptyEntries.find(([k]) => /fir|no|sr|case/i.test(k));
+              if (possibleFir) mapped.col5_firNo = String(possibleFir[1]).trim();
+            }
+            if (!mapped.col3_policeStation && nonEmptyEntries.length > 0) {
+              const possiblePs = nonEmptyEntries.find(([k]) => /\bps\b|station|thana/i.test(k));
+              if (possiblePs) mapped.col3_policeStation = normalizePoliceStationName(possiblePs[1]);
+            }
+            return { ...mapped, _hasData: nonEmptyEntries.length > 0 };
+          })
+          .filter((r) => r._hasData)
+          .map(({ _hasData, ...cleanRec }) => cleanRec);
+
+        document.getElementById("import-filename-label").textContent =
+          `${file.name} (${targetSheetName} • Header Row ${headerRowIdx + 1})`;
         document.getElementById("import-parsed-count").textContent = String(parsedImportRows.length);
         document.getElementById("import-preview-area")?.classList.remove("hidden");
         document.getElementById("confirm-bulk-import-btn").disabled = parsedImportRows.length === 0;
@@ -3245,9 +3330,13 @@
             return `<tr><td class="p-2">${i + 1}</td><td class="p-2 font-bold">${escapeHtml(r.col5_firNo || "-")}</td><td class="p-2 tabular-nums">${escapeHtml(r.col7_firDate || "-")}</td><td class="p-2">${escapeHtml(r.col3_policeStation || "-")}</td><td class="p-2">${escapeHtml(r.col31_ioName || "-")}</td><td class="p-2 font-semibold">${escapeHtml(r.col68_spApprovalStatus || "-")}</td><td class="p-2"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${st.badgeClass}">${escapeHtml(st.label)}</span></td></tr>`;
           }).join("");
         }
+
+        if (parsedImportRows.length === 0) {
+          showToast("فائل میں کوئی ڈیٹا قطار نہیں ملی۔ براہِ کرم شیٹ چیک کریں۔", "warning");
+        }
       } catch (err) {
         console.error("Import parse error:", err);
-        showToast("Could not read file: " + (err?.message || "Invalid format"), "error");
+        showToast("فائل پڑھنے میں مسئلہ آیا: " + (err?.message || "Invalid format"), "error");
       }
     });
 
