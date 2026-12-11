@@ -246,11 +246,11 @@
               <span id="sb-cnt-otherdist" class="bg-purple-100 text-purple-800 px-2 py-0.5 rounded-full font-bold tabular-nums">0</span>
             </button>
             <button onclick="applyQuickStatusFilter('PENDING')" class="w-full flex items-center justify-between px-3 py-2 rounded-lg hover:bg-amber-50 font-semibold text-amber-800">
-              <span>Pending (No Challan Date)</span>
+              <span>Pending (P/IO / No Disposal)</span>
               <span id="sb-cnt-pending" class="bg-amber-100 text-amber-800 px-2 py-0.5 rounded-full font-bold tabular-nums">0</span>
             </button>
             <button onclick="applyQuickStatusFilter('DISPOSED')" class="w-full flex items-center justify-between px-3 py-2 rounded-lg hover:bg-sky-50 font-semibold text-sky-900">
-              <span>Disposed (Challan Cut)</span>
+              <span>Disposed (Challan / A/B/C / FRT)</span>
               <span id="sb-cnt-disposed" class="bg-sky-100 text-sky-900 px-2 py-0.5 rounded-full font-bold tabular-nums">0</span>
             </button>
           </div>
@@ -299,7 +299,7 @@
                 Crime Register &amp; 14-Day Disposal Dashboard
               </h2>
               <p class="text-xs text-slate-500">
-                14-day clock runs strictly from <strong>FIR Date</strong> (15th day moves pending FIRs to Overdue); entering <strong>Challan Cut Date</strong> automatically moves FIRs to Disposed.
+                14-day clock runs from <strong>FIR / Report Date</strong> for undisposed cases (15th day = Overdue); <strong>Challan / A/B/C Class / FRT / Charge Sheet (X)</strong> marks cases as Disposed.
               </p>
             </div>
             <div class="flex flex-wrap items-center gap-2">
@@ -369,7 +369,7 @@
 
             <div onclick="applyQuickStatusFilter('PENDING')" class="cursor-pointer group bg-white border border-slate-200 hover:border-amber-500 rounded-2xl p-4 shadow-sm hover:shadow-md transition">
               <div class="flex items-center justify-between">
-                <span class="text-xs font-extrabold uppercase tracking-wider text-slate-700">PENDING (NO CHALLAN DATE)</span>
+                <span class="text-xs font-extrabold uppercase tracking-wider text-slate-700">PENDING (P/IO / UNDISPOSED)</span>
                 <span class="w-8 h-8 rounded-lg bg-amber-100 text-amber-700 flex items-center justify-center"><i class="fa-solid fa-hourglass-half"></i></span>
               </div>
               <div id="kpi-pending" class="text-3xl font-extrabold text-amber-600 mt-2 tabular-nums">0</div>
@@ -378,11 +378,11 @@
 
             <div onclick="applyQuickStatusFilter('DISPOSED')" class="cursor-pointer group bg-white border border-slate-200 hover:border-sky-600 rounded-2xl p-4 shadow-sm hover:shadow-md transition">
               <div class="flex items-center justify-between">
-                <span class="text-xs font-extrabold uppercase tracking-wider text-slate-700">DISPOSED (CHALLAN CUT)</span>
+                <span class="text-xs font-extrabold uppercase tracking-wider text-slate-700">DISPOSED (CHALLAN / A/B/C / FRT)</span>
                 <span class="w-8 h-8 rounded-lg bg-sky-100 text-[#023e8a] flex items-center justify-center"><i class="fa-solid fa-gavel"></i></span>
               </div>
               <div id="kpi-disposed" class="text-3xl font-extrabold text-emerald-700 mt-2 tabular-nums">0</div>
-              <div class="text-xs font-semibold text-[#0077b6] mt-1.5 group-hover:underline">Click to view challan / disposed &rarr;</div>
+              <div class="text-xs font-semibold text-[#0077b6] mt-1.5 group-hover:underline">Click to view disposed cases &rarr;</div>
             </div>
           </div>
 
@@ -404,7 +404,7 @@
               Pending (<span id="chip-sp">0</span>)
             </button>
             <button onclick="applyQuickStatusFilter('DISPOSED')" class="px-3 py-1.5 rounded-full bg-sky-50 hover:bg-sky-100 text-[#023e8a] border border-sky-200 font-bold tabular-nums">
-              Disposed / Challan (<span id="chip-challan">0</span>)
+              Disposed (<span id="chip-challan">0</span>)
             </button>
           </div>
 
@@ -560,8 +560,8 @@
                   <option value="UNDER_TIME">Under Time (&le; 14 Days from FIR)</option>
                   <option value="OVERDUE">Overdue (15th+ Day from FIR)</option>
                   <option value="OTHER_DISTRICT">Other District / Transfer</option>
-                  <option value="PENDING">Pending (No Challan Date)</option>
-                  <option value="DISPOSED">Disposed (Challan Cut)</option>
+                  <option value="PENDING">Pending (P/IO / Undisposed)</option>
+                  <option value="DISPOSED">Disposed (Challan / A/B/C / FRT)</option>
                 </select>
               </div>
               <div>
@@ -743,7 +743,7 @@
           <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
             <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4">
               <h3 class="text-sm sm:text-base font-extrabold text-rose-700 border-b border-slate-100 pb-2.5 mb-3">
-                <i class="fa-solid fa-triangle-exclamation mr-1.5"></i>Overdue Priority Watchlist (15th+ Day from FIR, No Challan)
+                <i class="fa-solid fa-triangle-exclamation mr-1.5"></i>Overdue Priority Watchlist (15th+ Day from FIR, Undisposed)
               </h3>
               <div class="overflow-x-auto">
                 <table class="w-full text-xs text-left">
@@ -969,7 +969,7 @@
             <div>
               <h3 id="editor-modal-title" class="text-sm sm:text-lg font-extrabold">Register New FIR (Day-1 Entry — 90 Columns)</h3>
               <p id="editor-modal-subtitle" class="text-[11px] text-sky-100">
-                14-day clock runs from FIR Date (15th day = Overdue); Challan Date moves case to Disposed.
+                14-day clock runs from FIR Date for undisposed cases (15th day = Overdue); Challan / A/B/C Class / FRT marks case as Disposed.
               </p>
             </div>
           </div>
@@ -1015,8 +1015,8 @@
               <i class="fa-solid fa-arrow-left mr-1"></i>Back
             </button>
             <div>
-              <h3 class="text-sm sm:text-lg font-extrabold">Bulk Import FIRs (Excel / CSV)</h3>
-              <p class="text-[11px] text-sky-100">Upload .xlsx, .xls, or .csv files; auto-maps columns, calculates 14-day FIR status &amp; Challan disposal, and syncs to Firestore.</p>
+              <h3 class="text-sm sm:text-lg font-extrabold">Bulk Import FIRs (Excel / CSV — 55-Col &amp; 90-Col Support)</h3>
+              <p class="text-[11px] text-sky-100">Supports CRIME RAGISTER 2026 .xlsx (Main Crime sheet), maps Challan / P/IO / A / B / C Class &amp; FRT/Charge Sheet flags, normalizes PS/Case names, and syncs to Firestore.</p>
             </div>
           </div>
           <button type="button" onclick="closeBulkImportModal()" class="text-white/80 hover:text-white text-xl px-2"><i class="fa-solid fa-xmark"></i></button>
@@ -1026,7 +1026,7 @@
           <div class="bg-sky-50 border border-sky-200 rounded-xl p-4 flex flex-wrap items-center justify-between gap-3">
             <div>
               <div class="font-extrabold text-[#023e8a]">Step 1: Download Sample Template or Select File</div>
-              <p class="text-xs text-slate-600 mt-0.5">Target Year: <strong id="import-target-year" class="tabular-nums">2026</strong> • Supports FIR No., FIR Date (YYYY-MM-DD), PS, Sub-Division, Crime Head, Sections, Complainant, Accused, I/O Name, Challan Cut Date, etc.</p>
+              <p class="text-xs text-slate-600 mt-0.5">Target Year: <strong id="import-target-year" class="tabular-nums">2026</strong> • Automatically reads sheets like <strong>Main Crime</strong> if present, parses DD.MM.YYYY / date ranges, and evaluates Disposed vs. Under Time / Overdue (15th+ day).</p>
             </div>
             <div class="flex items-center gap-2">
               <button type="button" onclick="downloadImportTemplateCSV()" class="bg-white hover:bg-slate-100 text-[#023e8a] border border-sky-300 text-xs font-bold px-3 py-2 rounded-xl">
@@ -1252,7 +1252,6 @@
     const LS_ROLES_KEY = "PSRMS_KEAMARI_ROLES_V1";
     const LS_CASES_BACKUP_KEY = "PSRMS_KEAMARI_CASES_CACHE_V1";
 
-    // Automatically purge outdated demo key from localStorage if present
     try {
       const oldSaved = localStorage.getItem(LS_FIREBASE_CFG_KEY);
       if (oldSaved && oldSaved.includes("KeamariPSRMS2026DemoKey")) {
@@ -1283,31 +1282,31 @@
       { key: "col4_beatCircle", label: "4. Beat / Circle", group: "FIR & PS Details", type: "text" },
       { key: "col5_firNo", label: "5. FIR Number", group: "FIR & PS Details", type: "text", required: true },
       { key: "col6_firYear", label: "6. FIR Year", group: "FIR & PS Details", type: "number" },
-      { key: "col7_firDate", label: "7. FIR Date", group: "FIR & PS Details", type: "date", required: true },
+      { key: "col7_firDate", label: "7. FIR / Report Date", group: "FIR & PS Details", type: "date", required: true },
       { key: "col8_firTime", label: "8. FIR Time", group: "FIR & PS Details", type: "time" },
-      { key: "col9_occurrenceDateTime", label: "9. Occurrence Date & Time", group: "FIR & PS Details", type: "datetime-local" },
+      { key: "col9_occurrenceDateTime", label: "9. Date of Offence / Range", group: "FIR & PS Details", type: "text" },
       { key: "col10_crimeHead", label: "10. Crime Head", group: "FIR & PS Details", type: "select", options: ["Narcotics (CNSA)", "Sindh Arms Act (SAA)", "Robbery / Street Crime", "Vehicle / Motorcycle Theft", "Murder / Hurt (Person)", "Property / Burglary", "Fraud / Cheque (489-F)", "Gutka / Mawa / Local Laws", "Other Offences"] },
-      { key: "col11_sectionsLaw", label: "11. Sections of Law", group: "FIR & PS Details", type: "text" },
+      { key: "col11_sectionsLaw", label: "11. Under Section", group: "FIR & PS Details", type: "text" },
       { key: "col12_placeOfOccurrence", label: "12. Place of Occurrence", group: "FIR & PS Details", type: "text" },
-      { key: "col13_wardMohalla", label: "13. Ward / Mohalla / Sector", group: "FIR & PS Details", type: "text" },
-      { key: "col14_gpsCoordinates", label: "14. GPS / Landmark", group: "FIR & PS Details", type: "text" },
-      { key: "col15_psEntryNo", label: "15. PS Daily Diary / Entry No.", group: "FIR & PS Details", type: "text" },
-      { key: "col16_complainantName", label: "16. Complainant Name", group: "Complainant & Accused", type: "text" },
+      { key: "col13_wardMohalla", label: "13. Case Pertains To", group: "FIR & PS Details", type: "text" },
+      { key: "col14_gpsCoordinates", label: "14. Crime Sub-Type 1", group: "FIR & PS Details", type: "text" },
+      { key: "col15_psEntryNo", label: "15. Crime Sub-Type 2", group: "FIR & PS Details", type: "text" },
+      { key: "col16_complainantName", label: "16. Name of Complainant", group: "Complainant & Accused", type: "text" },
       { key: "col17_complainantFather", label: "17. Complainant Father / Husband", group: "Complainant & Accused", type: "text" },
       { key: "col18_complainantCnic", label: "18. Complainant CNIC", group: "Complainant & Accused", type: "text" },
       { key: "col19_complainantContact", label: "19. Complainant Contact", group: "Complainant & Accused", type: "tel" },
       { key: "col20_complainantAddress", label: "20. Complainant Address", group: "Complainant & Accused", type: "text" },
-      { key: "col21_accusedNames", label: "21. Nominated Accused Name(s)", group: "Complainant & Accused", type: "textarea" },
+      { key: "col21_accusedNames", label: "21. Name of Accused Nominated", group: "Complainant & Accused", type: "textarea" },
       { key: "col22_accusedCnics", label: "22. Accused CNIC(s)", group: "Complainant & Accused", type: "text" },
       { key: "col23_accusedCount", label: "23. Total Nominated Accused", group: "Complainant & Accused", type: "number" },
-      { key: "col24_arrestedCount", label: "24. Accused Arrested", group: "Complainant & Accused", type: "number" },
+      { key: "col24_arrestedCount", label: "24. Accused Arrested Count", group: "Complainant & Accused", type: "number" },
       { key: "col25_abscondingCount", label: "25. Accused Absconding / PO", group: "Complainant & Accused", type: "number" },
-      { key: "col26_accusedAddress", label: "26. Accused Residence / Native Dist.", group: "Complainant & Accused", type: "text" },
+      { key: "col26_accusedAddress", label: "26. Name of Accused Arrested", group: "Complainant & Accused", type: "textarea" },
       { key: "col27_criminalHistory", label: "27. Previous Criminal Record", group: "Complainant & Accused", type: "text" },
       { key: "col28_witnessesNames", label: "28. Key Witnesses / PWs", group: "Complainant & Accused", type: "textarea" },
       { key: "col29_victimInjuryLoss", label: "29. Victim / Injury / Property Summary", group: "Complainant & Accused", type: "textarea" },
-      { key: "col30_motiveBrief", label: "30. Brief Facts / Motive", group: "Complainant & Accused", type: "textarea" },
-      { key: "col31_ioName", label: "31. Investigation Officer (I/O) Name", group: "I/O & 14-Day Clock", type: "io-input" },
+      { key: "col30_motiveBrief", label: "30. Brief Facts of Case", group: "Complainant & Accused", type: "textarea" },
+      { key: "col31_ioName", label: "31. Name of I/O", group: "I/O & 14-Day Clock", type: "io-input" },
       { key: "col32_ioRankBelt", label: "32. I/O Rank & Belt No.", group: "I/O & 14-Day Clock", type: "text" },
       { key: "col33_ioContact", label: "33. I/O Mobile / WhatsApp", group: "I/O & 14-Day Clock", type: "tel" },
       { key: "col34_ioAssignedDate", label: "34. I/O Assigned Date", group: "I/O & 14-Day Clock", type: "date" },
@@ -1328,7 +1327,7 @@
       { key: "col49_statement164Status", label: "49. Sec. 164 Magistrate Statement", group: "Investigation & Recovery", type: "text" },
       { key: "col50_mlcPostmortemRef", label: "50. MLC / Post-Mortem Report No.", group: "Investigation & Recovery", type: "text" },
       { key: "col51_mlcOpinion", label: "51. Medico-Legal / PM Opinion", group: "Investigation & Recovery", type: "text" },
-      { key: "col52_stolenPropertyDesc", label: "52. Stolen / Looted Property Details", group: "Investigation & Recovery", type: "textarea" },
+      { key: "col52_stolenPropertyDesc", label: "52. Property Stolen / Snatch / Recovered", group: "Investigation & Recovery", type: "textarea" },
       { key: "col53_stolenValuePkr", label: "53. Stolen Value (PKR)", group: "Investigation & Recovery", type: "number" },
       { key: "col54_recoveredPropertyDesc", label: "54. Recovered Property Details", group: "Investigation & Recovery", type: "textarea" },
       { key: "col55_recoveredValuePkr", label: "55. Recovered Value (PKR)", group: "Investigation & Recovery", type: "number" },
@@ -1344,14 +1343,14 @@
       { key: "col65_deficienciesNoted", label: "65. Objections / Deficiencies Noted", group: "SP Scrutiny & Approval", type: "textarea" },
       { key: "col66_complianceDate", label: "66. Compliance / Rectification Date", group: "SP Scrutiny & Approval", type: "date" },
       { key: "col67_dspEndorsement", label: "67. DSP / SDPO Endorsement", group: "SP Scrutiny & Approval", type: "text" },
-      { key: "col68_spApprovalStatus", label: "68. SP Investigation Approval Status", group: "SP Scrutiny & Approval", type: "select", options: ["Pending Scrutiny", "Approved for Challan", "Returned for Further Inv.", "Approved 'A' Class", "Approved 'B' Class", "Approved 'C' Class"] },
+      { key: "col68_spApprovalStatus", label: "68. Status of Case (Excel)", group: "SP Scrutiny & Approval", type: "text" },
       { key: "col69_spApprovalDate", label: "69. SP Approval Date", group: "SP Scrutiny & Approval", type: "date" },
       { key: "col70_prosecutorRemarks", label: "70. District Prosecutor Remarks", group: "SP Scrutiny & Approval", type: "text" },
       { key: "col71_courtName", label: "71. Competent Court Name", group: "Court, Challan & Disposal", type: "text" },
       { key: "col72_courtCaseNo", label: "72. Court Sessions / Case No.", group: "Court, Challan & Disposal", type: "text" },
       { key: "col73_challanType", label: "73. Challan / Final Report Type", group: "Court, Challan & Disposal", type: "select", options: ["Not Yet Submitted", "Challan (173 CrPC)", "Interim Challan", "Supplementary Challan", "'A' Class (Untraced)", "'B' Class (False)", "'C' Class (Non-Cognizable / Mistake)", "Discharge / 63 CrPC"] },
-      { key: "col74_challanSubmissionDate", label: "74. Challan Submission Date", group: "Court, Challan & Disposal", type: "date" },
-      { key: "col75_courtSubmissionDate", label: "75. Court Filing Date", group: "Court, Challan & Disposal", type: "date" },
+      { key: "col74_challanSubmissionDate", label: "74. FRT Flag / Date", group: "Court, Challan & Disposal", type: "text" },
+      { key: "col75_courtSubmissionDate", label: "75. Charge Sheet Flag / Date", group: "Court, Challan & Disposal", type: "text" },
       { key: "col76_prosecutionOfficer", label: "76. Court Pairvi / Legal Officer", group: "Court, Challan & Disposal", type: "text" },
       { key: "col77_lastHearingDate", label: "77. Last Court Hearing Date", group: "Court, Challan & Disposal", type: "date" },
       { key: "col78_nextHearingDate", label: "78. Next Court Hearing Date", group: "Court, Challan & Disposal", type: "date" },
@@ -1460,21 +1459,73 @@
       setTimeout(() => { el.style.opacity = "0"; el.style.transition = "opacity 0.25s"; setTimeout(() => el.remove(), 260); }, 3400);
     }
 
+    function normalizePoliceStationName(raw) {
+      const s = String(raw || "").trim().replace(/\s+/g, " ");
+      if (!s) return "";
+      const low = s.toLowerCase();
+      if (low === "ittehad town") return "Ittehad Town";
+      if (low === "site a" || low === "site-a") return "SITE A";
+      if (low === "site b" || low === "site-b") return "SITE B";
+      if (low === "maripur" || low === "mauripur") return "Maripur";
+      const match = POLICE_STATIONS.find((p) => p.name.toLowerCase() === low);
+      return match ? match.name : s;
+    }
+
+    function normalizePertainsTo(raw) {
+      const s = String(raw || "").trim().replace(/\s+/g, " ");
+      if (!s) return "";
+      const low = s.toLowerCase();
+      if (low.startsWith("k-el") || low.startsWith("kelectric") || low.startsWith("k-electric")) {
+        return "K-Electric";
+      }
+      return s;
+    }
+
+    function mapExcelStatusToHead(rawStatus) {
+      const st = String(rawStatus || "").trim().toLowerCase();
+      if (!st) return "";
+      if (st.includes("challan") || st.includes("charge sheet")) return "Challan";
+      if (st === "a" || st.includes("a class")) return "A Class";
+      if (st === "b" || st.includes("b class")) return "B Class";
+      if (st === "c" || st.includes("c class")) return "C Class";
+      if (st.includes("p/io") || st === "pio" || st.includes("pending")) return "P/IO";
+      return String(rawStatus || "").trim();
+    }
+
     function parseLocalDate(dateStr) {
       if (!dateStr) return null;
-      const clean = String(dateStr).trim().slice(0, 10);
+      if (typeof dateStr === "number" && Number.isFinite(dateStr)) {
+        const excelEpoch = new Date(Date.UTC(1899, 11, 30));
+        const dt = new Date(excelEpoch.getTime() + dateStr * 86400000);
+        if (!Number.isNaN(dt.getTime())) {
+          return new Date(dt.getUTCFullYear(), dt.getUTCMonth(), dt.getUTCDate(), 0, 0, 0, 0);
+        }
+      }
+      let clean = String(dateStr).trim();
+      // Handle date ranges such as "22.12.2025 To 31.12.2025" by extracting start date
+      const rangeMatch = clean.match(/^(\d{1,2}[.\-\/]\d{1,2}[.\-\/]\d{2,4})\s*(?:to|\-|–|—)\s*/i);
+      if (rangeMatch) clean = rangeMatch[1];
+
       let y, m, d;
-      if (/^\d{4}-\d{1,2}-\d{1,2}$/.test(clean)) {
-        [y, m, d] = clean.split("-").map(Number);
-      } else if (/^\d{1,2}[\/\-]\d{1,2}[\/\-]\d{4}$/.test(clean)) {
-        [d, m, y] = clean.split(/[\/\-]/).map(Number);
+      if (/^\d{4}-\d{1,2}-\d{1,2}/.test(clean)) {
+        [y, m, d] = clean.slice(0, 10).split("-").map(Number);
+      } else if (/^\d{1,2}[.\-\/]\d{1,2}[.\-\/]\d{2,4}$/.test(clean)) {
+        const parts = clean.split(/[.\-\/]/).map(Number);
+        d = parts[0];
+        m = parts[1];
+        y = parts[2] < 100 ? (parts[2] >= 70 ? 1900 + parts[2] : 2000 + parts[2]) : parts[2];
       } else {
-        const dt = new Date(dateStr);
+        const dt = new Date(clean);
         if (Number.isNaN(dt.getTime())) return null;
         return new Date(dt.getFullYear(), dt.getMonth(), dt.getDate(), 0, 0, 0, 0);
       }
       if (!y || !m || !d) return null;
       return new Date(y, m - 1, d, 0, 0, 0, 0);
+    }
+
+    function normalizeDateField(val) {
+      const dt = parseLocalDate(val);
+      return dt ? formatDateISO(dt) : String(val || "").trim();
     }
 
     function formatDateISO(dt) {
@@ -1507,11 +1558,23 @@
 
       const challanCutDateStr = (
         c.col80_challanCutDate ||
-        c.col74_challanSubmissionDate ||
         c.challanDate ||
         ""
       ).trim();
-      const hasChallanDate = Boolean(challanCutDateStr);
+
+      const statusRaw = String(c.col68_spApprovalStatus || c.statusOfCase || "").trim().toLowerCase();
+      const dispCatRaw = String(c.col81_disposalCategory || "").trim().toLowerCase();
+      const frtFlag = String(c.col74_challanSubmissionDate || "").trim().toLowerCase();
+      const chargeSheetFlag = String(c.col75_courtSubmissionDate || "").trim().toLowerCase();
+
+      const hasDisposedStatus =
+        Boolean(challanCutDateStr) ||
+        ["challan", "a class", "b class", "c class", "charge sheet", "frt", "disposed", "convicted", "acquitted", "cancelled"].some((k) => statusRaw.includes(k)) ||
+        ["challan submitted", "convicted", "acquitted", "compounded", "cancelled"].some((k) => dispCatRaw.includes(k)) ||
+        frtFlag === "x" ||
+        frtFlag === "yes" ||
+        chargeSheetFlag === "x" ||
+        chargeSheetFlag === "yes";
 
       const isOtherDistrict = Boolean(
         (c.col41_otherDistrictFlag && c.col41_otherDistrictFlag.toLowerCase().startsWith("yes")) ||
@@ -1522,9 +1585,10 @@
       let label = `UNDER TIME (${daysElapsed}/14d from FIR)`;
       let badgeClass = "bg-emerald-100 text-emerald-800 border border-emerald-300";
 
-      if (hasChallanDate) {
+      if (hasDisposedStatus) {
         statusCode = "DISPOSED";
-        label = `DISPOSED (Challan: ${challanCutDateStr})`;
+        const dispLabel = c.col68_spApprovalStatus || (challanCutDateStr ? `Challan: ${challanCutDateStr}` : "Disposed");
+        label = `DISPOSED (${dispLabel})`;
         badgeClass = "bg-sky-100 text-[#023e8a] border border-sky-300";
       } else if (isOtherDistrict) {
         statusCode = "OTHER_DISTRICT";
@@ -1540,15 +1604,15 @@
         badgeClass = "bg-emerald-100 text-emerald-800 border border-emerald-300";
       }
 
-      const isPending = !hasChallanDate && !isOtherDistrict;
-      const isOverdue = !hasChallanDate && !isOtherDistrict && daysElapsed >= 15;
-      const isUnderTime = !hasChallanDate && !isOtherDistrict && daysElapsed <= 14;
-      const isDisposed = hasChallanDate;
+      const isPending = !hasDisposedStatus && !isOtherDistrict;
+      const isOverdue = !hasDisposedStatus && !isOtherDistrict && daysElapsed >= 15;
+      const isUnderTime = !hasDisposedStatus && !isOtherDistrict && daysElapsed <= 14;
+      const isDisposed = hasDisposedStatus;
 
       return {
         daysElapsed,
         day14LimitStr,
-        hasChallanDate,
+        hasChallanDate: hasDisposedStatus,
         challanCutDateStr,
         isOtherDistrict,
         isPending,
@@ -1972,7 +2036,7 @@
         if (f.io && !(c.col31_ioName || "").toLowerCase().includes(f.io.trim().toLowerCase())) return false;
         if (f.accused) {
           const q = f.accused.trim().toLowerCase();
-          const hay = `${c.col21_accusedNames || ""} ${c.col22_accusedCnics || ""} ${c.col26_accusedAddress || ""}`.toLowerCase();
+          const hay = `${c.col21_accusedNames || ""} ${c.col26_accusedAddress || ""} ${c.col22_accusedCnics || ""}`.toLowerCase();
           if (!hay.includes(q)) return false;
         }
         if (f.complainant) {
@@ -2258,7 +2322,7 @@
         absconding += Number(c.col25_abscondingCount || 0);
         stolenVal += Number(c.col53_stolenValuePkr || 0);
         recVal += Number(c.col55_recoveredValuePkr || 0);
-        if ((c.col57_narcoticsTypeQty || "").trim() || (c.col58_weaponArmDetails || "").trim() || (c.col56_vehicleEngineChassis || "").trim()) {
+        if ((c.col57_narcoticsTypeQty || "").trim() || (c.col58_weaponArmDetails || "").trim() || (c.col56_vehicleEngineChassis || "").trim() || (c.col52_stolenPropertyDesc || "").trim()) {
           seizures += 1;
         }
       });
@@ -2326,7 +2390,7 @@
                 </tr>
               `;
             }).join("")
-          : `<tr><td colspan="5" class="p-4 text-center text-slate-400">No overdue cases (15th+ day from FIR without Challan Date).</td></tr>`;
+          : `<tr><td colspan="5" class="p-4 text-center text-slate-400">No overdue cases (15th+ day from FIR without disposal).</td></tr>`;
       }
 
       const courtRows = rows.filter((c) => (c.col71_courtName || "").trim() || (c.col78_nextHearingDate || "").trim() || evaluateCaseStatus(c).isDisposed);
@@ -2337,12 +2401,12 @@
               <tr class="cursor-pointer hover:bg-sky-50" onclick="openEditCaseModal('${escapeHtml(c.id)}')">
                 <td class="p-2 font-bold text-[#023e8a] tabular-nums">${escapeHtml(c.col5_firNo || "-")}</td>
                 <td class="p-2">${escapeHtml(c.col71_courtName || "-")} ${c.col72_courtCaseNo ? `(${escapeHtml(c.col72_courtCaseNo)})` : ""}</td>
-                <td class="p-2 font-semibold">${escapeHtml(c.col79_trialStage || c.col73_challanType || "-")}</td>
+                <td class="p-2 font-semibold">${escapeHtml(c.col68_spApprovalStatus || c.col79_trialStage || c.col73_challanType || "-")}</td>
                 <td class="p-2 tabular-nums">${escapeHtml(c.col78_nextHearingDate || "-")}</td>
                 <td class="p-2">${escapeHtml(c.col31_ioName || "-")}</td>
               </tr>
             `).join("")
-          : `<tr><td colspan="5" class="p-4 text-center text-slate-400">No court hearings or challaned cases logged for ${state.activeYear}.</td></tr>`;
+          : `<tr><td colspan="5" class="p-4 text-center text-slate-400">No court hearings or disposed cases logged for ${state.activeYear}.</td></tr>`;
       }
     }
 
@@ -2558,7 +2622,7 @@
                 return `
                   <div class="bg-slate-50 border border-slate-200 rounded-xl p-3">
                     <label class="block text-xs font-bold text-slate-500 mb-1">${escapeHtml(col.label)}</label>
-                    <div id="preview-${col.key}" class="text-xs font-extrabold text-[#023e8a] pt-1">Auto-calculated from FIR Date &amp; Challan Date</div>
+                    <div id="preview-${col.key}" class="text-xs font-extrabold text-[#023e8a] pt-1">Auto-calculated from FIR Date &amp; Disposal Status</div>
                   </div>
                 `;
               }
@@ -2620,7 +2684,7 @@
 
       const firDateFld = document.getElementById("fld-col7_firDate");
       const challanDateFld = document.getElementById("fld-col80_challanCutDate");
-      const challanSubFld = document.getElementById("fld-col74_challanSubmissionDate");
+      const statusFld = document.getElementById("fld-col68_spApprovalStatus");
       const syncLiveClock = () => {
         const snapshot = readEditorFormValues();
         const st = evaluateCaseStatus(snapshot);
@@ -2635,7 +2699,7 @@
         if (challanEl) {
           if (st.hasChallanDate) {
             challanEl.classList.remove("hidden");
-            challanEl.textContent = `Challan Date: ${st.challanCutDateStr} -> Disposed`;
+            challanEl.textContent = `Disposed (${snapshot.col68_spApprovalStatus || st.challanCutDateStr})`;
           } else {
             challanEl.classList.add("hidden");
           }
@@ -2649,7 +2713,7 @@
       };
       if (firDateFld) firDateFld.addEventListener("change", syncLiveClock);
       if (challanDateFld) challanDateFld.addEventListener("change", syncLiveClock);
-      if (challanSubFld) challanSubFld.addEventListener("change", syncLiveClock);
+      if (statusFld) statusFld.addEventListener("input", syncLiveClock);
       syncLiveClock();
     }
 
@@ -2690,7 +2754,7 @@
         col31_ioName: state.userRole?.role === "IO_PS" ? (state.user?.email || "").split("@")[0] : "",
         col37_spInvName: "SP Investigation Keamari",
         col41_otherDistrictFlag: "No (District Keamari)",
-        col68_spApprovalStatus: "Pending Scrutiny",
+        col68_spApprovalStatus: "P/IO",
         col73_challanType: "Not Yet Submitted",
         col81_disposalCategory: "Under Investigation"
       };
@@ -2749,6 +2813,8 @@
         id,
         registerYear: recordYear,
         col6_firYear: recordYear,
+        col3_policeStation: normalizePoliceStationName(vals.col3_policeStation),
+        col13_wardMohalla: normalizePertainsTo(vals.col13_wardMohalla),
         col87_lastUpdatedBy: actor,
         col88_lastUpdatedAt: nowIso
       };
@@ -2770,7 +2836,7 @@
           const info = evaluateCaseStatus(c);
           return `${i + 1}. FIR #${c.col5_firNo || "-"} (${c.col3_policeStation || "-"}) | FIR Date: ${c.col7_firDate || "-"} | Day ${info.daysElapsed} (+${Math.max(1, info.daysElapsed - 14)}d overdue) | I/O: ${c.col31_ioName || "-"}`;
         });
-        return `*PSRMS — OVERDUE INVESTIGATION ALERT (15TH+ DAY FROM FIR)*\nDistrict Keamari (South Zone, Karachi) • Year: ${yr}\nGenerated: ${nowStr}\nTotal Overdue (No Challan): *${ovList.length}*\n\n${lines.join("\n") || "No overdue cases."}`;
+        return `*PSRMS — OVERDUE INVESTIGATION ALERT (15TH+ DAY FROM FIR)*\nDistrict Keamari (South Zone, Karachi) • Year: ${yr}\nGenerated: ${nowStr}\nTotal Overdue (Undisposed): *${ovList.length}*\n\n${lines.join("\n") || "No overdue cases."}`;
       }
 
       if (mode === "FILTERED") {
@@ -2788,8 +2854,8 @@
         `• Total Cases Registered: *${st.total}*\n` +
         `• Under Time (≤ 14d from FIR): *${st.underTime}*\n` +
         `• Overdue (15th+ Day from FIR): *${st.overdue}*\n` +
-        `• Pending (No Challan Date): *${st.pending}*\n` +
-        `• Disposed (Challan Cut): *${st.disposed}*\n` +
+        `• Pending (P/IO / Undisposed): *${st.pending}*\n` +
+        `• Disposed (Challan / A/B/C / FRT): *${st.disposed}*\n` +
         `• Other District: *${st.otherDist}*`;
     }
 
@@ -2821,7 +2887,7 @@
       const c = state.cases.find((x) => x.id === id);
       if (!c) return;
       const info = evaluateCaseStatus(c);
-      const msg = `*PSRMS FIR UPDATE — DISTRICT KEAMARI*\n• FIR No.: *${c.col5_firNo || "-"}* (Date: ${c.col7_firDate || "-"})\n• Police Station: *${c.col3_policeStation || "-"}*\n• Crime Head / Sec.: ${c.col10_crimeHead || "-"} (${c.col11_sectionsLaw || "-"})\n• Accused / Arrested: ${c.col21_accusedNames || "-"} (Arrested: ${c.col24_arrestedCount || 0})\n• I/O: *${c.col31_ioName || "-"}*\n• 14d / Disposal Status: *${info.label}*\n• Stage / Remarks: ${c.col79_trialStage || c.col90_remarks || "-"}`;
+      const msg = `*PSRMS FIR UPDATE — DISTRICT KEAMARI*\n• FIR No.: *${c.col5_firNo || "-"}* (Date: ${c.col7_firDate || "-"})\n• Police Station: *${c.col3_policeStation || "-"}*\n• Crime Head / Sec.: ${c.col10_crimeHead || "-"} (${c.col11_sectionsLaw || "-"})\n• Accused / Arrested: ${c.col21_accusedNames || "-"} (Arrested: ${c.col24_arrestedCount || 0})\n• I/O: *${c.col31_ioName || "-"}*\n• 14d / Disposal Status: *${info.label}*\n• Stage / Remarks: ${c.col68_spApprovalStatus || c.col79_trialStage || c.col90_remarks || "-"}`;
       const ta = document.getElementById("whatsapp-message-textarea");
       if (ta) ta.value = msg;
       const modal = document.getElementById("whatsapp-share-modal");
@@ -3016,14 +3082,14 @@
     };
 
     window.downloadImportTemplateCSV = function () {
-      const sampleHeaders = ["col5_firNo", "col7_firDate", "col3_policeStation", "col2_subDivision", "col10_crimeHead", "col11_sectionsLaw", "col16_complainantName", "col21_accusedNames", "col31_ioName", "col80_challanCutDate", "col90_remarks"];
-      const sampleRow = ["101/2026", formatDateISO(new Date()), "Jackson", "Keamari Sub-Division", "Narcotics (CNSA)", "9(c) CNSA", "Muhammad Ali", "Tariq Mehmood", "SI Arshad", "", "Under investigation"];
+      const sampleHeaders = ["PS", "FIR NO.", "UNDER SECTION", "DATE OF REPORT", "DATE OF OFFENCE", "NAME OF COMPLAINANT", "NAME OF ACCUSED NOMINATED", "NAME OF ACCUSED ARRESTED", "PROPERTY STOLEN/SNATCH/RECOVERD", "BRIEF FACTS OF CASE", "NAME OF I/O", "Status of Case", "FRT", "Charge Sheet", "Case pertains to"];
+      const sampleRow = ["Ittehad Town", "101/2026", "392/34 PPC", "05.12.2026", "04.12.2026", "Muhammad Ali", "Tariq Mehmood", "Tariq Mehmood", "Mobile Phone Snatched", "Street robbery reported", "SI Arshad", "P/IO", "", "", "K-Electric"];
       const csv = "\uFEFF" + [sampleHeaders.join(","), sampleRow.map(csvEscape).join(",")].join("\r\n");
       const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = "PSRMS_FIR_Import_Template.csv";
+      a.download = "PSRMS_55Col_FIR_Import_Template.csv";
       a.click();
       URL.revokeObjectURL(url);
     };
@@ -3033,37 +3099,125 @@
         registerYear: Number(state.activeYear),
         col6_firYear: Number(state.activeYear),
         col41_otherDistrictFlag: "No (District Keamari)",
-        col68_spApprovalStatus: "Pending Scrutiny",
+        col68_spApprovalStatus: "P/IO",
         col73_challanType: "Not Yet Submitted",
         col81_disposalCategory: "Under Investigation"
       };
+
       const aliasMap = {
-        firno: "col5_firNo", fir_no: "col5_firNo", "fir number": "col5_firNo", col5_firno: "col5_firNo",
-        firdate: "col7_firDate", fir_date: "col7_firDate", "fir date": "col7_firDate", col7_firdate: "col7_firDate",
-        ps: "col3_policeStation", policestation: "col3_policeStation", "police station": "col3_policeStation", col3_policestation: "col3_policeStation",
-        subdivision: "col2_subDivision", "sub-division": "col2_subDivision", col2_subdivision: "col2_subDivision",
-        crimehead: "col10_crimeHead", "crime head": "col10_crimeHead", col10_crimehead: "col10_crimeHead",
-        sections: "col11_sectionsLaw", section: "col11_sectionsLaw", col11_sectionslaw: "col11_sectionsLaw",
-        complainant: "col16_complainantName", complainantname: "col16_complainantName", col16_complainantname: "col16_complainantName",
-        accused: "col21_accusedNames", accusedname: "col21_accusedNames", col21_accusednames: "col21_accusedNames",
-        io: "col31_ioName", ioname: "col31_ioName", "i/o": "col31_ioName", col31_ioname: "col31_ioName",
-        challandate: "col80_challanCutDate", challan_date: "col80_challanCutDate", col80_challancutdate: "col80_challanCutDate",
-        remarks: "col90_remarks", col90_remarks: "col90_remarks"
+        ps: "col3_policeStation",
+        policestation: "col3_policeStation",
+        "police station": "col3_policeStation",
+        col3_policestation: "col3_policeStation",
+        subdivision: "col2_subDivision",
+        "sub-division": "col2_subDivision",
+        col2_subdivision: "col2_subDivision",
+        firno: "col5_firNo",
+        "fir no": "col5_firNo",
+        "fir no.": "col5_firNo",
+        "fir number": "col5_firNo",
+        col5_firno: "col5_firNo",
+        "under section": "col11_sectionsLaw",
+        undersection: "col11_sectionsLaw",
+        sections: "col11_sectionsLaw",
+        section: "col11_sectionsLaw",
+        col11_sectionslaw: "col11_sectionsLaw",
+        "date of report": "col7_firDate",
+        dateofreport: "col7_firDate",
+        firdate: "col7_firDate",
+        "fir date": "col7_firDate",
+        col7_firdate: "col7_firDate",
+        "date of offence": "col9_occurrenceDateTime",
+        dateofoffence: "col9_occurrenceDateTime",
+        "case pertains to": "col13_wardMohalla",
+        casepertainsto: "col13_wardMohalla",
+        "unnamed: 1": "col14_gpsCoordinates",
+        unnamed_1: "col14_gpsCoordinates",
+        "unnamed: 2": "col15_psEntryNo",
+        unnamed_2: "col15_psEntryNo",
+        "name of complainant": "col16_complainantName",
+        nameofcomplainant: "col16_complainantName",
+        complainant: "col16_complainantName",
+        col16_complainantname: "col16_complainantName",
+        "name of accused nominated": "col21_accusedNames",
+        nameofaccusednominated: "col21_accusedNames",
+        accused: "col21_accusedNames",
+        col21_accusednames: "col21_accusedNames",
+        "name of accused arrested": "col26_accusedAddress",
+        nameofaccusedarrested: "col26_accusedAddress",
+        "property stolen/snatch/recoverd": "col52_stolenPropertyDesc",
+        "property stolen/snatch/recovered": "col52_stolenPropertyDesc",
+        propertystolensnatchrecoverd: "col52_stolenPropertyDesc",
+        "brief facts of case": "col30_motiveBrief",
+        brieffactsofcase: "col30_motiveBrief",
+        "name of i/o": "col31_ioName",
+        nameofio: "col31_ioName",
+        io: "col31_ioName",
+        "i/o": "col31_ioName",
+        col31_ioname: "col31_ioName",
+        "status of case": "col68_spApprovalStatus",
+        statusofcase: "col68_spApprovalStatus",
+        frt: "col74_challanSubmissionDate",
+        "charge sheet": "col75_courtSubmissionDate",
+        chargesheet: "col75_courtSubmissionDate",
+        challandate: "col80_challanCutDate",
+        "challan date": "col80_challanCutDate",
+        col80_challancutdate: "col80_challanCutDate",
+        remarks: "col90_remarks",
+        col90_remarks: "col90_remarks"
       };
 
       Object.entries(rawRow || {}).forEach(([k, v]) => {
-        const cleanK = String(k || "").trim().toLowerCase();
+        const cleanK = String(k || "").trim().toLowerCase().replace(/\s+/g, " ");
         const directCol = COLUMNS_90.find((c) => c.key.toLowerCase() === cleanK || c.label.toLowerCase() === cleanK);
         const targetKey = directCol ? directCol.key : aliasMap[cleanK];
         if (targetKey) rec[targetKey] = v === null || v === undefined ? "" : String(v).trim();
       });
 
-      if ((rec.col80_challanCutDate || "").trim()) {
-        rec.col81_disposalCategory = "Challan Submitted";
-        if (!rec.col73_challanType || rec.col73_challanType === "Not Yet Submitted") {
-          rec.col73_challanType = "Challan (173 CrPC)";
+      rec.col3_policeStation = normalizePoliceStationName(rec.col3_policeStation);
+      rec.col13_wardMohalla = normalizePertainsTo(rec.col13_wardMohalla);
+      if (rec.col3_policeStation && !rec.col2_subDivision) {
+        const foundPs = POLICE_STATIONS.find((p) => p.name === rec.col3_policeStation);
+        if (foundPs) rec.col2_subDivision = foundPs.subDiv;
+      }
+
+      if (rec.col7_firDate) {
+        const isoDate = normalizeDateField(rec.col7_firDate);
+        if (/^\d{4}-\d{2}-\d{2}$/.test(isoDate)) {
+          rec.col7_firDate = isoDate;
+          const yrNum = Number(isoDate.slice(0, 4));
+          if (yrNum >= 2000 && yrNum <= 2100) {
+            rec.registerYear = yrNum;
+            rec.col6_firYear = yrNum;
+          }
         }
       }
+
+      if (rec.col80_challanCutDate) {
+        const isoChallan = normalizeDateField(rec.col80_challanCutDate);
+        if (/^\d{4}-\d{2}-\d{2}$/.test(isoChallan)) rec.col80_challanCutDate = isoChallan;
+      }
+
+      const mappedStatus = mapExcelStatusToHead(rec.col68_spApprovalStatus);
+      if (mappedStatus) rec.col68_spApprovalStatus = mappedStatus;
+
+      const frtVal = String(rec.col74_challanSubmissionDate || "").trim().toLowerCase();
+      const csVal = String(rec.col75_courtSubmissionDate || "").trim().toLowerCase();
+
+      if (rec.col68_spApprovalStatus === "Challan" || csVal === "x" || csVal === "yes" || Boolean((rec.col80_challanCutDate || "").trim())) {
+        rec.col81_disposalCategory = "Challan Submitted";
+        rec.col73_challanType = "Challan (173 CrPC)";
+      } else if (["a class", "b class", "c class"].includes(rec.col68_spApprovalStatus.toLowerCase()) || frtVal === "x" || frtVal === "yes") {
+        rec.col81_disposalCategory = "Cancelled / 'A'/'B'/'C' Class";
+        if (rec.col68_spApprovalStatus === "A Class") rec.col73_challanType = "'A' Class (Untraced)";
+        else if (rec.col68_spApprovalStatus === "B Class") rec.col73_challanType = "'B' Class (False)";
+        else if (rec.col68_spApprovalStatus === "C Class") rec.col73_challanType = "'C' Class (Non-Cognizable / Mistake)";
+        else rec.col73_challanType = "'A' Class (Untraced)";
+      } else {
+        rec.col81_disposalCategory = "Under Investigation";
+        if (!rec.col68_spApprovalStatus) rec.col68_spApprovalStatus = "P/IO";
+      }
+
       return rec;
     }
 
@@ -3073,11 +3227,11 @@
       try {
         const buf = await file.arrayBuffer();
         const wb = XLSX.read(buf, { type: "array" });
-        const firstSheet = wb.SheetNames[0];
-        const jsonRows = XLSX.utils.sheet_to_json(wb.Sheets[firstSheet], { defval: "" });
-        parsedImportRows = jsonRows.map(mapRawRowToCase).filter((r) => (r.col5_firNo || "").trim() || (r.col7_firDate || "").trim());
+        const targetSheetName = wb.SheetNames.find((n) => n.trim().toLowerCase() === "main crime") || wb.SheetNames[0];
+        const jsonRows = XLSX.utils.sheet_to_json(wb.Sheets[targetSheetName], { defval: "" });
+        parsedImportRows = jsonRows.map(mapRawRowToCase).filter((r) => (r.col5_firNo || "").trim() || (r.col7_firDate || "").trim() || (r.col31_ioName || "").trim());
 
-        document.getElementById("import-filename-label").textContent = file.name;
+        document.getElementById("import-filename-label").textContent = `${file.name} (${targetSheetName})`;
         document.getElementById("import-parsed-count").textContent = String(parsedImportRows.length);
         document.getElementById("import-preview-area")?.classList.remove("hidden");
         document.getElementById("confirm-bulk-import-btn").disabled = parsedImportRows.length === 0;
@@ -3085,10 +3239,10 @@
         const thead = document.getElementById("import-preview-thead");
         const tbody = document.getElementById("import-preview-tbody");
         if (thead && tbody) {
-          thead.innerHTML = `<tr><th class="p-2">#</th><th class="p-2">FIR No.</th><th class="p-2">FIR Date</th><th class="p-2">PS</th><th class="p-2">I/O</th><th class="p-2">Challan Date</th><th class="p-2">Computed Status</th></tr>`;
+          thead.innerHTML = `<tr><th class="p-2">#</th><th class="p-2">FIR No.</th><th class="p-2">Report Date</th><th class="p-2">PS</th><th class="p-2">I/O</th><th class="p-2">Excel Status</th><th class="p-2">Computed Status</th></tr>`;
           tbody.innerHTML = parsedImportRows.slice(0, 25).map((r, i) => {
             const st = evaluateCaseStatus(r);
-            return `<tr><td class="p-2">${i + 1}</td><td class="p-2 font-bold">${escapeHtml(r.col5_firNo || "-")}</td><td class="p-2 tabular-nums">${escapeHtml(r.col7_firDate || "-")}</td><td class="p-2">${escapeHtml(r.col3_policeStation || "-")}</td><td class="p-2">${escapeHtml(r.col31_ioName || "-")}</td><td class="p-2 tabular-nums">${escapeHtml(r.col80_challanCutDate || "-")}</td><td class="p-2"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${st.badgeClass}">${escapeHtml(st.label)}</span></td></tr>`;
+            return `<tr><td class="p-2">${i + 1}</td><td class="p-2 font-bold">${escapeHtml(r.col5_firNo || "-")}</td><td class="p-2 tabular-nums">${escapeHtml(r.col7_firDate || "-")}</td><td class="p-2">${escapeHtml(r.col3_policeStation || "-")}</td><td class="p-2">${escapeHtml(r.col31_ioName || "-")}</td><td class="p-2 font-semibold">${escapeHtml(r.col68_spApprovalStatus || "-")}</td><td class="p-2"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${st.badgeClass}">${escapeHtml(st.label)}</span></td></tr>`;
           }).join("");
         }
       } catch (err) {
@@ -3119,9 +3273,11 @@
 
       if (state.db) {
         try {
-          const batch = writeBatch(state.db);
-          created.forEach((rec) => batch.set(doc(state.db, "crime_register_cases", rec.id), rec, { merge: true }));
-          await batch.commit();
+          for (let i = 0; i < created.length; i += 400) {
+            const batch = writeBatch(state.db);
+            created.slice(i, i + 400).forEach((rec) => batch.set(doc(state.db, "crime_register_cases", rec.id), rec, { merge: true }));
+            await batch.commit();
+          }
         } catch (err) {
           console.warn("Firestore batch import warning:", err);
         }
