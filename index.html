@@ -1156,7 +1156,7 @@
               <div class="flex items-center gap-2 text-xs">
                 <button type="button" onclick="setPrintPreset('MEETING_BRIEF')" class="text-[#0077b6] font-bold hover:underline">Meeting Brief Preset</button>
                 <span>•</span>
-                <button type="button" onclick="setPrintPreset('ALL_55')" class="text-[#0077b6] font-bold hover:underline">All 55 Excel Columns</button>
+                <button type="button" onclick="setPrintPreset('ALL_90')" class="text-[#0077b6] font-bold hover:underline">All 90 Columns</button>
               </div>
             </div>
             <div id="print-columns-checklist" class="grid grid-cols-2 sm:grid-cols-3 gap-2 max-h-52 overflow-y-auto bg-slate-50 border border-slate-200 rounded-xl p-3 text-xs"></div>
@@ -1275,77 +1275,6 @@
       { name: "Docks", subDiv: "Keamari Sub-Division" }
     ];
 
-    // Manual Crime Register layout (exact 55-column sequence from the uploaded Main Crime sheet).
-    const MANUAL_REGISTER_HEADERS = [
-      "S #", "Crime Head", "Crime Sub-Head", "PS", "FIR NO.", "Case pertains to", "UNDER SECTION",
-      "DATE OF OFFENCE", "TIME OF OFFENCE", "DATE OF REPORT", "TIME OF REPORT", "Status of Case",
-      "PLACE OF OFFENCE", "NAME OF COMPLAINANT", "ADDRESS", "CELL NO.", "NAME OF ACCUSED NOMINATED",
-      "No OF ACCUSED NOMINATED", "NAME OF ACCUSED INVOLVED (UNKNOWN)", "No OF UNKNOWN ACCUSED",
-      "IF ARRESTED MARK \"X\"", "NAME OF ACCUSED ARRESTED", "No OF ACCUSED ARRESTED", "No OF ACCUSED IN JAIL",
-      "No OF ACCUSED ON BAIL", "No OF ACCUSED Released", "ACCUSED KILLED", "NO. OF ACCUSED KILLED",
-      "ACCUSED ARRESTED BY", "GENDER OF DECEASED", "NAME OF DECEASED", "NO. OF DECEASED (Male)",
-      "NO. OF DECEASED (Female)", "NAME OF INJURED", "NO. OF INJURED", "Victim Gender", "Victim Status",
-      "Victim Age", "NAME OF VICTIM / ABDUCTED", "PROPERTY STOLEN", "PROPERTY SNATCH",
-      "RANSOM / EXTORTION DEMANDED", "RANSOM / EXTORTION PAID", "PROPERTY RECOVERD WITH ACCUSED",
-      "BRIEF FACTS OF CASE", "NAME OF I/O", "IF FRT IS \"A\" CLASS PUT \"X\"",
-      "IF FRT IS \"B\" CLASS PUT \"X\"", "IF FRT IS \"C\" CLASS PUT \"X\"",
-      "IF CHARGE SHEET ISSUED PUT \"X\"", "ACCUSED NOT SENT FOR TRIAL CHARGE SHEET COLUMN NO.2 (512 Cr.P.C ONLY)",
-      "No OF ACCUSED NOT SENT FOR TRIAL (512 Cr.P.C)", "No OF ACCUSED IN COLUMN NO.02",
-      "SENT FOR TRIAL ON BAIL CHARGE SHEET COLUM NO.4", "No. of ON BAIL CHARGE SHEET COLUM NO.4"
-    ];
-
-    function manualCell(c, index) {
-      const raw = Array.isArray(c.manualExcel) ? c.manualExcel[index] : "";
-      if (raw !== undefined && raw !== null && String(raw).trim() !== "") return String(raw);
-      const fallback = [c.col1_srNo, c.manualCrimeHead || c.col10_crimeHead, c.manualCrimeSubHead || c.col15_psEntryNo, c.col3_policeStation, c.col5_firNo,
-        c.col13_wardMohalla, c.col11_sectionsLaw, c.manualOffenceDate || c.col9_occurrenceDateTime, c.manualOffenceTime || c.col8_firTime, c.col7_firDate,
-        c.manualReportTime || c.col8_firTime, c.col68_spApprovalStatus, c.col12_placeOfOccurrence, c.col16_complainantName,
-        c.col20_complainantAddress, c.col19_complainantContact, c.col21_accusedNames, c.col23_accusedCount,
-        c.manualUnknownAccused, c.manualUnknownCount, c.manualArrestedMark, c.col26_accusedAddress,
-        c.col24_arrestedCount, c.manualInJailCount, c.manualOnBailCount, c.manualReleasedCount,
-        c.manualAccusedKilled, c.manualAccusedKilledCount, c.manualArrestedBy, c.manualDeceasedGender,
-        c.manualDeceasedNames, c.manualDeceasedMale, c.manualDeceasedFemale, c.manualInjuredNames,
-        c.manualInjuredCount, c.manualVictimGender, c.manualVictimStatus, c.manualVictimAge,
-        c.manualVictimNames, c.manualPropertyStolen, c.manualPropertySnatched, c.manualRansomDemanded,
-        c.manualRansomPaid, c.col54_recoveredPropertyDesc, c.col30_motiveBrief, c.col31_ioName,
-        c.manualFRT_A, c.manualFRT_B, c.manualFRT_C, c.manualChargeSheet, c.manual512Flag,
-        c.manual512Count, c.manualColumn2Count, c.manualColumn4Flag, c.manualColumn4Count];
-      return fallback[index] ?? "";
-    }
-
-    function syncManualExcelFromRecord(rec) {
-      const a = Array.isArray(rec.manualExcel) ? [...rec.manualExcel] : Array(55).fill("");
-      const pairs = {
-        0: "col1_srNo", 3: "col3_policeStation", 4: "col5_firNo", 5: "col13_wardMohalla",
-        6: "col11_sectionsLaw", 9: "col7_firDate", 11: "col68_spApprovalStatus", 12: "col12_placeOfOccurrence",
-        13: "col16_complainantName", 14: "col20_complainantAddress", 15: "col19_complainantContact",
-        16: "col21_accusedNames", 17: "col23_accusedCount", 21: "col26_accusedAddress", 22: "col24_arrestedCount",
-        43: "col54_recoveredPropertyDesc", 44: "col30_motiveBrief", 45: "col31_ioName"
-      };
-      Object.entries(pairs).forEach(([i, key]) => { if (rec[key] !== undefined) a[Number(i)] = String(rec[key] ?? ""); });
-      if (rec.col10_crimeHead) a[1] = rec.manualCrimeHead || a[1] || rec.col10_crimeHead;
-      if (rec.manualCrimeSubHead || rec.col15_psEntryNo) a[2] = rec.manualCrimeSubHead || rec.col15_psEntryNo;
-      if (rec.col9_occurrenceDateTime) a[7] = rec.manualOffenceDate || rec.col9_occurrenceDateTime;
-      if (rec.col8_firTime) a[8] = rec.manualOffenceTime || rec.col8_firTime;
-      rec.manualExcel = a;
-      return rec;
-    }
-
-    function classifyManualCrimeHead(main, sub, sections) {
-      const t = `${main || ""} ${sub || ""} ${sections || ""}`.toUpperCase();
-      if (/GUTKA|MAWA/.test(t)) return "Gutka / Mawa / Local Laws";
-      if (/ARMS ORDINANCE|SINDH ARMS|\b13.?D\b|\b23.?A\b/.test(t)) return "Sindh Arms Act (SAA)";
-      if (/CNSA|NARCOTIC|NARCOTICS|CHARAS|HEROIN|ICE|COCAINE/.test(t)) return "Narcotics (CNSA)";
-      if (/CHEQUE|\b489.?F\b|FRAUD|FORGERY/.test(t)) return "Fraud / Cheque (489-F)";
-      if (/MURDER|HOMICIDE|FATAL ACCIDENT|ATTEMPT TO MURDER/.test(t)) return "Murder / Hurt (Person)";
-      if (/MOTORCYCLE THEFT|MOTORCYCLE SNATCH|CAR THEFT|VEHICLE THEFT|VEHICLE SNATCH|OTHER VEH\./.test(t)) return /SNATCH|ROBBERY/.test(t) ? "Robbery / Street Crime" : "Vehicle / Motorcycle Theft";
-      if (/ROBBERY|DACOITY|STREET CRIME|EXTORTION|SNATCH|INJURED DURING ROBBERY/.test(t)) return "Robbery / Street Crime";
-      if (/HURT|ASSAULT|NON FATAL ACCIDENT|RIOTING/.test(t)) return "Murder / Hurt (Person)";
-      if (/BURGLARY|OTHER THEFT|U\/S 382|U\/S 411|WIRE THEFT|CATTLE THEFT|SHOP THEFT/.test(t)) return "Property / Burglary";
-      if (/PROHIBITION|GAMBL|ZINA|LOCAL & SPECIAL|LOCAL LAW/.test(t)) return "Gutka / Mawa / Local Laws";
-      return "Other Offences";
-    }
-
     const COLUMNS_90 = [
       { key: "col1_srNo", label: "1. Sr. No.", group: "FIR & PS Details", type: "text" },
       { key: "col2_subDivision", label: "2. Sub-Division", group: "FIR & PS Details", type: "select", options: ["Keamari Sub-Division", "Baldia Sub-Division", "SITE Sub-Division", "Mauripur Sub-Division"] },
@@ -1439,7 +1368,12 @@
       { key: "col90_remarks", label: "90. General Remarks", group: "Audit, Log & Remarks", type: "textarea" }
     ];
 
-    const DEFAULT_PRINT_COLUMNS = [0, 3, 4, 9, 11, 13, 16, 21, 22, 44, 45];
+    const DEFAULT_PRINT_COLUMNS = [
+      "col1_srNo", "col3_policeStation", "col5_firNo", "col7_firDate", "col10_crimeHead",
+      "col11_sectionsLaw", "col16_complainantName", "col21_accusedNames", "col24_arrestedCount",
+      "col31_ioName", "col38_daysElapsedFromFir", "col40_disposalStatusBadge",
+      "col68_spApprovalStatus", "col73_challanType", "col80_challanCutDate", "col78_nextHearingDate", "col90_remarks"
+    ];
 
     const DEFAULT_YEARS = [
       { year: 2026, status: "OPEN", openedAt: "2026-01-01", closedAt: null, notes: "Active Register — District Keamari (13 PS)" },
@@ -1533,8 +1467,6 @@
       if (low === "site a" || low === "site-a") return "SITE A";
       if (low === "site b" || low === "site-b") return "SITE B";
       if (low === "maripur" || low === "mauripur") return "Maripur";
-      if (low === "mouchko" || low === "mochko") return "Mochko";
-      if (low === "shershah" || low === "sher shah") return "Sher Shah";
       const match = POLICE_STATIONS.find((p) => p.name.toLowerCase() === low);
       return match ? match.name : s;
     }
@@ -1957,4 +1889,1711 @@
       }
     }
 
-    a
+    async function persistRoleToStore(roleObj) {
+      const docKey = encodeURIComponent((roleObj.email || "").trim().toLowerCase());
+      const idx = state.roles.findIndex((r) => (r.email || "").toLowerCase() === (roleObj.email || "").toLowerCase());
+      if (idx >= 0) state.roles[idx] = roleObj;
+      else state.roles.push(roleObj);
+      saveJSON(LS_ROLES_KEY, state.roles);
+      renderRBACTable();
+
+      if (state.db && docKey) {
+        try {
+          await setDoc(doc(state.db, "crime_register_roles", docKey), roleObj, { merge: true });
+        } catch (err) {
+          console.warn("Firestore role save error:", err);
+        }
+      }
+    }
+
+    async function deleteRoleFromStore(email) {
+      state.roles = state.roles.filter((r) => (r.email || "").toLowerCase() !== (email || "").toLowerCase());
+      saveJSON(LS_ROLES_KEY, state.roles);
+      renderRBACTable();
+      if (state.db && email) {
+        try {
+          await deleteDoc(doc(state.db, "crime_register_roles", encodeURIComponent(email.trim().toLowerCase())));
+        } catch {}
+      }
+    }
+
+    function updateBulkDeleteUI() {
+      const cap = getRoleCapabilities();
+      const count = state.selectedIds.size;
+      const bar = document.getElementById("bulkDeleteBar");
+      const label = document.getElementById("selectedCountLabel");
+      const barCnt = document.getElementById("bulk-del-bar-count");
+      const tbCnt = document.getElementById("toolbar-del-count");
+      const regSelCnt = document.getElementById("register-selected-count");
+      const printBtnCnt = document.getElementById("selected-rows-count-btn");
+
+      if (label) label.textContent = `${count} ریکارڈ منتخب ہیں (${count} selected)`;
+      if (barCnt) barCnt.textContent = String(count);
+      if (tbCnt) tbCnt.textContent = String(count);
+      if (regSelCnt) regSelCnt.textContent = String(count);
+      if (printBtnCnt) printBtnCnt.textContent = String(count);
+
+      if (bar) {
+        if (count > 0 && cap.canDelete) {
+          bar.classList.remove("hidden");
+          bar.classList.add("flex");
+        } else {
+          bar.classList.add("hidden");
+          bar.classList.remove("flex");
+        }
+      }
+    }
+
+    window.clearSelection = function () {
+      state.selectedIds.clear();
+      document.querySelectorAll(".row-select-cb").forEach((cb) => { cb.checked = false; });
+      const headCb = document.getElementById("select-all-visible-cb");
+      if (headCb) headCb.checked = false;
+      updateBulkDeleteUI();
+    };
+
+    window.handleDeleteSelected = async function () {
+      const cap = getRoleCapabilities();
+      if (!cap.canDelete) {
+        showToast("Only SP_ADMIN can delete FIR records.", "error");
+        return;
+      }
+      const ids = Array.from(state.selectedIds);
+      if (!ids.length) {
+        showToast("Please select at least one FIR record first.", "warning");
+        return;
+      }
+      const confirmed = confirm(`Are you sure you want to permanently delete ${ids.length} selected FIR record(s)?`);
+      if (!confirmed) return;
+
+      const idSet = new Set(ids);
+      state.cases = state.cases.filter((c) => !idSet.has(c.id));
+      state.selectedIds.clear();
+      saveJSON(LS_CASES_BACKUP_KEY, state.cases);
+      updateBulkDeleteUI();
+      refreshAllViews();
+
+      if (state.db) {
+        try {
+          const batch = writeBatch(state.db);
+          ids.forEach((id) => batch.delete(doc(state.db, "crime_register_cases", id)));
+          await batch.commit();
+          showToast(`${ids.length} FIR record(s) deleted from Firestore.`, "success");
+        } catch (err) {
+          console.error("Batch delete failed:", err);
+          showToast("Deleted locally; Firestore batch delete error: " + (err?.message || ""), "warning");
+        }
+      } else {
+        showToast(`${ids.length} FIR record(s) deleted.`, "success");
+      }
+    };
+
+    window.deleteSingleCase = async function (id) {
+      const cap = getRoleCapabilities();
+      if (!cap.canDelete) {
+        showToast("Only SP_ADMIN can delete FIR records.", "error");
+        return;
+      }
+      if (!confirm("Delete this FIR record permanently?")) return;
+      state.cases = state.cases.filter((c) => c.id !== id);
+      state.selectedIds.delete(id);
+      saveJSON(LS_CASES_BACKUP_KEY, state.cases);
+      updateBulkDeleteUI();
+      refreshAllViews();
+      if (state.db) {
+        try {
+          await deleteDoc(doc(state.db, "crime_register_cases", id));
+          showToast("FIR record deleted.", "success");
+        } catch (err) {
+          showToast("Firestore delete warning: " + (err?.message || ""), "warning");
+        }
+      }
+    };
+
+    function getYearScopedCases(yearNum = state.activeYear, psFilter = "") {
+      return state.cases.filter((c) => {
+        if (!isCaseVisibleToUser(c)) return false;
+        const recYear = Number(c.registerYear || c.col6_firYear || (c.col7_firDate || "").slice(0, 4) || state.activeYear);
+        if (Number(yearNum) && recYear !== Number(yearNum)) return false;
+        if (psFilter && (c.col3_policeStation || "").trim() !== psFilter) return false;
+        return true;
+      });
+    }
+
+    function getFilteredRegisterCases() {
+      const f = state.filters;
+      return state.cases.filter((c) => {
+        if (!isCaseVisibleToUser(c)) return false;
+        const recYear = Number(c.registerYear || c.col6_firYear || (c.col7_firDate || "").slice(0, 4) || state.activeYear);
+        if (Number(f.year) && recYear !== Number(f.year)) return false;
+        if (f.month && (c.col7_firDate || "").slice(5, 7) !== f.month) return false;
+        if (f.subDiv && (c.col2_subDivision || "").trim() !== f.subDiv) return false;
+        if (f.ps && (c.col3_policeStation || "").trim() !== f.ps) return false;
+        if (f.crimeHead && (c.col10_crimeHead || "").trim() !== f.crimeHead) return false;
+
+        if (f.firNo && !(c.col5_firNo || "").toLowerCase().includes(f.firNo.trim().toLowerCase())) return false;
+        if (f.io && !(c.col31_ioName || "").toLowerCase().includes(f.io.trim().toLowerCase())) return false;
+        if (f.accused) {
+          const q = f.accused.trim().toLowerCase();
+          const hay = `${c.col21_accusedNames || ""} ${c.col26_accusedAddress || ""} ${c.col22_accusedCnics || ""}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        if (f.complainant) {
+          const q = f.complainant.trim().toLowerCase();
+          const hay = `${c.col16_complainantName || ""} ${c.col18_complainantCnic || ""} ${c.col19_complainantContact || ""}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        if (f.dateFrom && (c.col7_firDate || "") < f.dateFrom) return false;
+        if (f.dateTo && (c.col7_firDate || "") > f.dateTo) return false;
+
+        const st = evaluateCaseStatus(c);
+        if (f.status === "UNDER_TIME" && !st.isUnderTime) return false;
+        if (f.status === "OVERDUE" && !st.isOverdue) return false;
+        if (f.status === "OTHER_DISTRICT" && !st.isOtherDistrict) return false;
+        if (f.status === "PENDING" && !st.isPending) return false;
+        if (f.status === "DISPOSED" && !st.isDisposed) return false;
+
+        if (f.search) {
+          const q = f.search.trim().toLowerCase();
+          const allText = COLUMNS_90.map((col) => String(c[col.key] ?? "")).join(" ").toLowerCase();
+          if (!allText.includes(q)) return false;
+        }
+        return true;
+      });
+    }
+
+    function refreshAllViews() {
+      syncYearSelectors();
+      updateYearBanner();
+      updateIoDatalist();
+      renderDashboard();
+      renderRegisterTable();
+      renderReportsView();
+      renderIOWorkloadView();
+      renderYearsUI();
+      renderRBACTable();
+    }
+
+    function syncYearSelectors() {
+      const sortedYears = [...state.years].sort((a, b) => b.year - a.year);
+      const yrList = sortedYears.length ? sortedYears : DEFAULT_YEARS;
+      const optionsHtml = yrList.map((y) => `<option value="${y.year}">${y.year} (${y.status})</option>`).join("");
+
+      ["header-year-select", "dash-year-select", "flt-year"].forEach((id) => {
+        const sel = document.getElementById(id);
+        if (!sel) return;
+        sel.innerHTML = optionsHtml;
+        sel.value = String(state.activeYear);
+      });
+
+      const activeYrObj = yrList.find((y) => Number(y.year) === Number(state.activeYear)) || yrList[0];
+      const badge = document.getElementById("header-year-badge");
+      if (badge && activeYrObj) {
+        badge.textContent = activeYrObj.status;
+        badge.className = activeYrObj.status === "OPEN"
+          ? "text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-emerald-400 text-slate-950"
+          : "text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-amber-300 text-slate-950";
+      }
+      ["dash-year-label", "reports-view-year", "io-view-year", "editor-year-display", "import-target-year"].forEach((id) => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = String(state.activeYear);
+      });
+    }
+
+    function updateYearBanner() {
+      const yrObj = state.years.find((y) => Number(y.year) === Number(state.activeYear));
+      const banner = document.getElementById("year-closed-banner");
+      const yrSpan = document.getElementById("banner-closed-year");
+      if (banner && yrObj) {
+        const isClosed = yrObj.status !== "OPEN";
+        banner.classList.toggle("hidden", !isClosed);
+        if (yrSpan) yrSpan.textContent = String(yrObj.year);
+      }
+    }
+
+    function updateIoDatalist() {
+      const ioSet = new Set();
+      state.cases.forEach((c) => {
+        const name = (c.col31_ioName || "").trim();
+        if (name) ioSet.add(name);
+      });
+      const dl = document.getElementById("io-name-datalist");
+      if (dl) {
+        dl.innerHTML = Array.from(ioSet).sort().map((n) => `<option value="${escapeHtml(n)}"></option>`).join("");
+      }
+    }
+
+    function computeStats(list) {
+      let total = 0, underTime = 0, overdue = 0, otherDist = 0, pending = 0, disposed = 0;
+      list.forEach((c) => {
+        total += 1;
+        const st = evaluateCaseStatus(c);
+        if (st.isUnderTime) underTime += 1;
+        if (st.isOverdue) overdue += 1;
+        if (st.isOtherDistrict) otherDist += 1;
+        if (st.isPending) pending += 1;
+        if (st.isDisposed) disposed += 1;
+      });
+      return { total, underTime, overdue, otherDist, pending, disposed };
+    }
+
+    function renderDashboard() {
+      const psFilter = document.getElementById("dash-ps-select")?.value || "";
+      const scoped = getYearScopedCases(state.activeYear, psFilter);
+      const stats = computeStats(scoped);
+
+      const setText = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = String(val); };
+      setText("kpi-total", stats.total);
+      setText("kpi-undertime", stats.underTime);
+      setText("kpi-overdue", stats.overdue);
+      setText("kpi-otherdist", stats.otherDist);
+      setText("kpi-pending", stats.pending);
+      setText("kpi-disposed", stats.disposed);
+
+      setText("sb-cnt-all", stats.total);
+      setText("sb-cnt-undertime", stats.underTime);
+      setText("sb-cnt-overdue", stats.overdue);
+      setText("sb-cnt-otherdist", stats.otherDist);
+      setText("sb-cnt-pending", stats.pending);
+      setText("sb-cnt-disposed", stats.disposed);
+
+      setText("chip-all", stats.total);
+      setText("chip-undertime", stats.underTime);
+      setText("chip-overdue", stats.overdue);
+      setText("chip-otherdist", stats.otherDist);
+      setText("chip-sp", stats.pending);
+      setText("chip-challan", stats.disposed);
+
+      const psTbody = document.getElementById("dash-ps-tbody");
+      if (psTbody) {
+        const allYearCases = getYearScopedCases(state.activeYear, "");
+        const allowedPS = getAccessiblePoliceStations();
+        psTbody.innerHTML = allowedPS.map((ps) => {
+          const rows = allYearCases.filter((c) => (c.col3_policeStation || "").trim() === ps.name);
+          const s = computeStats(rows);
+          return `
+            <tr class="hover:bg-sky-50/70 cursor-pointer" onclick="filterByPoliceStation('${escapeHtml(ps.name)}')">
+              <td class="p-2 font-bold text-[#023e8a]">${escapeHtml(ps.name)}</td>
+              <td class="p-2 text-center font-extrabold tabular-nums">${s.total}</td>
+              <td class="p-2 text-center font-bold text-emerald-700 tabular-nums">${s.underTime}</td>
+              <td class="p-2 text-center font-bold text-rose-600 tabular-nums">${s.overdue}</td>
+              <td class="p-2 text-center font-bold text-sky-900 tabular-nums">${s.disposed}</td>
+            </tr>
+          `;
+        }).join("");
+      }
+
+      const ioTbody = document.getElementById("dash-io-tbody");
+      if (ioTbody) {
+        const ioMap = new Map();
+        scoped.forEach((c) => {
+          const name = (c.col31_ioName || "Unassigned I/O").trim() || "Unassigned I/O";
+          if (!ioMap.has(name)) ioMap.set(name, []);
+          ioMap.get(name).push(c);
+        });
+        const sortedIos = Array.from(ioMap.entries()).sort((a, b) => b[1].length - a[1].length || a[0].localeCompare(b[0]));
+        if (!sortedIos.length) {
+          ioTbody.innerHTML = `<tr><td colspan="5" class="p-4 text-center text-slate-400">No I/O case assignments recorded for ${state.activeYear}.</td></tr>`;
+        } else {
+          ioTbody.innerHTML = sortedIos.slice(0, 10).map(([ioName, list]) => {
+            const s = computeStats(list);
+            return `
+              <tr class="hover:bg-sky-50/70 cursor-pointer" onclick="filterByIOName('${escapeHtml(ioName)}')">
+                <td class="p-2 font-bold text-slate-800">${escapeHtml(ioName)}</td>
+                <td class="p-2 text-center font-extrabold text-[#023e8a] tabular-nums">${s.total}</td>
+                <td class="p-2 text-center font-bold text-emerald-700 tabular-nums">${s.underTime}</td>
+                <td class="p-2 text-center font-bold text-rose-600 tabular-nums">${s.overdue}</td>
+                <td class="p-2 text-center font-bold text-sky-900 tabular-nums">${s.disposed}</td>
+              </tr>
+            `;
+          }).join("");
+        }
+      }
+    }
+
+    function renderComputedCell(c, colKey, st) {
+      if (colKey === "col38_daysElapsedFromFir") {
+        return `<span class="font-extrabold tabular-nums ${st.isOverdue ? "text-rose-700" : "text-slate-800"}">${st.daysElapsed}d</span>`;
+      }
+      if (colKey === "col39_fourteenDayDeadline") {
+        return `<span class="tabular-nums font-semibold text-slate-700">${escapeHtml(st.day14LimitStr)}</span>`;
+      }
+      if (colKey === "col40_disposalStatusBadge") {
+        return `<span class="inline-block px-2 py-0.5 rounded-full text-[10px] font-extrabold ${st.badgeClass}">${escapeHtml(st.label)}</span>`;
+      }
+      return escapeHtml(c[colKey] ?? "");
+    }
+
+    function renderRegisterTable() {
+      const cap = getRoleCapabilities();
+      const filtered = getFilteredRegisterCases();
+      const theadRow = document.getElementById("register-thead-row");
+      const tbody = document.getElementById("crime-register-tbody");
+      const visCnt = document.getElementById("register-visible-count");
+      const ind = document.getElementById("active-filter-indicator");
+
+      if (visCnt) visCnt.textContent = String(filtered.length);
+      if (ind) {
+        const parts = [`Year: ${state.filters.year}`];
+        if (state.filters.ps) parts.push(`PS: ${state.filters.ps}`);
+        if (state.filters.subDiv) parts.push(state.filters.subDiv);
+        if (state.filters.status && state.filters.status !== "ALL") parts.push(`Status: ${state.filters.status}`);
+        if (state.filters.io) parts.push(`I/O: ${state.filters.io}`);
+        if (state.filters.search) parts.push(`Search: "${state.filters.search}"`);
+        ind.textContent = `Showing (${filtered.length}): ${parts.join(" • ")}`;
+      }
+
+      if (theadRow) {
+        theadRow.innerHTML = `
+          <th class="no-print print-exclude-col p-2.5 text-center sticky left-0 bg-[#0077b6] z-20">
+            <input type="checkbox" id="select-all-visible-cb" class="w-4 h-4 rounded cursor-pointer" title="Select All Visible Rows" />
+          </th>
+          <th class="no-print print-exclude-col p-2.5 text-center sticky left-9 bg-[#0077b6] z-20">Actions</th>
+          ${COLUMNS_90.map((col) => `<th data-col-key="${col.key}" class="p-2.5 border-l border-white/15">${escapeHtml(col.label)}</th>`).join("")}
+        `;
+        const headCb = document.getElementById("select-all-visible-cb");
+        if (headCb) {
+          headCb.checked = filtered.length > 0 && filtered.every((c) => state.selectedIds.has(c.id));
+          headCb.addEventListener("change", () => {
+            if (headCb.checked) filtered.forEach((c) => state.selectedIds.add(c.id));
+            else filtered.forEach((c) => state.selectedIds.delete(c.id));
+            renderRegisterTable();
+            updateBulkDeleteUI();
+          });
+        }
+      }
+
+      if (!tbody) return;
+      if (!filtered.length) {
+        tbody.innerHTML = `<tr><td colspan="${COLUMNS_90.length + 2}" class="p-8 text-center text-slate-500 font-semibold">No FIR records match the active filters for Year ${state.filters.year}. Click "Register New FIR" or "Import Excel/CSV" to add records.</td></tr>`;
+        updateBulkDeleteUI();
+        return;
+      }
+
+      tbody.innerHTML = filtered.map((c, idx) => {
+        const st = evaluateCaseStatus(c);
+        const checked = state.selectedIds.has(c.id) ? "checked" : "";
+        const rowBg = st.isOverdue ? "bg-rose-50/45 hover:bg-rose-50/80" : (st.isDisposed ? "bg-sky-50/35 hover:bg-sky-50/70" : "hover:bg-slate-50");
+        return `
+          <tr data-row-id="${escapeHtml(c.id)}" class="${rowBg} transition">
+            <td class="no-print print-exclude-col p-2 text-center sticky left-0 bg-inherit border-r border-slate-200 z-10">
+              <input type="checkbox" data-id="${escapeHtml(c.id)}" class="row-select-cb w-4 h-4 rounded cursor-pointer" ${checked} />
+            </td>
+            <td class="no-print print-exclude-col p-2 text-center sticky left-9 bg-inherit border-r border-slate-200 whitespace-nowrap z-10">
+              <button type="button" onclick="openEditCaseModal('${escapeHtml(c.id)}')" class="px-2 py-1 rounded bg-[#0077b6] hover:bg-[#023e8a] text-white text-[10px] font-bold mr-1" title="View / Update Progress">
+                <i class="fa-solid fa-pen-to-square"></i> ${cap.canWrite ? "Edit" : "View"}
+              </button>
+              <button type="button" onclick="shareSingleCaseWhatsApp('${escapeHtml(c.id)}')" class="px-2 py-1 rounded bg-emerald-600 hover:bg-emerald-700 text-white text-[10px] font-bold mr-1" title="Share on WhatsApp">
+                <i class="fa-brands fa-whatsapp"></i>
+              </button>
+              ${cap.canDelete ? `<button type="button" onclick="deleteSingleCase('${escapeHtml(c.id)}')" class="px-2 py-1 rounded bg-rose-600 hover:bg-rose-700 text-white text-[10px] font-bold" title="Delete FIR"><i class="fa-solid fa-trash"></i></button>` : ""}
+            </td>
+            ${COLUMNS_90.map((col) => {
+              let val = c[col.key] ?? "";
+              if (col.key === "col1_srNo" && !val) val = String(idx + 1);
+              return `<td data-col-key="${col.key}" class="p-2 border-l border-slate-100 max-w-[220px] truncate" title="${escapeHtml(String(val))}">${renderComputedCell({ ...c, col1_srNo: val }, col.key, st)}</td>`;
+            }).join("")}
+          </tr>
+        `;
+      }).join("");
+
+      tbody.querySelectorAll(".row-select-cb").forEach((cb) => {
+        cb.addEventListener("change", () => {
+          const id = cb.getAttribute("data-id");
+          if (cb.checked) state.selectedIds.add(id);
+          else state.selectedIds.delete(id);
+          const headCb = document.getElementById("select-all-visible-cb");
+          if (headCb) headCb.checked = filtered.length > 0 && filtered.every((c) => state.selectedIds.has(c.id));
+          updateBulkDeleteUI();
+        });
+      });
+
+      updateBulkDeleteUI();
+    }
+
+    function renderReportsView() {
+      const rows = getYearScopedCases(state.activeYear, "");
+      const s = computeStats(rows);
+
+      let arrested = 0, absconding = 0, stolenVal = 0, recVal = 0, seizures = 0;
+      rows.forEach((c) => {
+        arrested += Number(c.col24_arrestedCount || 0);
+        absconding += Number(c.col25_abscondingCount || 0);
+        stolenVal += Number(c.col53_stolenValuePkr || 0);
+        recVal += Number(c.col55_recoveredValuePkr || 0);
+        if ((c.col57_narcoticsTypeQty || "").trim() || (c.col58_weaponArmDetails || "").trim() || (c.col56_vehicleEngineChassis || "").trim() || (c.col52_stolenPropertyDesc || "").trim()) {
+          seizures += 1;
+        }
+      });
+
+      const effPct = s.total > 0 ? Math.round(((s.disposed + s.underTime) / s.total) * 100) : 0;
+      const setT = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+      setT("rep-arrested-cnt", String(arrested));
+      setT("rep-abs-cnt", String(absconding));
+      setT("rep-rec-value", `PKR ${recVal.toLocaleString()}`);
+      setT("rep-stolen-value", `PKR ${stolenVal.toLocaleString()}`);
+      setT("rep-seizure-cases", `${seizures} Cases`);
+      setT("rep-efficiency-pct", `${effPct}%`);
+
+      const subDivs = ["Keamari Sub-Division", "Baldia Sub-Division", "SITE Sub-Division", "Mauripur Sub-Division"];
+      const sdBody = document.getElementById("rep-subdiv-tbody");
+      if (sdBody) {
+        sdBody.innerHTML = subDivs.map((sd) => {
+          const subRows = rows.filter((c) => (c.col2_subDivision || "").trim() === sd);
+          const st = computeStats(subRows);
+          return `
+            <tr>
+              <td class="p-2.5 font-bold text-[#023e8a]">${escapeHtml(sd)}</td>
+              <td class="p-2.5 text-center font-extrabold tabular-nums">${st.total}</td>
+              <td class="p-2.5 text-center font-bold text-emerald-700 tabular-nums">${st.underTime}</td>
+              <td class="p-2.5 text-center font-bold text-rose-600 tabular-nums">${st.overdue}</td>
+              <td class="p-2.5 text-center font-bold text-amber-700 tabular-nums">${st.pending}</td>
+              <td class="p-2.5 text-center font-bold text-sky-900 tabular-nums">${st.disposed}</td>
+            </tr>
+          `;
+        }).join("");
+      }
+
+      const crimeHeads = ["Narcotics (CNSA)", "Sindh Arms Act (SAA)", "Robbery / Street Crime", "Vehicle / Motorcycle Theft", "Murder / Hurt (Person)", "Property / Burglary", "Fraud / Cheque (489-F)", "Gutka / Mawa / Local Laws", "Other Offences"];
+      const chBody = document.getElementById("rep-crimehead-tbody");
+      if (chBody) {
+        chBody.innerHTML = crimeHeads.map((ch) => {
+          const chRows = rows.filter((c) => (c.col10_crimeHead || "Other Offences").trim() === ch);
+          const st = computeStats(chRows);
+          return `
+            <tr>
+              <td class="p-2.5 font-semibold text-slate-800">${escapeHtml(ch)}</td>
+              <td class="p-2.5 text-center font-bold tabular-nums">${st.total}</td>
+              <td class="p-2.5 text-center text-emerald-700 font-semibold tabular-nums">${st.underTime}</td>
+              <td class="p-2.5 text-center text-rose-600 font-semibold tabular-nums">${st.overdue}</td>
+              <td class="p-2.5 text-center text-amber-700 font-semibold tabular-nums">${st.pending}</td>
+              <td class="p-2.5 text-center text-sky-900 font-bold tabular-nums">${st.disposed}</td>
+            </tr>
+          `;
+        }).join("");
+      }
+
+      const overdueList = rows.filter((c) => evaluateCaseStatus(c).isOverdue).sort((a, b) => evaluateCaseStatus(b).daysElapsed - evaluateCaseStatus(a).daysElapsed);
+      const ovBody = document.getElementById("rep-overdue-tbody");
+      if (ovBody) {
+        ovBody.innerHTML = overdueList.length
+          ? overdueList.map((c) => {
+              const st = evaluateCaseStatus(c);
+              return `
+                <tr class="cursor-pointer hover:bg-rose-50" onclick="openEditCaseModal('${escapeHtml(c.id)}')">
+                  <td class="p-2 font-bold text-rose-700 tabular-nums">${escapeHtml(c.col5_firNo || "-")}</td>
+                  <td class="p-2 font-semibold">${escapeHtml(c.col3_policeStation || "-")}</td>
+                  <td class="p-2">${escapeHtml(c.col31_ioName || "-")}</td>
+                  <td class="p-2 text-center font-extrabold text-rose-700 tabular-nums">+${Math.max(1, st.daysElapsed - 14)}d (Day ${st.daysElapsed})</td>
+                  <td class="p-2 text-slate-600 truncate max-w-[180px]">${escapeHtml(c.col44_delayReason || c.col79_trialStage || c.col90_remarks || "-")}</td>
+                </tr>
+              `;
+            }).join("")
+          : `<tr><td colspan="5" class="p-4 text-center text-slate-400">No overdue cases (15th+ day from FIR without disposal).</td></tr>`;
+      }
+
+      const courtRows = rows.filter((c) => (c.col71_courtName || "").trim() || (c.col78_nextHearingDate || "").trim() || evaluateCaseStatus(c).isDisposed);
+      const hrBody = document.getElementById("rep-hearings-tbody");
+      if (hrBody) {
+        hrBody.innerHTML = courtRows.length
+          ? courtRows.map((c) => `
+              <tr class="cursor-pointer hover:bg-sky-50" onclick="openEditCaseModal('${escapeHtml(c.id)}')">
+                <td class="p-2 font-bold text-[#023e8a] tabular-nums">${escapeHtml(c.col5_firNo || "-")}</td>
+                <td class="p-2">${escapeHtml(c.col71_courtName || "-")} ${c.col72_courtCaseNo ? `(${escapeHtml(c.col72_courtCaseNo)})` : ""}</td>
+                <td class="p-2 font-semibold">${escapeHtml(c.col68_spApprovalStatus || c.col79_trialStage || c.col73_challanType || "-")}</td>
+                <td class="p-2 tabular-nums">${escapeHtml(c.col78_nextHearingDate || "-")}</td>
+                <td class="p-2">${escapeHtml(c.col31_ioName || "-")}</td>
+              </tr>
+            `).join("")
+          : `<tr><td colspan="5" class="p-4 text-center text-slate-400">No court hearings or disposed cases logged for ${state.activeYear}.</td></tr>`;
+      }
+    }
+
+    function renderIOWorkloadView() {
+      const q = (document.getElementById("io-table-search")?.value || "").trim().toLowerCase();
+      const rows = getYearScopedCases(state.activeYear, "");
+      const map = new Map();
+      rows.forEach((c) => {
+        const io = (c.col31_ioName || "Unassigned I/O").trim() || "Unassigned I/O";
+        if (!map.has(io)) map.set(io, { cases: [], psSet: new Set() });
+        const entry = map.get(io);
+        entry.cases.push(c);
+        if (c.col3_policeStation) entry.psSet.add(c.col3_policeStation);
+      });
+
+      const list = Array.from(map.entries())
+        .filter(([name]) => !q || name.toLowerCase().includes(q))
+        .sort((a, b) => b[1].cases.length - a[1].cases.length || a[0].localeCompare(b[0]));
+
+      const tbody = document.getElementById("io-workload-tbody");
+      if (!tbody) return;
+      if (!list.length) {
+        tbody.innerHTML = `<tr><td colspan="9" class="p-6 text-center text-slate-400">No matching I/O workload records found.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = list.map(([ioName, data], idx) => {
+        const s = computeStats(data.cases);
+        return `
+          <tr class="hover:bg-sky-50/70">
+            <td class="p-3 font-bold text-slate-500 tabular-nums">${idx + 1}</td>
+            <td class="p-3 font-extrabold text-[#023e8a]">${escapeHtml(ioName)}</td>
+            <td class="p-3 text-xs font-semibold text-slate-600">${escapeHtml(Array.from(data.psSet).join(", ") || "-")}</td>
+            <td class="p-3 text-center font-extrabold text-slate-900 tabular-nums">${s.total}</td>
+            <td class="p-3 text-center font-bold text-emerald-700 tabular-nums">${s.underTime}</td>
+            <td class="p-3 text-center font-bold text-rose-600 tabular-nums">${s.overdue}</td>
+            <td class="p-3 text-center font-bold text-amber-700 tabular-nums">${s.pending}</td>
+            <td class="p-3 text-center font-bold text-sky-900 tabular-nums">${s.disposed}</td>
+            <td class="p-3 text-center">
+              <button type="button" onclick="filterByIOName('${escapeHtml(ioName)}')" class="bg-[#0077b6] hover:bg-[#023e8a] text-white text-xs font-bold px-3 py-1.5 rounded-lg">
+                View FIRs
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    function renderYearsUI() {
+      const cap = getRoleCapabilities();
+      const sortedYears = [...state.years].sort((a, b) => b.year - a.year);
+      const sbList = document.getElementById("sidebar-years-list");
+      if (sbList) {
+        sbList.innerHTML = sortedYears.map((y) => {
+          const isActive = Number(y.year) === Number(state.activeYear);
+          return `
+            <button type="button" onclick="selectRegisterYear(${y.year})" class="w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-bold transition ${isActive ? "bg-[#023e8a] text-white shadow-sm" : "bg-slate-50 hover:bg-slate-100 text-slate-700"}">
+              <span class="tabular-nums">Register ${y.year}</span>
+              <span class="text-[10px] px-2 py-0.5 rounded-full ${y.status === "OPEN" ? "bg-emerald-400 text-slate-950" : "bg-amber-200 text-amber-950"}">${escapeHtml(y.status)}</span>
+            </button>
+          `;
+        }).join("");
+      }
+
+      const grid = document.getElementById("years-management-grid");
+      if (grid) {
+        grid.innerHTML = sortedYears.map((y) => {
+          const yrCases = state.cases.filter((c) => Number(c.registerYear || c.col6_firYear || (c.col7_firDate || "").slice(0, 4) || state.activeYear) === Number(y.year) && isCaseVisibleToUser(c));
+          const st = computeStats(yrCases);
+          const isOpen = y.status === "OPEN";
+          return `
+            <div class="border ${isOpen ? "border-emerald-300 bg-emerald-50/30" : "border-slate-200 bg-white"} rounded-2xl p-4 shadow-sm flex flex-col justify-between gap-3">
+              <div>
+                <div class="flex items-center justify-between">
+                  <span class="text-xl font-extrabold text-[#023e8a] tabular-nums">Year ${y.year}</span>
+                  <span class="text-[11px] font-extrabold px-2.5 py-0.5 rounded-full ${isOpen ? "bg-emerald-100 text-emerald-800 border border-emerald-300" : "bg-amber-100 text-amber-900 border border-amber-300"}">${escapeHtml(y.status)}</span>
+                </div>
+                <p class="text-xs text-slate-600 mt-1">${escapeHtml(y.notes || "")}</p>
+                <div class="grid grid-cols-3 gap-2 mt-3 text-center text-xs bg-white/80 rounded-xl p-2 border border-slate-100">
+                  <div><div class="text-[10px] text-slate-500">FIRs</div><div class="font-extrabold tabular-nums">${st.total}</div></div>
+                  <div><div class="text-[10px] text-rose-600">Overdue</div><div class="font-extrabold text-rose-700 tabular-nums">${st.overdue}</div></div>
+                  <div><div class="text-[10px] text-sky-800">Disposed</div><div class="font-extrabold text-sky-900 tabular-nums">${st.disposed}</div></div>
+                </div>
+              </div>
+              <div class="flex items-center justify-between gap-2 pt-2 border-t border-slate-100">
+                <button type="button" onclick="selectRegisterYear(${y.year})" class="bg-[#0077b6] hover:bg-[#023e8a] text-white text-xs font-bold px-3 py-1.5 rounded-lg">
+                  Open Register
+                </button>
+                ${cap.canManageYears ? `<button type="button" onclick="toggleYearStatus(${y.year})" class="text-xs font-bold px-3 py-1.5 rounded-lg ${isOpen ? "bg-amber-100 hover:bg-amber-200 text-amber-900" : "bg-emerald-100 hover:bg-emerald-200 text-emerald-900"}">${isOpen ? "Close Year" : "Reopen Year"}</button>` : ""}
+              </div>
+            </div>
+          `;
+        }).join("");
+      }
+    }
+
+    function renderRBACTable() {
+      const tbody = document.getElementById("rbac-users-tbody");
+      if (!tbody) return;
+      tbody.innerHTML = state.roles.map((r) => `
+        <tr>
+          <td class="p-3 font-bold text-slate-800">${escapeHtml(r.email)}</td>
+          <td class="p-3"><span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-sky-100 text-[#023e8a]">${escapeHtml(r.role)}</span></td>
+          <td class="p-3 text-slate-600">${escapeHtml(r.subDivision || "All Sub-Divisions")}</td>
+          <td class="p-3 text-slate-600">${escapeHtml(r.policeStation || "All Police Stations")}</td>
+          <td class="p-3 text-center">
+            <button type="button" onclick="removeRoleEntry('${escapeHtml(r.email)}')" class="px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold">
+              Remove
+            </button>
+          </td>
+        </tr>
+      `).join("");
+    }
+
+    window.removeRoleEntry = async function (email) {
+      if (!confirm(`Remove RBAC rule for ${email}?`)) return;
+      await deleteRoleFromStore(email);
+      showToast("Officer role removed.", "info");
+    };
+
+    window.toggleYearStatus = async function (yearNum) {
+      const target = state.years.find((y) => Number(y.year) === Number(yearNum));
+      if (!target) return;
+      const nextStatus = target.status === "OPEN" ? "CLOSED" : "OPEN";
+      await persistYearToStore({
+        ...target,
+        status: nextStatus,
+        closedAt: nextStatus === "CLOSED" ? formatDateISO(new Date()) : null
+      });
+      showToast(`Register Year ${yearNum} marked as ${nextStatus}.`, "success");
+    };
+
+    window.selectRegisterYear = function (yr) {
+      state.activeYear = Number(yr);
+      state.filters.year = Number(yr);
+      refreshAllViews();
+    };
+
+    window.switchView = function (viewName) {
+      state.activeView = viewName;
+      document.querySelectorAll(".app-view").forEach((sec) => {
+        sec.classList.toggle("hidden", sec.id !== `view-${viewName}`);
+      });
+      document.querySelectorAll(".nav-btn").forEach((btn) => {
+        const active = btn.getAttribute("data-view") === viewName;
+        btn.classList.toggle("bg-white", active);
+        btn.classList.toggle("text-[#023e8a]", active);
+        btn.classList.toggle("font-bold", active);
+        btn.classList.toggle("text-white", !active);
+        btn.classList.toggle("font-semibold", !active);
+      });
+      refreshAllViews();
+    };
+
+    window.goBackFromRegister = function () {
+      switchView("dashboard");
+    };
+
+    window.applyQuickStatusFilter = function (statusKey) {
+      state.filters.year = Number(state.activeYear);
+      state.filters.status = statusKey || "ALL";
+      const fltStatus = document.getElementById("flt-status");
+      if (fltStatus) fltStatus.value = state.filters.status;
+      switchView("register");
+    };
+
+    window.filterByPoliceStation = function (psName) {
+      state.filters.year = Number(state.activeYear);
+      state.filters.ps = psName;
+      const fltPs = document.getElementById("flt-ps");
+      if (fltPs) fltPs.value = psName;
+      switchView("register");
+    };
+
+    window.filterByIOName = function (ioName) {
+      state.filters.year = Number(state.activeYear);
+      state.filters.io = ioName;
+      const fltIo = document.getElementById("flt-io");
+      if (fltIo) fltIo.value = ioName;
+      switchView("register");
+    };
+
+    function buildEditorTabsAndPanels(caseData) {
+      const groups = [...new Set(COLUMNS_90.map((c) => c.group))];
+      const tabsBar = document.getElementById("editor-tabs-bar");
+      const panelsContainer = document.getElementById("editor-panels-container");
+      if (!tabsBar || !panelsContainer) return;
+
+      tabsBar.innerHTML = groups.map((g, idx) => {
+        const active = g === state.activeEditorTab || (!state.activeEditorTab && idx === 0);
+        return `<button type="button" data-tab="${escapeHtml(g)}" class="editor-tab-btn px-3 py-1.5 rounded-lg whitespace-nowrap transition ${active ? "bg-[#023e8a] text-white shadow" : "bg-white text-slate-700 hover:bg-slate-200"}">${escapeHtml(g)}</button>`;
+      }).join("");
+
+      tabsBar.querySelectorAll(".editor-tab-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.activeEditorTab = btn.getAttribute("data-tab");
+          buildEditorTabsAndPanels(readEditorFormValues());
+        });
+      });
+
+      const currentTab = state.activeEditorTab || groups[0];
+      const allowedPS = getAccessiblePoliceStations();
+      const psOptions = allowedPS.map((p) => `<option value="${escapeHtml(p.name)}" data-subdiv="${escapeHtml(p.subDiv)}">${escapeHtml(p.name)}</option>`).join("");
+
+      panelsContainer.innerHTML = groups.map((g) => {
+        const cols = COLUMNS_90.filter((c) => c.group === g);
+        const hiddenCls = g === currentTab ? "" : "hidden";
+        return `
+          <div data-panel="${escapeHtml(g)}" class="${hiddenCls} grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
+            ${cols.map((col) => {
+              const val = caseData[col.key] ?? "";
+              if (col.type === "computed-days" || col.type === "computed-deadline" || col.type === "computed-status") {
+                return `
+                  <div class="bg-slate-50 border border-slate-200 rounded-xl p-3">
+                    <label class="block text-xs font-bold text-slate-500 mb-1">${escapeHtml(col.label)}</label>
+                    <div id="preview-${col.key}" class="text-xs font-extrabold text-[#023e8a] pt-1">Auto-calculated from FIR Date &amp; Disposal Status</div>
+                  </div>
+                `;
+              }
+              if (col.type === "ps-select") {
+                return `
+                  <div>
+                    <label for="fld-${col.key}" class="block text-xs font-bold text-slate-700 mb-1">${escapeHtml(col.label)}</label>
+                    <select id="fld-${col.key}" name="${col.key}" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs font-semibold">
+                      <option value="">Select Police Station</option>
+                      ${psOptions}
+                    </select>
+                  </div>
+                `;
+              }
+              if (col.type === "select") {
+                const opts = (col.options || []).map((o) => `<option value="${escapeHtml(o)}" ${String(val) === o ? "selected" : ""}>${escapeHtml(o)}</option>`).join("");
+                return `
+                  <div>
+                    <label for="fld-${col.key}" class="block text-xs font-bold text-slate-700 mb-1">${escapeHtml(col.label)}</label>
+                    <select id="fld-${col.key}" name="${col.key}" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs">
+                      <option value="">-- Select --</option>
+                      ${opts}
+                    </select>
+                  </div>
+                `;
+              }
+              if (col.type === "textarea") {
+                return `
+                  <div class="sm:col-span-2">
+                    <label for="fld-${col.key}" class="block text-xs font-bold text-slate-700 mb-1">${escapeHtml(col.label)}</label>
+                    <textarea id="fld-${col.key}" name="${col.key}" rows="2" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs">${escapeHtml(String(val))}</textarea>
+                  </div>
+                `;
+              }
+              const inputType = col.type === "io-input" ? "text" : col.type;
+              const listAttr = col.type === "io-input" ? `list="io-name-datalist"` : "";
+              const reqAttr = col.required ? "required" : "";
+              return `
+                <div>
+                  <label for="fld-${col.key}" class="block text-xs font-bold text-slate-700 mb-1">${escapeHtml(col.label)}${col.required ? ' <span class="text-rose-600">*</span>' : ""}</label>
+                  <input type="${inputType}" id="fld-${col.key}" name="${col.key}" value="${escapeHtml(String(val))}" ${listAttr} ${reqAttr} class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs tabular-nums" />
+                </div>
+              `;
+            }).join("")}
+          </div>
+        `;
+      }).join("");
+
+      const psSel = document.getElementById("fld-col3_policeStation");
+      if (psSel && caseData.col3_policeStation) {
+        psSel.value = caseData.col3_policeStation;
+        psSel.addEventListener("change", () => {
+          const opt = psSel.options[psSel.selectedIndex];
+          const sd = opt?.getAttribute("data-subdiv");
+          const sdFld = document.getElementById("fld-col2_subDivision");
+          if (sd && sdFld && !sdFld.value) sdFld.value = sd;
+        });
+      }
+
+      const firDateFld = document.getElementById("fld-col7_firDate");
+      const challanDateFld = document.getElementById("fld-col80_challanCutDate");
+      const statusFld = document.getElementById("fld-col68_spApprovalStatus");
+      const syncLiveClock = () => {
+        const snapshot = readEditorFormValues();
+        const st = evaluateCaseStatus(snapshot);
+        const daysEl = document.getElementById("live-fir-days");
+        const badgeEl = document.getElementById("live-disposal-badge");
+        const challanEl = document.getElementById("live-challan-info");
+        if (daysEl) daysEl.textContent = `${st.daysElapsed} days (14d limit: ${st.day14LimitStr})`;
+        if (badgeEl) {
+          badgeEl.textContent = st.label;
+          badgeEl.className = `px-2.5 py-0.5 rounded-full text-[11px] font-extrabold ${st.badgeClass}`;
+        }
+        if (challanEl) {
+          if (st.hasChallanDate) {
+            challanEl.classList.remove("hidden");
+            challanEl.textContent = `Disposed (${snapshot.col68_spApprovalStatus || st.challanCutDateStr})`;
+          } else {
+            challanEl.classList.add("hidden");
+          }
+        }
+        const pDays = document.getElementById("preview-col38_daysElapsedFromFir");
+        const pDead = document.getElementById("preview-col39_fourteenDayDeadline");
+        const pStat = document.getElementById("preview-col40_disposalStatusBadge");
+        if (pDays) pDays.textContent = `${st.daysElapsed} days elapsed from FIR Date`;
+        if (pDead) pDead.textContent = st.day14LimitStr;
+        if (pStat) pStat.textContent = st.label;
+      };
+      if (firDateFld) firDateFld.addEventListener("change", syncLiveClock);
+      if (challanDateFld) challanDateFld.addEventListener("change", syncLiveClock);
+      if (statusFld) statusFld.addEventListener("input", syncLiveClock);
+      syncLiveClock();
+    }
+
+    function readEditorFormValues() {
+      const existing = state.editingCaseId ? (state.cases.find((c) => c.id === state.editingCaseId) || {}) : {};
+      const out = { ...existing };
+      const form = document.getElementById("case-editor-form");
+      if (!form) return out;
+      form.querySelectorAll("[name]").forEach((el) => {
+        out[el.name] = el.value;
+      });
+      return out;
+    }
+
+    window.openNewCaseModal = function () {
+      const cap = getRoleCapabilities();
+      if (!cap.canWrite) {
+        showToast("Your role is read-only; cannot register a new FIR.", "error");
+        return;
+      }
+      const yrObj = state.years.find((y) => Number(y.year) === Number(state.activeYear));
+      if (yrObj && yrObj.status !== "OPEN") {
+        showToast(`Register Year ${yrObj.year} is CLOSED. Switch to an OPEN year to register a new FIR.`, "warning");
+        return;
+      }
+      state.editingCaseId = null;
+      state.activeEditorTab = "FIR & PS Details";
+      document.getElementById("editor-modal-title").textContent = "Register New FIR (Day-1 Entry — 90 Columns)";
+      document.getElementById("save-case-btn-label").textContent = "Save FIR Record";
+
+      const defaultPS = getAccessiblePoliceStations()[0]?.name || "Jackson";
+      const defaultSubDiv = getAccessiblePoliceStations()[0]?.subDiv || "Keamari Sub-Division";
+      const blankCase = {
+        col2_subDivision: defaultSubDiv,
+        col3_policeStation: defaultPS,
+        col6_firYear: state.activeYear,
+        col7_firDate: formatDateISO(new Date()),
+        col31_ioName: state.userRole?.role === "IO_PS" ? (state.user?.email || "").split("@")[0] : "",
+        col37_spInvName: "SP Investigation Keamari",
+        col41_otherDistrictFlag: "No (District Keamari)",
+        col68_spApprovalStatus: "P/IO",
+        col73_challanType: "Not Yet Submitted",
+        col81_disposalCategory: "Under Investigation"
+      };
+      buildEditorTabsAndPanels(blankCase);
+      const modal = document.getElementById("case-editor-modal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    };
+
+    window.openEditCaseModal = function (id) {
+      const found = state.cases.find((c) => c.id === id);
+      if (!found) return;
+      const cap = getRoleCapabilities();
+      state.editingCaseId = found.id;
+      state.activeEditorTab = "FIR & PS Details";
+      document.getElementById("editor-modal-title").textContent = `${cap.canWrite ? "Update FIR & Progress" : "View FIR Record"} — FIR #${found.col5_firNo || found.id}`;
+      document.getElementById("save-case-btn-label").textContent = "Save Changes";
+      const saveBtn = document.getElementById("save-case-btn");
+      if (saveBtn) saveBtn.classList.toggle("hidden", !cap.canWrite);
+
+      buildEditorTabsAndPanels(found);
+      const modal = document.getElementById("case-editor-modal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    };
+
+    function closeEditorModal() {
+      const modal = document.getElementById("case-editor-modal");
+      if (modal) {
+        modal.classList.add("hidden");
+        modal.classList.remove("flex");
+      }
+      state.editingCaseId = null;
+    }
+
+    document.getElementById("case-editor-form")?.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const cap = getRoleCapabilities();
+      if (!cap.canWrite) {
+        showToast("Read-only role cannot save changes.", "error");
+        return;
+      }
+      const vals = readEditorFormValues();
+      if (!(vals.col5_firNo || "").trim() || !(vals.col7_firDate || "").trim()) {
+        showToast("FIR Number and FIR Date are required.", "error");
+        return;
+      }
+
+      const nowIso = new Date().toISOString().replace("T", " ").slice(0, 19);
+      const actor = state.user?.email || state.userRole?.role || "Officer";
+      const recordYear = Number(vals.col6_firYear || (vals.col7_firDate || "").slice(0, 4) || state.activeYear);
+      const id = state.editingCaseId || `FIR-${recordYear}-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
+
+      const finalRecord = {
+        ...vals,
+        id,
+        registerYear: recordYear,
+        col6_firYear: recordYear,
+        col3_policeStation: normalizePoliceStationName(vals.col3_policeStation),
+        col13_wardMohalla: normalizePertainsTo(vals.col13_wardMohalla),
+        col87_lastUpdatedBy: actor,
+        col88_lastUpdatedAt: nowIso
+      };
+
+      await persistCaseToStore(finalRecord);
+      closeEditorModal();
+      showToast("FIR record saved & synced.", "success");
+    });
+
+    function buildWhatsAppMessage(mode = state.waMode) {
+      const yr = state.activeYear;
+      const scoped = getYearScopedCases(yr, document.getElementById("dash-ps-select")?.value || "");
+      const st = computeStats(scoped);
+      const nowStr = new Date().toLocaleString("en-PK");
+
+      if (mode === "OVERDUE_ALERT") {
+        const ovList = scoped.filter((c) => evaluateCaseStatus(c).isOverdue);
+        const lines = ovList.slice(0, 25).map((c, i) => {
+          const info = evaluateCaseStatus(c);
+          return `${i + 1}. FIR #${c.col5_firNo || "-"} (${c.col3_policeStation || "-"}) | FIR Date: ${c.col7_firDate || "-"} | Day ${info.daysElapsed} (+${Math.max(1, info.daysElapsed - 14)}d overdue) | I/O: ${c.col31_ioName || "-"}`;
+        });
+        return `*PSRMS — OVERDUE INVESTIGATION ALERT (15TH+ DAY FROM FIR)*\nDistrict Keamari (South Zone, Karachi) • Year: ${yr}\nGenerated: ${nowStr}\nTotal Overdue (Undisposed): *${ovList.length}*\n\n${lines.join("\n") || "No overdue cases."}`;
+      }
+
+      if (mode === "FILTERED") {
+        const selectedRows = state.selectedIds.size
+          ? getFilteredRegisterCases().filter((c) => state.selectedIds.has(c.id))
+          : getFilteredRegisterCases();
+        const lines = selectedRows.slice(0, 20).map((c, i) => {
+          const info = evaluateCaseStatus(c);
+          return `${i + 1}. FIR #${c.col5_firNo || "-"} | ${c.col3_policeStation || "-"} | Date: ${c.col7_firDate || "-"} | ${c.col10_crimeHead || "-"} | I/O: ${c.col31_ioName || "-"} | [${info.label}]`;
+        });
+        return `*PSRMS — FIR REGISTER SUMMARY (${yr})*\nDistrict Keamari • Count: *${selectedRows.length}*\n\n${lines.join("\n") || "No matching FIRs."}`;
+      }
+
+      return `*PSRMS — DAILY CRIME REGISTER & 14-DAY DISPOSAL BRIEF*\nInvestigation Police • District Keamari, South Zone, Karachi\nRegister Year: *${yr}* | As of: ${nowStr}\n\n` +
+        `• Total Cases Registered: *${st.total}*\n` +
+        `• Under Time (≤ 14d from FIR): *${st.underTime}*\n` +
+        `• Overdue (15th+ Day from FIR): *${st.overdue}*\n` +
+        `• Pending (P/IO / Undisposed): *${st.pending}*\n` +
+        `• Disposed (Challan / A/B/C / FRT): *${st.disposed}*\n` +
+        `• Other District: *${st.otherDist}*`;
+    }
+
+    window.openWhatsAppShareModal = function (mode = "BRIEF") {
+      state.waMode = mode;
+      document.querySelectorAll(".wa-mode-btn").forEach((b) => {
+        const isSel = b.getAttribute("onclick")?.includes(`'${mode}'`);
+        b.className = isSel
+          ? "wa-mode-btn px-3 py-1.5 rounded-lg bg-[#075E54] text-white text-xs font-bold"
+          : "wa-mode-btn px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold";
+      });
+      const ta = document.getElementById("whatsapp-message-textarea");
+      if (ta) ta.value = buildWhatsAppMessage(mode);
+      const modal = document.getElementById("whatsapp-share-modal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    };
+
+    window.setWhatsAppMode = function (mode) {
+      openWhatsAppShareModal(mode);
+    };
+
+    window.closeWhatsAppShareModal = function () {
+      const modal = document.getElementById("whatsapp-share-modal");
+      if (modal) { modal.classList.add("hidden"); modal.classList.remove("flex"); }
+    };
+
+    window.shareSingleCaseWhatsApp = function (id) {
+      const c = state.cases.find((x) => x.id === id);
+      if (!c) return;
+      const info = evaluateCaseStatus(c);
+      const msg = `*PSRMS FIR UPDATE — DISTRICT KEAMARI*\n• FIR No.: *${c.col5_firNo || "-"}* (Date: ${c.col7_firDate || "-"})\n• Police Station: *${c.col3_policeStation || "-"}*\n• Crime Head / Sec.: ${c.col10_crimeHead || "-"} (${c.col11_sectionsLaw || "-"})\n• Accused / Arrested: ${c.col21_accusedNames || "-"} (Arrested: ${c.col24_arrestedCount || 0})\n• I/O: *${c.col31_ioName || "-"}*\n• 14d / Disposal Status: *${info.label}*\n• Stage / Remarks: ${c.col68_spApprovalStatus || c.col79_trialStage || c.col90_remarks || "-"}`;
+      const ta = document.getElementById("whatsapp-message-textarea");
+      if (ta) ta.value = msg;
+      const modal = document.getElementById("whatsapp-share-modal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    };
+
+    window.copyWhatsAppMessage = async function () {
+      const ta = document.getElementById("whatsapp-message-textarea");
+      if (!ta) return;
+      try {
+        await navigator.clipboard.writeText(ta.value);
+        showToast("WhatsApp message copied to clipboard.", "success");
+      } catch {
+        ta.select();
+        document.execCommand("copy");
+        showToast("WhatsApp message copied.", "success");
+      }
+    };
+
+    window.launchWhatsAppIntent = function () {
+      const ta = document.getElementById("whatsapp-message-textarea");
+      const phoneRaw = (document.getElementById("whatsapp-phone-input")?.value || "").replace(/\D/g, "");
+      const text = encodeURIComponent(ta?.value || "");
+      const url = phoneRaw ? `https://wa.me/${phoneRaw}?text=${text}` : `https://wa.me/?text=${text}`;
+      window.open(url, "_blank", "noopener,noreferrer");
+    };
+
+    window.openCustomPrintModal = function () {
+      const filtered = getFilteredRegisterCases();
+      const checkedCount = filtered.filter((c) => state.selectedIds.has(c.id)).length;
+      const cEl = document.getElementById("print-modal-checked-cnt");
+      const fEl = document.getElementById("print-modal-filtered-cnt");
+      if (cEl) cEl.textContent = String(checkedCount);
+      if (fEl) fEl.textContent = String(filtered.length);
+
+      const checklist = document.getElementById("print-columns-checklist");
+      if (checklist) {
+        const presetSet = new Set(DEFAULT_PRINT_COLUMNS);
+        checklist.innerHTML = COLUMNS_90.map((col) => `
+          <label class="flex items-center gap-1.5 cursor-pointer truncate" title="${escapeHtml(col.label)}">
+            <input type="checkbox" value="${col.key}" class="print-col-cb rounded text-[#0077b6]" ${presetSet.has(col.key) ? "checked" : ""} />
+            <span class="truncate">${escapeHtml(col.label)}</span>
+          </label>
+        `).join("");
+      }
+
+      const modal = document.getElementById("custom-print-modal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    };
+
+    window.closeCustomPrintModal = function () {
+      const modal = document.getElementById("custom-print-modal");
+      if (modal) { modal.classList.add("hidden"); modal.classList.remove("flex"); }
+    };
+
+    window.setPrintPreset = function (preset) {
+      const all90 = preset === "ALL_90";
+      const defSet = new Set(DEFAULT_PRINT_COLUMNS);
+      document.querySelectorAll(".print-col-cb").forEach((cb) => {
+        cb.checked = all90 ? true : defSet.has(cb.value);
+      });
+    };
+
+    window.executeCustomPrint = function () {
+      const scope = document.querySelector('input[name="printRowScope"]:checked')?.value || "CHECKED_OR_FILTERED";
+      const heading = (document.getElementById("custom-print-heading")?.value || "").trim() || "SP Investigation Meeting Register";
+      const chosenCols = Array.from(document.querySelectorAll(".print-col-cb:checked")).map((cb) => cb.value);
+      closeCustomPrintModal();
+      runPrintJob(scope, chosenCols.length ? chosenCols : DEFAULT_PRINT_COLUMNS, heading);
+    };
+
+    window.runPrintJob = function (scope = "FILTERED", allowedColKeys = null, headingText = null) {
+      const filtered = getFilteredRegisterCases();
+      let rowsToPrint = filtered;
+      if (scope === "CHECKED_OR_FILTERED") {
+        const checkedRows = filtered.filter((c) => state.selectedIds.has(c.id));
+        if (checkedRows.length > 0) rowsToPrint = checkedRows;
+      }
+
+      const activeColSet = new Set(allowedColKeys || COLUMNS_90.map((c) => c.key));
+      const titleEl = document.getElementById("print-report-title");
+      const yrEl = document.getElementById("print-meta-year");
+      const cntEl = document.getElementById("print-meta-count");
+      const dtEl = document.getElementById("print-meta-date");
+      if (titleEl) titleEl.textContent = headingText || `90-Column Crime Register & 14-Day Disposal Report (Year ${state.activeYear})`;
+      if (yrEl) yrEl.textContent = String(state.activeYear);
+      if (cntEl) cntEl.textContent = String(rowsToPrint.length);
+      if (dtEl) dtEl.textContent = new Date().toLocaleString("en-PK");
+
+      const allowedRowIds = new Set(rowsToPrint.map((c) => c.id));
+      const tbl = document.getElementById("crime-register-table");
+      if (tbl) {
+        tbl.querySelectorAll("th[data-col-key], td[data-col-key]").forEach((cell) => {
+          const k = cell.getAttribute("data-col-key");
+          cell.classList.toggle("print-exclude-col", !activeColSet.has(k));
+        });
+        tbl.querySelectorAll("tbody tr[data-row-id]").forEach((tr) => {
+          const rid = tr.getAttribute("data-row-id");
+          tr.classList.toggle("print-exclude-row", !allowedRowIds.has(rid));
+        });
+      }
+
+      window.print();
+
+      setTimeout(() => {
+        if (tbl) {
+          tbl.querySelectorAll(".print-exclude-col, .print-exclude-row").forEach((el) => {
+            el.classList.remove("print-exclude-col", "print-exclude-row");
+          });
+        }
+      }, 600);
+    };
+
+    function csvEscape(v) {
+      const s = String(v ?? "");
+      if (s.includes(",") || s.includes('"') || s.includes("\n") || s.includes("\r")) {
+        return `"${s.replace(/"/g, '""')}"`;
+      }
+      return s;
+    }
+
+    window.exportCurrentFilteredCSV = function () {
+      const rows = getFilteredRegisterCases();
+      const headers = COLUMNS_90.map((c) => c.label);
+      const lines = [headers.map(csvEscape).join(",")];
+      rows.forEach((c) => {
+        const st = evaluateCaseStatus(c);
+        const vals = COLUMNS_90.map((col) => {
+          if (col.key === "col38_daysElapsedFromFir") return st.daysElapsed;
+          if (col.key === "col39_fourteenDayDeadline") return st.day14LimitStr;
+          if (col.key === "col40_disposalStatusBadge") return st.label;
+          return c[col.key] ?? "";
+        });
+        lines.push(vals.map(csvEscape).join(","));
+      });
+      const blob = new Blob(["\uFEFF" + lines.join("\r\n")], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `Keamari_Crime_Register_${state.activeYear}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast(`Exported ${rows.length} FIR record(s) to CSV.`, "success");
+    };
+
+    window.exportCommandReportExcel = function () {
+      if (typeof XLSX === "undefined") {
+        exportCurrentFilteredCSV();
+        return;
+      }
+      const rows = getYearScopedCases(state.activeYear, "");
+      const wb = XLSX.utils.book_new();
+      const flatData = rows.map((c, idx) => {
+        const st = evaluateCaseStatus(c);
+        const obj = { "Sr.": idx + 1 };
+        COLUMNS_90.forEach((col) => {
+          if (col.key === "col38_daysElapsedFromFir") obj[col.label] = st.daysElapsed;
+          else if (col.key === "col39_fourteenDayDeadline") obj[col.label] = st.day14LimitStr;
+          else if (col.key === "col40_disposalStatusBadge") obj[col.label] = st.label;
+          else obj[col.label] = c[col.key] ?? "";
+        });
+        return obj;
+      });
+      const ws = XLSX.utils.json_to_sheet(flatData.length ? flatData : [{ Note: "No records" }]);
+      XLSX.utils.book_append_sheet(wb, ws, `Register_${state.activeYear}`);
+      XLSX.writeFile(wb, `Keamari_Command_Report_${state.activeYear}.xlsx`);
+      showToast("Excel workbook downloaded.", "success");
+    };
+
+    let parsedImportRows = [];
+
+    window.openBulkImportModal = function () {
+      const cap = getRoleCapabilities();
+      if (!cap.canImport) {
+        showToast("Bulk import is restricted to SP_ADMIN / READER_LEGAL.", "error");
+        return;
+      }
+      parsedImportRows = [];
+      document.getElementById("import-preview-area")?.classList.add("hidden");
+      const btn = document.getElementById("confirm-bulk-import-btn");
+      if (btn) btn.disabled = true;
+      const modal = document.getElementById("bulk-import-modal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    };
+
+    window.closeBulkImportModal = function () {
+      const modal = document.getElementById("bulk-import-modal");
+      if (modal) { modal.classList.add("hidden"); modal.classList.remove("flex"); }
+    };
+
+    window.downloadImportTemplateCSV = function () {
+      const sampleHeaders = ["PS", "FIR NO.", "UNDER SECTION", "DATE OF REPORT", "DATE OF OFFENCE", "NAME OF COMPLAINANT", "NAME OF ACCUSED NOMINATED", "NAME OF ACCUSED ARRESTED", "PROPERTY STOLEN/SNATCH/RECOVERD", "BRIEF FACTS OF CASE", "NAME OF I/O", "Status of Case", "FRT", "Charge Sheet", "Case pertains to"];
+      const sampleRow = ["Ittehad Town", "101/2026", "392/34 PPC", "05.12.2026", "04.12.2026", "Muhammad Ali", "Tariq Mehmood", "Tariq Mehmood", "Mobile Phone Snatched", "Street robbery reported", "SI Arshad", "P/IO", "", "", "K-Electric"];
+      const csv = "\uFEFF" + [sampleHeaders.join(","), sampleRow.map(csvEscape).join(",")].join("\r\n");
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "PSRMS_55Col_FIR_Import_Template.csv";
+      a.click();
+      URL.revokeObjectURL(url);
+    };
+
+    function findHeaderRowIndex(aoa) {
+      const keywords = [
+        "fir", "ps", "police station", "i/o", "io", "report", "date",
+        "complainant", "accused", "section", "challan", "status", "class", "frt"
+      ];
+      let bestIdx = 0;
+      let bestScore = -1;
+
+      for (let i = 0; i < Math.min(aoa.length, 15); i++) {
+        const row = aoa[i] || [];
+        let score = 0;
+        for (const cell of row) {
+          const txt = String(cell || "").trim().toLowerCase();
+          if (!txt) continue;
+          if (keywords.some((kw) => txt === kw || txt.includes(kw))) {
+            score += 1;
+          }
+        }
+        if (score > bestScore) {
+          bestScore = score;
+          bestIdx = i;
+        }
+      }
+      return bestScore >= 2 ? bestIdx : 0;
+    }
+
+    function detectColumnKeyByFuzzyName(rawKey) {
+      const k = String(rawKey || "").trim().toLowerCase().replace(/[\s_]+/g, " ");
+      if (!k || k.startsWith("unnamed: 0")) return null;
+
+      const exactMap = {
+        "ps": "col3_policeStation",
+        "police station": "col3_policeStation",
+        "thana": "col3_policeStation",
+        "sub division": "col2_subDivision",
+        "sub-division": "col2_subDivision",
+        "subdivision": "col2_subDivision",
+        "fir no": "col5_firNo",
+        "fir no.": "col5_firNo",
+        "fir number": "col5_firNo",
+        "fir#": "col5_firNo",
+        "under section": "col11_sectionsLaw",
+        "sections": "col11_sectionsLaw",
+        "section": "col11_sectionsLaw",
+        "date of report": "col7_firDate",
+        "report date": "col7_firDate",
+        "fir date": "col7_firDate",
+        "date of offence": "col9_occurrenceDateTime",
+        "offence date": "col9_occurrenceDateTime",
+        "case pertains to": "col13_wardMohalla",
+        "pertains to": "col13_wardMohalla",
+        "unnamed: 1": "col14_gpsCoordinates",
+        "unnamed: 2": "col15_psEntryNo",
+        "name of complainant": "col16_complainantName",
+        "complainant": "col16_complainantName",
+        "complainant name": "col16_complainantName",
+        "name of accused nominated": "col21_accusedNames",
+        "accused nominated": "col21_accusedNames",
+        "accused": "col21_accusedNames",
+        "name of accused arrested": "col26_accusedAddress",
+        "accused arrested": "col26_accusedAddress",
+        "property stolen/snatch/recoverd": "col52_stolenPropertyDesc",
+        "property stolen/snatch/recovered": "col52_stolenPropertyDesc",
+        "property": "col52_stolenPropertyDesc",
+        "brief facts of case": "col30_motiveBrief",
+        "brief facts": "col30_motiveBrief",
+        "facts": "col30_motiveBrief",
+        "name of i/o": "col31_ioName",
+        "name of io": "col31_ioName",
+        "i/o": "col31_ioName",
+        "io": "col31_ioName",
+        "io name": "col31_ioName",
+        "status of case": "col68_spApprovalStatus",
+        "case status": "col68_spApprovalStatus",
+        "status": "col68_spApprovalStatus",
+        "frt": "col74_challanSubmissionDate",
+        "charge sheet": "col75_courtSubmissionDate",
+        "chargesheet": "col75_courtSubmissionDate",
+        "challan date": "col80_challanCutDate",
+        "remarks": "col90_remarks"
+      };
+
+      if (exactMap[k]) return exactMap[k];
+
+      if (k.includes("fir") && (k.includes("no") || k.includes("num") || k.includes("#"))) return "col5_firNo";
+      if (k === "ps" || k.includes("police station") || k.includes("thana")) return "col3_policeStation";
+      if (k.includes("report") && k.includes("date")) return "col7_firDate";
+      if (k.includes("fir") && k.includes("date")) return "col7_firDate";
+      if (k.includes("offence") && k.includes("date")) return "col9_occurrenceDateTime";
+      if (k.includes("section")) return "col11_sectionsLaw";
+      if (k.includes("pertain")) return "col13_wardMohalla";
+      if (k.includes("complainant")) return "col16_complainantName";
+      if (k.includes("arrest") && k.includes("accused")) return "col26_accusedAddress";
+      if (k.includes("accused")) return "col21_accusedNames";
+      if (k.includes("property") || k.includes("stolen") || k.includes("snatch") || k.includes("recover")) return "col52_stolenPropertyDesc";
+      if (k.includes("fact") || k.includes("brief")) return "col30_motiveBrief";
+      if (k === "i/o" || k === "io" || k.includes("i/o") || k.includes("investigat")) return "col31_ioName";
+      if (k.includes("status") || k.includes("disposal")) return "col68_spApprovalStatus";
+      if (k.includes("charge") && k.includes("sheet")) return "col75_courtSubmissionDate";
+      if (k.includes("frt")) return "col74_challanSubmissionDate";
+      if (k.includes("challan") && k.includes("date")) return "col80_challanCutDate";
+      if (k.includes("remark")) return "col90_remarks";
+
+      return null;
+    }
+
+    function mapRawRowToCase(rawRow) {
+      const rec = {
+        registerYear: Number(state.activeYear),
+        col6_firYear: Number(state.activeYear),
+        col41_otherDistrictFlag: "No (District Keamari)",
+        col68_spApprovalStatus: "P/IO",
+        col73_challanType: "Not Yet Submitted",
+        col81_disposalCategory: "Under Investigation"
+      };
+
+      Object.entries(rawRow || {}).forEach(([k, v]) => {
+        const cleanK = String(k || "").trim().toLowerCase();
+        const directCol = COLUMNS_90.find((c) => c.key.toLowerCase() === cleanK || c.label.toLowerCase() === cleanK);
+        const targetKey = directCol ? directCol.key : detectColumnKeyByFuzzyName(k);
+        if (targetKey && v !== null && v !== undefined && String(v).trim() !== "") {
+          if (!rec[targetKey] || rec[targetKey] === "P/IO") {
+            rec[targetKey] = String(v).trim();
+          }
+        }
+      });
+
+      rec.col3_policeStation = normalizePoliceStationName(rec.col3_policeStation);
+      rec.col13_wardMohalla = normalizePertainsTo(rec.col13_wardMohalla);
+      if (rec.col3_policeStation && !rec.col2_subDivision) {
+        const foundPs = POLICE_STATIONS.find((p) => p.name === rec.col3_policeStation);
+        if (foundPs) rec.col2_subDivision = foundPs.subDiv;
+      }
+
+      if (rec.col7_firDate) {
+        const isoDate = normalizeDateField(rec.col7_firDate);
+        if (/^\d{4}-\d{2}-\d{2}$/.test(isoDate)) {
+          rec.col7_firDate = isoDate;
+          const yrNum = Number(isoDate.slice(0, 4));
+          if (yrNum >= 2000 && yrNum <= 2100) {
+            rec.registerYear = yrNum;
+            rec.col6_firYear = yrNum;
+          }
+        }
+      }
+
+      if (rec.col80_challanCutDate) {
+        const isoChallan = normalizeDateField(rec.col80_challanCutDate);
+        if (/^\d{4}-\d{2}-\d{2}$/.test(isoChallan)) rec.col80_challanCutDate = isoChallan;
+      }
+
+      const mappedStatus = mapExcelStatusToHead(rec.col68_spApprovalStatus);
+      if (mappedStatus) rec.col68_spApprovalStatus = mappedStatus;
+
+      const frtVal = String(rec.col74_challanSubmissionDate || "").trim().toLowerCase();
+      const csVal = String(rec.col75_courtSubmissionDate || "").trim().toLowerCase();
+
+      if (
+        rec.col68_spApprovalStatus === "Challan" ||
+        csVal === "x" ||
+        csVal === "yes" ||
+        Boolean((rec.col80_challanCutDate || "").trim())
+      ) {
+        rec.col81_disposalCategory = "Challan Submitted";
+        rec.col73_challanType = "Challan (173 CrPC)";
+        if (!rec.col68_spApprovalStatus || rec.col68_spApprovalStatus === "P/IO") {
+          rec.col68_spApprovalStatus = "Challan";
+        }
+      } else if (
+        ["a class", "b class", "c class"].includes(String(rec.col68_spApprovalStatus || "").toLowerCase()) ||
+        frtVal === "x" ||
+        frtVal === "yes"
+      ) {
+        rec.col81_disposalCategory = "Cancelled / 'A'/'B'/'C' Class";
+        if (rec.col68_spApprovalStatus === "A Class") rec.col73_challanType = "'A' Class (Untraced)";
+        else if (rec.col68_spApprovalStatus === "B Class") rec.col73_challanType = "'B' Class (False)";
+        else if (rec.col68_spApprovalStatus === "C Class") rec.col73_challanType = "'C' Class (Non-Cognizable / Mistake)";
+        else {
+          rec.col73_challanType = "'A' Class (Untraced)";
+          if (!rec.col68_spApprovalStatus || rec.col68_spApprovalStatus === "P/IO") {
+            rec.col68_spApprovalStatus = "A Class";
+          }
+        }
+      } else {
+        rec.col81_disposalCategory = "Under Investigation";
+        if (!rec.col68_spApprovalStatus) rec.col68_spApprovalStatus = "P/IO";
+      }
+
+      return rec;
+    }
+
+    document.getElementById("bulk-file-input")?.addEventListener("change", async (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      try {
+        const buf = await file.arrayBuffer();
+        const wb = XLSX.read(buf, { type: "array" });
+        const targetSheetName =
+          wb.SheetNames.find((n) => n.trim().toLowerCase() === "main crime") || wb.SheetNames[0];
+        const ws = wb.Sheets[targetSheetName];
+
+        const aoa = XLSX.utils.sheet_to_json(ws, { header: 1, defval: "" });
+        const headerRowIdx = findHeaderRowIndex(aoa);
+        const jsonRows = XLSX.utils.sheet_to_json(ws, { range: headerRowIdx, defval: "" });
+
+        parsedImportRows = jsonRows
+          .map((rawRow) => {
+            const mapped = mapRawRowToCase(rawRow);
+            const nonEmptyEntries = Object.entries(rawRow || {}).filter(([, v]) => String(v ?? "").trim() !== "");
+            if (!mapped.col5_firNo && nonEmptyEntries.length > 0) {
+              const possibleFir = nonEmptyEntries.find(([k]) => /fir|no|sr|case/i.test(k));
+              if (possibleFir) mapped.col5_firNo = String(possibleFir[1]).trim();
+            }
+            if (!mapped.col3_policeStation && nonEmptyEntries.length > 0) {
+              const possiblePs = nonEmptyEntries.find(([k]) => /\bps\b|station|thana/i.test(k));
+              if (possiblePs) mapped.col3_policeStation = normalizePoliceStationName(possiblePs[1]);
+            }
+            return { ...mapped, _hasData: nonEmptyEntries.length > 0 };
+          })
+          .filter((r) => r._hasData)
+          .map(({ _hasData, ...cleanRec }) => cleanRec);
+
+        document.getElementById("import-filename-label").textContent =
+          `${file.name} (${targetSheetName} • Header Row ${headerRowIdx + 1})`;
+        document.getElementById("import-parsed-count").textContent = String(parsedImportRows.length);
+        document.getElementById("import-preview-area")?.classList.remove("hidden");
+        document.getElementById("confirm-bulk-import-btn").disabled = parsedImportRows.length === 0;
+
+        const thead = document.getElementById("import-preview-thead");
+        const tbody = document.getElementById("import-preview-tbody");
+        if (thead && tbody) {
+          thead.innerHTML = `<tr><th class="p-2">#</th><th class="p-2">FIR No.</th><th class="p-2">Report Date</th><th class="p-2">PS</th><th class="p-2">I/O</th><th class="p-2">Excel Status</th><th class="p-2">Computed Status</th></tr>`;
+          tbody.innerHTML = parsedImportRows.slice(0, 25).map((r, i) => {
+            const st = evaluateCaseStatus(r);
+            return `<tr><td class="p-2">${i + 1}</td><td class="p-2 font-bold">${escapeHtml(r.col5_firNo || "-")}</td><td class="p-2 tabular-nums">${escapeHtml(r.col7_firDate || "-")}</td><td class="p-2">${escapeHtml(r.col3_policeStation || "-")}</td><td class="p-2">${escapeHtml(r.col31_ioName || "-")}</td><td class="p-2 font-semibold">${escapeHtml(r.col68_spApprovalStatus || "-")}</td><td class="p-2"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${st.badgeClass}">${escapeHtml(st.label)}</span></td></tr>`;
+          }).join("");
+        }
+
+        if (parsedImportRows.length === 0) {
+          showToast("فائل میں کوئی ڈیٹا قطار نہیں ملی۔ براہِ کرم شیٹ چیک کریں۔", "warning");
+        }
+      } catch (err) {
+        console.error("Import parse error:", err);
+        showToast("فائل پڑھنے میں مسئلہ آیا: " + (err?.message || "Invalid format"), "error");
+      }
+    });
+
+    window.executeBulkImport = async function () {
+      if (!parsedImportRows.length) return;
+      const nowIso = new Date().toISOString().replace("T", " ").slice(0, 19);
+      const actor = state.user?.email || "BulkImport";
+      const created = parsedImportRows.map((r, idx) => {
+        const yr = Number(r.registerYear || r.col6_firYear || (r.col7_firDate || "").slice(0, 4) || state.activeYear);
+        return {
+          ...r,
+          id: `IMP-${yr}-${Date.now()}-${idx}`,
+          registerYear: yr,
+          col6_firYear: yr,
+          col87_lastUpdatedBy: actor,
+          col88_lastUpdatedAt: nowIso
+        };
+      });
+
+      state.cases = [...created, ...state.cases];
+      saveJSON(LS_CASES_BACKUP_KEY, state.cases);
+      refreshAllViews();
+
+      if (state.db) {
+        try {
+          for (let i = 0; i < created.length; i += 400) {
+            const batch = writeBatch(state.db);
+            created.slice(i, i + 400).forEach((rec) => batch.set(doc(state.db, "crime_register_cases", rec.id), rec, { merge: true }));
+            await batch.commit();
+          }
+        } catch (err) {
+          console.warn("Firestore batch import warning:", err);
+        }
+      }
+
+      closeBulkImportModal();
+      showToast(`Imported ${created.length} FIR record(s).`, "success");
+    };
+
+    window.closeYearRolloverModal = function () {
+      const m = document.getElementById("year-rollover-modal");
+      if (m) { m.classList.add("hidden"); m.classList.remove("flex"); }
+    };
+
+    document.getElementById("open-rollover-modal-btn")?.addEventListener("click", () => {
+      document.getElementById("rollover-close-year").value = String(state.activeYear);
+      document.getElementById("rollover-new-year").value = String(Number(state.activeYear) + 1);
+      const m = document.getElementById("year-rollover-modal");
+      m.classList.remove("hidden");
+      m.classList.add("flex");
+    });
+
+    document.getElementById("year-rollover-form")?.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const closeYr = Number(document.getElementById("rollover-close-year").value);
+      const newYr = Number(document.getElementById("rollover-new-year").value);
+      const carryPending = document.getElementById("rollover-carry-pending").checked;
+
+      const existingClose = state.years.find((y) => Number(y.year) === closeYr) || { year: closeYr, openedAt: `${closeYr}-01-01` };
+      await persistYearToStore({ ...existingClose, year: closeYr, status: "CLOSED", closedAt: formatDateISO(new Date()) });
+      await persistYearToStore({ year: newYr, status: "OPEN", openedAt: formatDateISO(new Date()), closedAt: null, notes: `Opened Register Year ${newYr}` });
+
+      if (carryPending) {
+        const pendingCases = state.cases.filter((c) => {
+          const yr = Number(c.registerYear || c.col6_firYear || (c.col7_firDate || "").slice(0, 4) || closeYr);
+          return yr === closeYr && evaluateCaseStatus(c).isPending;
+        });
+        for (const pc of pendingCases) {
+          const carried = {
+            ...pc,
+            id: `CARRY-${newYr}-${pc.id}`,
+            registerYear: newYr,
+            col90_remarks: `${pc.col90_remarks ? pc.col90_remarks + " | " : ""}Carried from ${closeYr}`
+          };
+          await persistCaseToStore(carried);
+        }
+      }
+
+      state.activeYear = newYr;
+      state.filters.year = newYr;
+      closeYearRolloverModal();
+      refreshAllViews();
+      showToast(`Closed ${closeYr} and opened Register Year ${newYr}.`, "success");
+    });
+
+    document.getElementById("rbac-assign-form")?.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const email = document.getElementById("rbac-email-input").value.trim().toLowerCase();
+      const role = document.getElementById("rbac-role-select").value;
+      const subDivision = document.getElementById("rbac-subdiv-select").value;
+      const policeStation = document.getElementById("rbac-ps-select").value;
+      if (!email) return;
+      await persistRoleToStore({ email, role, subDivision, policeStation });
+      e.target.reset();
+      showToast(`Saved role ${role} for ${email}.`, "success");
+    });
+
+    function bindEvents() {
+      document.querySelectorAll(".nav-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const v = btn.getAttribute("data-view");
+          if (v) switchView(v);
+        });
+      });
+
+      document.getElementById("top-new-fir-btn")?.addEventListener("click", () => openNewCaseModal());
+      document.getElementById("top-import-btn")?.addEventListener("click", () => openBulkImportModal());
+      document.getElementById("sidebar-add-year-btn")?.addEventListener("click", () => document.getElementById("open-rollover-modal-btn")?.click());
+
+      document.getElementById("toggle-sidebar-btn")?.addEventListener("click", () => {
+        const sb = document.getElementById("left-sidebar");
+        if (sb) sb.classList.toggle("hidden");
+      });
+
+      document.getElementById("back-from-editor-btn")?.addEventListener("click", closeEditorModal);
+      document.getElementById("close-editor-modal-btn")?.addEventListener("click", closeEditorModal);
+      document.getElementById("cancel-editor-btn")?.addEventListener("click", closeEditorModal);
+
+      ["header-year-select", "dash-year-select", "flt-year"].forEach((id) => {
+        document.getElementById(id)?.addEventListener("change", (e) => {
+          const yr = Number(e.target.value);
+          state.activeYear = yr;
+          state.filters.year = yr;
+          refreshAllViews();
+        });
+      });
+
+      document.getElementById("dash-ps-select")?.addEventListener("change", () => renderDashboard());
+
+      const filterBindings = [
+        ["flt-month", "month"],
+        ["flt-subdiv", "subDiv"],
+        ["flt-ps", "ps"],
+        ["flt-status", "status"],
+        ["flt-crime-head", "crimeHead"],
+        ["flt-fir-no", "firNo"],
+        ["flt-io", "io"],
+        ["flt-accused", "accused"],
+        ["flt-complainant", "complainant"],
+        ["flt-date-from", "dateFrom"],
+        ["flt-date-to", "dateTo"],
+        ["flt-global-search", "search"]
+      ];
+      filterBindings.forEach(([elId, key]) => {
+        const el = document.getElementById(elId);
+        if (!el) return;
+        const evt = el.tagName === "SELECT" || el.type === "date" ? "change" : "input";
+        el.addEventListener(evt, () => {
+          state.filters[key] = el.value;
+          renderRegisterTable();
+        });
+      });
+
+      document.getElementById("select-filtered-btn")?.addEventListener("click", () => {
+        getFilteredRegisterCases().forEach((c) => state.selectedIds.add(c.id));
+        renderRegisterTable();
+        updateBulkDeleteUI();
+      });
+
+      document.getElementById("clear-selection-btn")?.addEventListener("click", () => window.clearSelection());
+
+      document.getElementById("flt-reset-btn")?.addEventListener("click", () => {
+        state.filters = {
+          year: Number(state.activeYear),
+          month: "", subDiv: "", ps: "", status: "ALL", crimeHead: "",
+          firNo: "", io: "", accused: "", complainant: "", dateFrom: "", dateTo: "", search: ""
+        };
+        ["flt-month", "flt-subdiv", "flt-ps", "flt-crime-head", "flt-fir-no", "flt-io", "flt-accused", "flt-complainant", "flt-date-from", "flt-date-to", "flt-global-search"].forEach((id) => {
+          const el = document.getElementById(id);
+          if (el) el.value = "";
+        });
+        const stEl = document.getElementById("flt-status");
+        if (stEl) stEl.value = "ALL";
+        renderRegisterTable();
+      });
+
+      document.getElementById("io-table-search")?.addEventListener("input", () => renderIOWorkloadView());
+
+      document.getElementById("toggle-login-pass-btn")?.addEventListener("click", () => {
+        const inp = document.getElementById("login-password");
+        if (inp) inp.type = inp.type === "password" ? "text" : "password";
+      });
+
+      document.getElementById("firebase-login-form")?.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const email = document.getElementById("login-email").value.trim();
+        const pass = document.getElementById("login-password").value;
+        const errBox = document.getElementById("login-error-box");
+        const btn = document.getElementById("firebase-login-submit-btn");
+        if (errBox) errBox.classList.add("hidden");
+        if (!state.auth) {
+          if (errBox) { errBox.textContent = "Firebase Auth is not initialized."; errBox.classList.remove("hidden"); }
+          return;
+        }
+        try {
+          if (btn) btn.disabled = true;
+          await signInWithEmailAndPassword(state.auth, email, pass);
+        } catch (err) {
+          if (errBox) {
+            errBox.textContent = err?.message || "Sign-in failed. Check email and password.";
+            errBox.classList.remove("hidden");
+          }
+        } finally {
+          if (btn) btn.disabled = false;
+        }
+      });
+
+      document.getElementById("firebase-logout-btn")?.addEventListener("click", async () => {
+        try {
+          if (state.auth) await signOut(state.auth);
+        } catch (err) {
+          showToast("Logout error: " + (err?.message || ""), "error");
+        }
+      });
+
+      const openFsModal = () => {
+        const m = document.getElementById("firestore-config-modal");
+        if (m) { m.classList.remove("hidden"); m.classList.add("flex"); }
+      };
+      const closeFsModal = () => {
+        const m = document.getElementById("firestore-config-modal");
+        if (m) { m.classList.add("hidden"); m.classList.remove("flex"); }
+      };
+      document.getElementById("open-firestore-modal-btn")?.addEventListener("click", openFsModal);
+      document.getElementById("auth-screen-cfg-btn")?.addEventListener("click", openFsModal);
+      document.getElementById("close-firestore-modal-btn")?.addEventListener("click", closeFsModal);
+      document.getElementById("cancel-firestore-modal-btn")?.addEventListener("click", closeFsModal);
+
+      document.getElementById("reset-default-firebase-cfg-btn")?.addEventListener("click", () => {
+        localStorage.removeItem(LS_FIREBASE_CFG_KEY);
+        document.getElementById("firebase-config-json-input").value = JSON.stringify(DEFAULT_FIREBASE_CONFIG, null, 2);
+        document.getElementById("firestore-modal-status").textContent = "Reset to keamari-crime-register default config.";
+      });
+
+      document.getElementById("save-firestore-cfg-btn")?.addEventListener("click", async () => {
+        const raw = document.getElementById("firebase-config-json-input").value;
+        try {
+          const parsed = JSON.parse(raw);
+          localStorage.setItem(LS_FIREBASE_CFG_KEY, JSON.stringify(parsed));
+          closeFsModal();
+          await initFirebaseAndAuth();
+          showToast("Firebase configuration updated.", "success");
+        } catch {
+          document.getElementById("firestore-modal-status").textContent = "Invalid JSON format.";
+        }
+      });
+
+      setInterval(() => {
+        const clk = document.getElementById("header-clock");
+        if (clk) clk.textContent = new Date().toLocaleString("en-PK");
+      }, 1000);
+    }
+
+    populatePoliceStationDropdowns();
+    bindEvents();
+    refreshAllViews();
+    initFirebaseAndAuth();
+  </script>
+</body>
+</html>
