@@ -76,7 +76,7 @@
         </button>
         <div class="pt-2 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-500">
           <span>Project: <strong class="text-slate-700">keamari-crime-register</strong></span>
-          <button type="button" id="auth-screen-cfg-btn" class="text-[#0077b6] font-bold hover:underline">Firebase Config</button>
+          <span class="text-emerald-700 font-semibold flex items-center gap-1"><i class="fa-solid fa-lock"></i>Authorized Access Only</span>
         </div>
       </form>
     </div>
@@ -128,7 +128,7 @@
             <select id="header-year-select" class="bg-[#023e8a] text-white text-xs sm:text-sm font-bold rounded-lg px-2 py-1 border border-sky-300/40 focus:outline-none cursor-pointer tabular-nums"></select>
             <span id="header-year-badge" class="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-emerald-400 text-slate-950">OPEN</span>
           </div>
-          <button id="open-firestore-modal-btn" class="bg-white/15 hover:bg-white/25 border border-white/25 text-white text-xs font-bold px-3 py-2 rounded-xl flex items-center gap-1.5 transition" title="Configure Firebase Firestore Cloud Sync">
+          <button id="open-firestore-modal-btn" class="rbac-admin-only bg-white/15 hover:bg-white/25 border border-white/25 text-white text-xs font-bold px-3 py-2 rounded-xl flex items-center gap-1.5 transition" title="Configure Firebase Firestore Cloud Sync">
             <i class="fa-solid fa-cloud-arrow-up"></i>
             <span class="hidden sm:inline">Firestore Sync</span>
           </button>
@@ -2123,7 +2123,7 @@
 
       const openFs = () => { const m = document.getElementById("firestore-config-modal"); m.classList.remove("hidden"); m.classList.add("flex"); };
       const closeFs = () => { const m = document.getElementById("firestore-config-modal"); m.classList.add("hidden"); m.classList.remove("flex"); };
-      ["open-firestore-modal-btn", "auth-screen-cfg-btn"].forEach((id) => document.getElementById(id)?.addEventListener("click", openFs));
+      document.getElementById("open-firestore-modal-btn")?.addEventListener("click", openFs);
       ["close-firestore-modal-btn", "cancel-firestore-modal-btn"].forEach((id) => document.getElementById(id)?.addEventListener("click", closeFs));
       document.getElementById("reset-default-firebase-cfg-btn")?.addEventListener("click", () => { localStorage.removeItem(LS_FIREBASE_CFG_KEY); document.getElementById("firebase-config-json-input").value = JSON.stringify(DEFAULT_FIREBASE_CONFIG, null, 2); });
       document.getElementById("save-firestore-cfg-btn")?.addEventListener("click", async () => { localStorage.setItem(LS_FIREBASE_CFG_KEY, JSON.stringify(JSON.parse(document.getElementById("firebase-config-json-input").value))); closeFs(); await initFirebaseAndAuth(); });
