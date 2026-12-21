@@ -114,7 +114,7 @@
                 PSRMS — CRIME REGISTER &amp; INVESTIGATION SYSTEM
               </h1>
               <span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-amber-400 text-slate-950">
-                124 Auto-Mapped Cols • 13 PS (Incl. KPT)
+                124 Auto-Mapped Cols • Up to 6,000 Rows
               </span>
             </div>
             <p class="text-[11px] sm:text-xs text-sky-100">
@@ -140,15 +140,6 @@
               </div>
               <div id="header-clock" class="text-[11px] text-sky-100 tabular-nums"></div>
             </div>
-            <div class="w-9 h-9 rounded-full bg-white p-1 flex items-center justify-center shadow">
-              <svg viewBox="0 0 100 100" class="w-full h-full">
-                <circle cx="50" cy="50" r="46" fill="#023e8a" stroke="#d97706" stroke-width="4" />
-                <circle cx="50" cy="50" r="35" fill="#ffffff" />
-                <polygon points="50,18 58,38 80,38 62,51 69,72 50,59 31,72 38,51 20,38 42,38" fill="#0077b6" />
-                <circle cx="50" cy="48" r="9" fill="#d97706" />
-                <text x="50" y="85" text-anchor="middle" font-size="8.5" font-weight="800" fill="#023e8a">KEAMARI</text>
-              </svg>
-            </div>
           </div>
           <button id="firebase-logout-btn" class="bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold px-3 py-2 rounded-xl shadow flex items-center gap-1.5 transition" title="Sign Out">
             <i class="fa-solid fa-right-from-bracket"></i>
@@ -161,43 +152,35 @@
         <div class="max-w-[1680px] mx-auto px-3 sm:px-6 py-1.5 flex flex-wrap items-center justify-between gap-2">
           <div class="flex flex-wrap items-center gap-1.5">
             <button data-view="dashboard" class="nav-btn px-3 py-2 rounded-lg text-xs sm:text-sm font-bold bg-white text-[#023e8a] shadow flex items-center gap-1.5 transition">
-              <i class="fa-solid fa-gauge-high"></i>
-              <span>Dashboard</span>
+              <i class="fa-solid fa-gauge-high"></i><span>Dashboard</span>
             </button>
             <button data-view="register" class="nav-btn px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold text-white hover:bg-white/15 flex items-center gap-1.5 transition">
-              <i class="fa-solid fa-table-list"></i>
-              <span>Crime Register (124 Cols)</span>
+              <i class="fa-solid fa-table-list"></i><span>Crime Register (124 Cols)</span>
             </button>
             <button id="top-new-fir-btn" class="rbac-write-only px-3 py-2 rounded-lg text-xs sm:text-sm font-bold bg-emerald-500 hover:bg-emerald-600 text-white shadow flex items-center gap-1.5 transition">
-              <i class="fa-solid fa-plus-circle"></i>
-              <span>Register New FIR</span>
+              <i class="fa-solid fa-plus-circle"></i><span>Register New FIR</span>
             </button>
             <button id="top-import-btn" class="rbac-write-only px-3 py-2 rounded-lg text-xs sm:text-sm font-bold bg-amber-400 hover:bg-amber-300 text-slate-950 shadow flex items-center gap-1.5 transition">
-              <i class="fa-solid fa-file-import"></i>
-              <span>Sync Excel / Sheet</span>
+              <i class="fa-solid fa-file-import"></i><span>Sync Excel / Sheet</span>
             </button>
             <button data-view="reports" class="nav-btn px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold text-white hover:bg-white/15 flex items-center gap-1.5 transition">
-              <i class="fa-solid fa-chart-pie"></i>
-              <span>Command Reports</span>
+              <i class="fa-solid fa-chart-pie"></i><span>Command Reports</span>
             </button>
             <button data-view="officers" class="nav-btn px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold text-white hover:bg-white/15 flex items-center gap-1.5 transition">
-              <i class="fa-solid fa-user-check"></i>
-              <span>I/O Case Counts</span>
+              <i class="fa-solid fa-user-check"></i><span>I/O Case Counts</span>
             </button>
             <button data-view="years" class="nav-btn px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold text-white hover:bg-white/15 flex items-center gap-1.5 transition">
-              <i class="fa-solid fa-calendar-days"></i>
-              <span>Year Registers</span>
+              <i class="fa-solid fa-calendar-days"></i><span>Year Registers</span>
             </button>
             <button id="nav-rbac-btn" data-view="rbac" class="nav-btn rbac-admin-only px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold text-white hover:bg-white/15 flex items-center gap-1.5 transition">
-              <i class="fa-solid fa-user-shield"></i>
-              <span>Roles &amp; Access</span>
+              <i class="fa-solid fa-user-shield"></i><span>Roles &amp; Access</span>
             </button>
           </div>
           <div class="flex items-center gap-2 text-xs">
             <span id="rbac-scope-badge" class="bg-amber-400/20 border border-amber-300/40 text-amber-100 px-2.5 py-1 rounded-full font-semibold">
               Access: District-Wide (Admin)
             </span>
-            <span id="storage-mode-badge" class="bg-sky-950/60 text-sky-100 px-3 py-1 rounded-full flex items-center gap-1.5">
+            <span id="storage-mode-badge" class="bg-sky-950/60 text-sky-100 px-3 py-1 rounded-full flex items-center gap-1.5 tabular-nums">
               <i class="fa-solid fa-hard-drive text-emerald-300"></i>
               <span>Connecting Firestore...</span>
             </span>
@@ -213,9 +196,7 @@
             <h2 class="text-xs font-extrabold uppercase tracking-wider text-[#023e8a]">
               <i class="fa-solid fa-book mr-1.5 text-[#0077b6]"></i>Register Years
             </h2>
-            <button id="sidebar-add-year-btn" class="rbac-admin-only text-[11px] font-bold bg-sky-100 hover:bg-sky-200 text-[#023e8a] px-2 py-0.5 rounded-md">
-              + New Year
-            </button>
+            <button id="sidebar-add-year-btn" class="rbac-admin-only text-[11px] font-bold bg-sky-100 hover:bg-sky-200 text-[#023e8a] px-2 py-0.5 rounded-md">+ New Year</button>
           </div>
           <div id="sidebar-years-list" class="space-y-1.5"></div>
         </div>
@@ -226,24 +207,19 @@
           </h2>
           <div class="space-y-1 text-xs">
             <button onclick="applyQuickStatusFilter('ALL')" class="w-full flex items-center justify-between px-3 py-1.5 rounded-lg hover:bg-slate-100 font-semibold text-slate-700">
-              <span>Total Registered</span>
-              <span id="sb-cnt-all" class="bg-slate-200 text-slate-800 px-2 py-0.5 rounded-full font-bold tabular-nums">0</span>
+              <span>Total Registered</span><span id="sb-cnt-all" class="bg-slate-200 text-slate-800 px-2 py-0.5 rounded-full font-bold tabular-nums">0</span>
             </button>
             <button onclick="applyQuickStatusFilter('IN_TIME')" class="w-full flex items-center justify-between px-3 py-1.5 rounded-lg hover:bg-emerald-50 font-semibold text-emerald-800">
-              <span>In Time (&le; 14d)</span>
-              <span id="sb-cnt-undertime" class="bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-full font-bold tabular-nums">0</span>
+              <span>In Time (&le; 14d)</span><span id="sb-cnt-undertime" class="bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-full font-bold tabular-nums">0</span>
             </button>
             <button onclick="applyQuickStatusFilter('LATE')" class="w-full flex items-center justify-between px-3 py-1.5 rounded-lg hover:bg-rose-50 font-semibold text-rose-800">
-              <span>Late / Overdue (15d+)</span>
-              <span id="sb-cnt-overdue" class="bg-rose-100 text-rose-700 px-2 py-0.5 rounded-full font-bold tabular-nums">0</span>
+              <span>Late / Overdue (15d+)</span><span id="sb-cnt-overdue" class="bg-rose-100 text-rose-700 px-2 py-0.5 rounded-full font-bold tabular-nums">0</span>
             </button>
             <button onclick="applyQuickStatusFilter('PENDING')" class="w-full flex items-center justify-between px-3 py-1.5 rounded-lg hover:bg-amber-50 font-semibold text-amber-800">
-              <span>All Pending (Undisposed)</span>
-              <span id="sb-cnt-pending" class="bg-amber-100 text-amber-800 px-2 py-0.5 rounded-full font-bold tabular-nums">0</span>
+              <span>All Pending (Undisposed)</span><span id="sb-cnt-pending" class="bg-amber-100 text-amber-800 px-2 py-0.5 rounded-full font-bold tabular-nums">0</span>
             </button>
             <button onclick="applyQuickStatusFilter('CASE_TRANSFER')" class="w-full flex items-center justify-between px-3 py-1.5 rounded-lg hover:bg-purple-50 font-semibold text-purple-800">
-              <span>Case Transfer / Other Unit</span>
-              <span id="sb-cnt-otherdist" class="bg-purple-100 text-purple-800 px-2 py-0.5 rounded-full font-bold tabular-nums">0</span>
+              <span>Case Transfer / Other Unit</span><span id="sb-cnt-otherdist" class="bg-purple-100 text-purple-800 px-2 py-0.5 rounded-full font-bold tabular-nums">0</span>
             </button>
           </div>
         </div>
@@ -254,39 +230,29 @@
           </h2>
           <div class="space-y-1 text-xs">
             <button onclick="applyQuickStatusFilter('DISPOSED_ALL')" class="w-full flex items-center justify-between px-3 py-1.5 rounded-lg hover:bg-sky-50 font-bold text-sky-900">
-              <span>Total Disposed</span>
-              <span id="sb-cnt-disposed" class="bg-sky-100 text-sky-900 px-2 py-0.5 rounded-full font-bold tabular-nums">0</span>
+              <span>Total Disposed</span><span id="sb-cnt-disposed" class="bg-sky-100 text-sky-900 px-2 py-0.5 rounded-full font-bold tabular-nums">0</span>
             </button>
             <button onclick="applyQuickStatusFilter('CHALLAN')" class="w-full flex items-center justify-between px-3 py-1.5 rounded-lg hover:bg-blue-50 font-semibold text-blue-800">
-              <span>1. Challan</span>
-              <span id="sb-cnt-challan" class="bg-blue-100 text-blue-800 px-2 py-0.5 rounded-full font-bold tabular-nums">0</span>
+              <span>1. Challan</span><span id="sb-cnt-challan" class="bg-blue-100 text-blue-800 px-2 py-0.5 rounded-full font-bold tabular-nums">0</span>
             </button>
             <button onclick="applyQuickStatusFilter('A_CLASS')" class="w-full flex items-center justify-between px-3 py-1.5 rounded-lg hover:bg-teal-50 font-semibold text-teal-800">
-              <span>2. A Class</span>
-              <span id="sb-cnt-aclass" class="bg-teal-100 text-teal-800 px-2 py-0.5 rounded-full font-bold tabular-nums">0</span>
+              <span>2. A Class</span><span id="sb-cnt-aclass" class="bg-teal-100 text-teal-800 px-2 py-0.5 rounded-full font-bold tabular-nums">0</span>
             </button>
             <button onclick="applyQuickStatusFilter('B_CLASS')" class="w-full flex items-center justify-between px-3 py-1.5 rounded-lg hover:bg-orange-50 font-semibold text-orange-800">
-              <span>3. B Class</span>
-              <span id="sb-cnt-bclass" class="bg-orange-100 text-orange-800 px-2 py-0.5 rounded-full font-bold tabular-nums">0</span>
+              <span>3. B Class</span><span id="sb-cnt-bclass" class="bg-orange-100 text-orange-800 px-2 py-0.5 rounded-full font-bold tabular-nums">0</span>
             </button>
             <button onclick="applyQuickStatusFilter('C_CLASS')" class="w-full flex items-center justify-between px-3 py-1.5 rounded-lg hover:bg-indigo-50 font-semibold text-indigo-800">
-              <span>4. C Class</span>
-              <span id="sb-cnt-cclass" class="bg-indigo-100 text-indigo-800 px-2 py-0.5 rounded-full font-bold tabular-nums">0</span>
+              <span>4. C Class</span><span id="sb-cnt-cclass" class="bg-indigo-100 text-indigo-800 px-2 py-0.5 rounded-full font-bold tabular-nums">0</span>
             </button>
           </div>
         </div>
 
         <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3 text-[11px] text-slate-700 space-y-2">
           <div class="font-bold text-emerald-900 flex items-center gap-1.5">
-            <i class="fa-brands fa-whatsapp text-emerald-600 text-sm"></i>
-            <span>WhatsApp Command Brief</span>
+            <i class="fa-brands fa-whatsapp text-emerald-600 text-sm"></i><span>WhatsApp Command Brief</span>
           </div>
-          <p class="leading-relaxed">
-            Share live Challan, A/B/C Class disposal and Late/In-Time summary directly on WhatsApp.
-          </p>
           <button onclick="openWhatsAppShareModal('BRIEF')" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-1.5 px-2.5 rounded-lg flex items-center justify-center gap-1.5 transition">
-            <i class="fa-brands fa-whatsapp"></i>
-            <span>Share Daily Brief</span>
+            <i class="fa-brands fa-whatsapp"></i><span>Share Daily Brief</span>
           </button>
         </div>
       </aside>
@@ -295,14 +261,9 @@
         <div id="year-closed-banner" class="no-print hidden bg-amber-50 border-l-4 border-amber-500 text-amber-950 rounded-xl p-3.5 shadow-sm flex flex-wrap items-center justify-between gap-3">
           <div class="flex items-center gap-2.5 text-xs sm:text-sm">
             <i class="fa-solid fa-lock text-amber-600 text-lg"></i>
-            <div>
-              <strong>Register Year <span id="banner-closed-year" class="tabular-nums"></span> is Closed / Archived.</strong>
-              <span>New Day-1 FIR entries are paused for this closed year; existing records can still be searched, updated, printed, and exported.</span>
-            </div>
+            <div><strong>Register Year <span id="banner-closed-year" class="tabular-nums"></span> is Closed / Archived.</strong></div>
           </div>
-          <button onclick="switchView('years')" class="bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold px-3 py-1.5 rounded-lg">
-            Manage Years
-          </button>
+          <button onclick="switchView('years')" class="bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold px-3 py-1.5 rounded-lg">Manage Years</button>
         </div>
 
         <!-- ==================== VIEW 1: DASHBOARD ==================== -->
@@ -314,88 +275,49 @@
                   Investigation Police • District Keamari (13 PS incl. KPT)
                 </span>
                 <span class="text-xs text-slate-500 tabular-nums">Register Year: <strong id="dash-year-label">2026</strong></span>
+                <span class="text-xs text-slate-500 tabular-nums">• Merged Cloud/Local Total: <strong id="dash-merged-total" class="text-[#023e8a]">0</strong></span>
               </div>
-              <h2 class="text-lg sm:text-xl font-extrabold text-[#023e8a] mt-1">
-                Crime Register &amp; Categorized Disposal Dashboard
-              </h2>
-              <p class="text-xs text-slate-500">
-                Auto-maps all <strong>124 columns</strong> of <code>Crime Data 2026.xlsx</code> by header &amp; context—even if you reorder columns tomorrow.
-              </p>
+              <h2 class="text-lg sm:text-xl font-extrabold text-[#023e8a] mt-1">Crime Register &amp; Categorized Disposal Dashboard</h2>
+              <p class="text-xs text-slate-500">Auto-maps all <strong>124 columns</strong> • Import limit: <strong>6,000 rows</strong> per sync.</p>
             </div>
             <div class="flex flex-wrap items-center gap-2">
               <select id="dash-year-select" class="bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs sm:text-sm font-bold text-slate-900 tabular-nums"></select>
               <select id="dash-ps-select" class="bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs sm:text-sm font-semibold text-slate-900">
                 <option value="">All Accessible Police Stations (13)</option>
               </select>
-              <button onclick="openNewCaseModal()" class="rbac-write-only bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-3.5 py-2.5 rounded-xl shadow flex items-center gap-1.5">
-                <i class="fa-solid fa-plus"></i>
-                <span>New FIR</span>
-              </button>
-              <button onclick="openBulkImportModal()" class="rbac-write-only bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold px-3.5 py-2.5 rounded-xl shadow flex items-center gap-1.5">
-                <i class="fa-solid fa-file-excel"></i>
-                <span>Sync Excel / Sheet</span>
-              </button>
-              <button onclick="openWhatsAppShareModal('BRIEF')" class="bg-[#25D366] hover:bg-[#1ebe5d] text-slate-950 text-xs font-extrabold px-3.5 py-2.5 rounded-xl shadow flex items-center gap-1.5">
-                <i class="fa-brands fa-whatsapp text-sm"></i>
-                <span>WhatsApp Brief</span>
-              </button>
-              <button onclick="openCustomPrintModal()" class="bg-[#0077b6] hover:bg-[#023e8a] text-white text-xs font-bold px-3.5 py-2.5 rounded-xl shadow flex items-center gap-1.5">
-                <i class="fa-solid fa-print"></i>
-                <span>Meeting Print</span>
-              </button>
-              <button onclick="exportCommandReportExcel()" class="bg-slate-700 hover:bg-slate-800 text-white text-xs font-bold px-3.5 py-2.5 rounded-xl shadow flex items-center gap-1.5">
-                <i class="fa-solid fa-file-excel"></i>
-                <span>Export Excel</span>
-              </button>
+              <button onclick="openNewCaseModal()" class="rbac-write-only bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-3.5 py-2.5 rounded-xl shadow flex items-center gap-1.5"><i class="fa-solid fa-plus"></i><span>New FIR</span></button>
+              <button onclick="openBulkImportModal()" class="rbac-write-only bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold px-3.5 py-2.5 rounded-xl shadow flex items-center gap-1.5"><i class="fa-solid fa-file-excel"></i><span>Sync Excel / Sheet</span></button>
+              <button onclick="openWhatsAppShareModal('BRIEF')" class="bg-[#25D366] hover:bg-[#1ebe5d] text-slate-950 text-xs font-extrabold px-3.5 py-2.5 rounded-xl shadow flex items-center gap-1.5"><i class="fa-brands fa-whatsapp text-sm"></i><span>WhatsApp Brief</span></button>
+              <button onclick="openCustomPrintModal()" class="bg-[#0077b6] hover:bg-[#023e8a] text-white text-xs font-bold px-3.5 py-2.5 rounded-xl shadow flex items-center gap-1.5"><i class="fa-solid fa-print"></i><span>Meeting Print</span></button>
+              <button onclick="exportCommandReportExcel()" class="bg-slate-700 hover:bg-slate-800 text-white text-xs font-bold px-3.5 py-2.5 rounded-xl shadow flex items-center gap-1.5"><i class="fa-solid fa-file-excel"></i><span>Export Excel</span></button>
             </div>
           </div>
 
           <div>
-            <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-600 mb-2.5 px-1">
-              <i class="fa-solid fa-folder-tree mr-1.5 text-[#0077b6]"></i>Overall Registration &amp; Pending Investigation Status
-            </h3>
+            <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-600 mb-2.5 px-1">Overall Registration &amp; Pending Investigation Status</h3>
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3.5">
               <div onclick="applyQuickStatusFilter('ALL')" class="cursor-pointer group bg-white border border-slate-200 hover:border-[#0077b6] rounded-2xl p-4 shadow-sm hover:shadow-md transition">
-                <div class="flex items-center justify-between">
-                  <span class="text-[11px] font-extrabold uppercase tracking-wider text-slate-700">TOTAL REGISTERED</span>
-                  <span class="w-8 h-8 rounded-lg bg-sky-100 text-[#023e8a] flex items-center justify-center"><i class="fa-solid fa-folder-open"></i></span>
-                </div>
+                <div class="flex items-center justify-between"><span class="text-[11px] font-extrabold uppercase tracking-wider text-slate-700">TOTAL REGISTERED</span><span class="w-8 h-8 rounded-lg bg-sky-100 text-[#023e8a] flex items-center justify-center"><i class="fa-solid fa-folder-open"></i></span></div>
                 <div id="kpi-total" class="text-3xl font-extrabold text-slate-900 mt-2 tabular-nums">0</div>
                 <div class="text-[11px] font-semibold text-[#0077b6] mt-1 group-hover:underline">View all FIRs &rarr;</div>
               </div>
-
               <div onclick="applyQuickStatusFilter('IN_TIME')" class="cursor-pointer group bg-white border border-slate-200 hover:border-emerald-500 rounded-2xl p-4 shadow-sm hover:shadow-md transition">
-                <div class="flex items-center justify-between">
-                  <span class="text-[11px] font-extrabold uppercase tracking-wider text-slate-700">IN TIME (&le; 14 DAYS)</span>
-                  <span class="w-8 h-8 rounded-lg bg-emerald-100 text-emerald-700 flex items-center justify-center"><i class="fa-solid fa-clock"></i></span>
-                </div>
+                <div class="flex items-center justify-between"><span class="text-[11px] font-extrabold uppercase tracking-wider text-slate-700">IN TIME (&le; 14 DAYS)</span><span class="w-8 h-8 rounded-lg bg-emerald-100 text-emerald-700 flex items-center justify-center"><i class="fa-solid fa-clock"></i></span></div>
                 <div id="kpi-undertime" class="text-3xl font-extrabold text-emerald-700 mt-2 tabular-nums">0</div>
                 <div class="text-[11px] font-semibold text-emerald-700 mt-1 group-hover:underline">Under 14-day period &rarr;</div>
               </div>
-
               <div onclick="applyQuickStatusFilter('LATE')" class="cursor-pointer group bg-white border border-slate-200 hover:border-rose-500 rounded-2xl p-4 shadow-sm hover:shadow-md transition">
-                <div class="flex items-center justify-between">
-                  <span class="text-[11px] font-extrabold uppercase tracking-wider text-slate-700">LATE / OVERDUE (15D+)</span>
-                  <span class="w-8 h-8 rounded-lg bg-rose-100 text-rose-600 flex items-center justify-center"><i class="fa-solid fa-circle-exclamation"></i></span>
-                </div>
+                <div class="flex items-center justify-between"><span class="text-[11px] font-extrabold uppercase tracking-wider text-slate-700">LATE / OVERDUE (15D+)</span><span class="w-8 h-8 rounded-lg bg-rose-100 text-rose-600 flex items-center justify-center"><i class="fa-solid fa-circle-exclamation"></i></span></div>
                 <div id="kpi-overdue" class="text-3xl font-extrabold text-rose-600 mt-2 tabular-nums">0</div>
                 <div class="text-[11px] font-semibold text-rose-600 mt-1 group-hover:underline">View Late cases &rarr;</div>
               </div>
-
               <div onclick="applyQuickStatusFilter('PENDING')" class="cursor-pointer group bg-white border border-slate-200 hover:border-amber-500 rounded-2xl p-4 shadow-sm hover:shadow-md transition">
-                <div class="flex items-center justify-between">
-                  <span class="text-[11px] font-extrabold uppercase tracking-wider text-slate-700">ALL PENDING (UNDISPOSED)</span>
-                  <span class="w-8 h-8 rounded-lg bg-amber-100 text-amber-700 flex items-center justify-center"><i class="fa-solid fa-hourglass-half"></i></span>
-                </div>
+                <div class="flex items-center justify-between"><span class="text-[11px] font-extrabold uppercase tracking-wider text-slate-700">ALL PENDING (UNDISPOSED)</span><span class="w-8 h-8 rounded-lg bg-amber-100 text-amber-700 flex items-center justify-center"><i class="fa-solid fa-hourglass-half"></i></span></div>
                 <div id="kpi-pending" class="text-3xl font-extrabold text-amber-600 mt-2 tabular-nums">0</div>
                 <div class="text-[11px] font-semibold text-amber-700 mt-1 group-hover:underline">In Time + Late combined &rarr;</div>
               </div>
-
               <div onclick="applyQuickStatusFilter('CASE_TRANSFER')" class="cursor-pointer group bg-white border border-slate-200 hover:border-purple-500 rounded-2xl p-4 shadow-sm hover:shadow-md transition">
-                <div class="flex items-center justify-between">
-                  <span class="text-[11px] font-extrabold uppercase tracking-wider text-slate-700">CASE TRANSFER / AVLC / OTHER</span>
-                  <span class="w-8 h-8 rounded-lg bg-purple-100 text-purple-700 flex items-center justify-center"><i class="fa-solid fa-arrow-right-arrow-left"></i></span>
-                </div>
+                <div class="flex items-center justify-between"><span class="text-[11px] font-extrabold uppercase tracking-wider text-slate-700">CASE TRANSFER / AVLC / OTHER</span><span class="w-8 h-8 rounded-lg bg-purple-100 text-purple-700 flex items-center justify-center"><i class="fa-solid fa-arrow-right-arrow-left"></i></span></div>
                 <div id="kpi-otherdist" class="text-3xl font-extrabold text-purple-700 mt-2 tabular-nums">0</div>
                 <div class="text-[11px] font-semibold text-purple-700 mt-1 group-hover:underline">Transferred / Other Units &rarr;</div>
               </div>
@@ -403,79 +325,25 @@
           </div>
 
           <div>
-            <h3 class="text-xs font-extrabold uppercase tracking-wider text-[#023e8a] mb-2.5 px-1">
-              <i class="fa-solid fa-gavel mr-1.5 text-[#0077b6]"></i>Categorized Disposal Breakdown (Challan, A Class, B Class, C Class)
-            </h3>
+            <h3 class="text-xs font-extrabold uppercase tracking-wider text-[#023e8a] mb-2.5 px-1">Categorized Disposal Breakdown</h3>
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3.5">
-              <div onclick="applyQuickStatusFilter('DISPOSED_ALL')" class="cursor-pointer group bg-sky-50/70 border border-sky-200 hover:border-[#023e8a] rounded-2xl p-4 shadow-sm hover:shadow-md transition">
-                <div class="flex items-center justify-between">
-                  <span class="text-[11px] font-extrabold uppercase tracking-wider text-[#023e8a]">TOTAL DISPOSED</span>
-                  <span class="w-8 h-8 rounded-lg bg-[#023e8a] text-white flex items-center justify-center"><i class="fa-solid fa-check-double"></i></span>
-                </div>
-                <div id="kpi-disposed" class="text-3xl font-extrabold text-[#023e8a] mt-2 tabular-nums">0</div>
-                <div class="text-[11px] font-semibold text-[#0077b6] mt-1 group-hover:underline">Challan + A + B + C Class &rarr;</div>
-              </div>
-
-              <div onclick="applyQuickStatusFilter('CHALLAN')" class="cursor-pointer group bg-white border border-blue-200 hover:border-blue-600 rounded-2xl p-4 shadow-sm hover:shadow-md transition">
-                <div class="flex items-center justify-between">
-                  <span class="text-[11px] font-extrabold uppercase tracking-wider text-blue-900">CHALLAN (173 CrPC)</span>
-                  <span class="w-8 h-8 rounded-lg bg-blue-100 text-blue-700 flex items-center justify-center font-extrabold text-xs">CH</span>
-                </div>
-                <div id="kpi-challan" class="text-3xl font-extrabold text-blue-700 mt-2 tabular-nums">0</div>
-                <div class="text-[11px] font-semibold text-blue-700 mt-1 group-hover:underline">Click to view Challan cases &rarr;</div>
-              </div>
-
-              <div onclick="applyQuickStatusFilter('A_CLASS')" class="cursor-pointer group bg-white border border-teal-200 hover:border-teal-600 rounded-2xl p-4 shadow-sm hover:shadow-md transition">
-                <div class="flex items-center justify-between">
-                  <span class="text-[11px] font-extrabold uppercase tracking-wider text-teal-900">A CLASS (UNTRACED)</span>
-                  <span class="w-8 h-8 rounded-lg bg-teal-100 text-teal-700 flex items-center justify-center font-extrabold text-xs">A</span>
-                </div>
-                <div id="kpi-aclass" class="text-3xl font-extrabold text-teal-700 mt-2 tabular-nums">0</div>
-                <div class="text-[11px] font-semibold text-teal-700 mt-1 group-hover:underline">Click to view A Class FRTs &rarr;</div>
-              </div>
-
-              <div onclick="applyQuickStatusFilter('B_CLASS')" class="cursor-pointer group bg-white border border-orange-200 hover:border-orange-600 rounded-2xl p-4 shadow-sm hover:shadow-md transition">
-                <div class="flex items-center justify-between">
-                  <span class="text-[11px] font-extrabold uppercase tracking-wider text-orange-900">B CLASS (FALSE)</span>
-                  <span class="w-8 h-8 rounded-lg bg-orange-100 text-orange-700 flex items-center justify-center font-extrabold text-xs">B</span>
-                </div>
-                <div id="kpi-bclass" class="text-3xl font-extrabold text-orange-700 mt-2 tabular-nums">0</div>
-                <div class="text-[11px] font-semibold text-orange-700 mt-1 group-hover:underline">Click to view B Class FRTs &rarr;</div>
-              </div>
-
-              <div onclick="applyQuickStatusFilter('C_CLASS')" class="cursor-pointer group bg-white border border-indigo-200 hover:border-indigo-600 rounded-2xl p-4 shadow-sm hover:shadow-md transition">
-                <div class="flex items-center justify-between">
-                  <span class="text-[11px] font-extrabold uppercase tracking-wider text-indigo-900">C CLASS (NON-COG / MISTAKE)</span>
-                  <span class="w-8 h-8 rounded-lg bg-indigo-100 text-indigo-700 flex items-center justify-center font-extrabold text-xs">C</span>
-                </div>
-                <div id="kpi-cclass" class="text-3xl font-extrabold text-indigo-700 mt-2 tabular-nums">0</div>
-                <div class="text-[11px] font-semibold text-indigo-700 mt-1 group-hover:underline">Click to view C Class FRTs &rarr;</div>
-              </div>
+              <div onclick="applyQuickStatusFilter('DISPOSED_ALL')" class="cursor-pointer group bg-sky-50/70 border border-sky-200 hover:border-[#023e8a] rounded-2xl p-4 shadow-sm hover:shadow-md transition"><div class="flex items-center justify-between"><span class="text-[11px] font-extrabold uppercase tracking-wider text-[#023e8a]">TOTAL DISPOSED</span><span class="w-8 h-8 rounded-lg bg-[#023e8a] text-white flex items-center justify-center"><i class="fa-solid fa-check-double"></i></span></div><div id="kpi-disposed" class="text-3xl font-extrabold text-[#023e8a] mt-2 tabular-nums">0</div></div>
+              <div onclick="applyQuickStatusFilter('CHALLAN')" class="cursor-pointer group bg-white border border-blue-200 hover:border-blue-600 rounded-2xl p-4 shadow-sm hover:shadow-md transition"><div class="flex items-center justify-between"><span class="text-[11px] font-extrabold uppercase tracking-wider text-blue-900">CHALLAN (173 CrPC)</span><span class="w-8 h-8 rounded-lg bg-blue-100 text-blue-700 flex items-center justify-center font-extrabold text-xs">CH</span></div><div id="kpi-challan" class="text-3xl font-extrabold text-blue-700 mt-2 tabular-nums">0</div></div>
+              <div onclick="applyQuickStatusFilter('A_CLASS')" class="cursor-pointer group bg-white border border-teal-200 hover:border-teal-600 rounded-2xl p-4 shadow-sm hover:shadow-md transition"><div class="flex items-center justify-between"><span class="text-[11px] font-extrabold uppercase tracking-wider text-teal-900">A CLASS (UNTRACED)</span><span class="w-8 h-8 rounded-lg bg-teal-100 text-teal-700 flex items-center justify-center font-extrabold text-xs">A</span></div><div id="kpi-aclass" class="text-3xl font-extrabold text-teal-700 mt-2 tabular-nums">0</div></div>
+              <div onclick="applyQuickStatusFilter('B_CLASS')" class="cursor-pointer group bg-white border border-orange-200 hover:border-orange-600 rounded-2xl p-4 shadow-sm hover:shadow-md transition"><div class="flex items-center justify-between"><span class="text-[11px] font-extrabold uppercase tracking-wider text-orange-900">B CLASS (FALSE)</span><span class="w-8 h-8 rounded-lg bg-orange-100 text-orange-700 flex items-center justify-center font-extrabold text-xs">B</span></div><div id="kpi-bclass" class="text-3xl font-extrabold text-orange-700 mt-2 tabular-nums">0</div></div>
+              <div onclick="applyQuickStatusFilter('C_CLASS')" class="cursor-pointer group bg-white border border-indigo-200 hover:border-indigo-600 rounded-2xl p-4 shadow-sm hover:shadow-md transition"><div class="flex items-center justify-between"><span class="text-[11px] font-extrabold uppercase tracking-wider text-indigo-900">C CLASS (NON-COG / MISTAKE)</span><span class="w-8 h-8 rounded-lg bg-indigo-100 text-indigo-700 flex items-center justify-center font-extrabold text-xs">C</span></div><div id="kpi-cclass" class="text-3xl font-extrabold text-indigo-700 mt-2 tabular-nums">0</div></div>
             </div>
           </div>
 
           <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
             <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4">
               <div class="flex items-center justify-between border-b border-slate-100 pb-3 mb-3">
-                <h3 class="text-sm sm:text-base font-bold text-[#023e8a]">
-                  <i class="fa-solid fa-building-shield mr-1.5 text-[#0077b6]"></i>Police Station Breakdown (13 PS incl. KPT)
-                </h3>
+                <h3 class="text-sm sm:text-base font-bold text-[#023e8a]">Police Station Breakdown (13 PS incl. KPT)</h3>
                 <button onclick="switchView('reports')" class="text-xs font-bold text-[#0077b6] hover:underline">Full Reports &rarr;</button>
               </div>
               <div class="overflow-x-auto">
                 <table class="w-full text-xs text-left">
-                  <thead class="bg-slate-100 text-slate-700">
-                    <tr>
-                      <th class="p-2 rounded-l-lg">Police Station</th>
-                      <th class="p-2 text-center">Total</th>
-                      <th class="p-2 text-center text-emerald-700">In Time</th>
-                      <th class="p-2 text-center text-rose-600">Late</th>
-                      <th class="p-2 text-center text-blue-700">Challan</th>
-                      <th class="p-2 text-center text-teal-700">A</th>
-                      <th class="p-2 text-center text-orange-700">B</th>
-                      <th class="p-2 text-center text-indigo-700 rounded-r-lg">C</th>
-                    </tr>
-                  </thead>
+                  <thead class="bg-slate-100 text-slate-700"><tr><th class="p-2">PS</th><th class="p-2 text-center">Total</th><th class="p-2 text-center text-emerald-700">In Time</th><th class="p-2 text-center text-rose-600">Late</th><th class="p-2 text-center text-blue-700">Challan</th><th class="p-2 text-center text-teal-700">A</th><th class="p-2 text-center text-orange-700">B</th><th class="p-2 text-center text-indigo-700">C</th></tr></thead>
                   <tbody id="dash-ps-tbody" class="divide-y divide-slate-100"></tbody>
                 </table>
               </div>
@@ -483,22 +351,12 @@
 
             <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4">
               <div class="flex items-center justify-between border-b border-slate-100 pb-3 mb-3">
-                <h3 class="text-sm sm:text-base font-bold text-[#023e8a]">
-                  <i class="fa-solid fa-user-tie mr-1.5 text-[#0077b6]"></i>I/O Case Counts (Top Investigation Officers)
-                </h3>
+                <h3 class="text-sm sm:text-base font-bold text-[#023e8a]">I/O Case Counts (Top Investigation Officers)</h3>
                 <button onclick="switchView('officers')" class="text-xs font-bold text-[#0077b6] hover:underline">All I/Os &rarr;</button>
               </div>
               <div class="overflow-x-auto">
                 <table class="w-full text-xs text-left">
-                  <thead class="bg-slate-100 text-slate-700">
-                    <tr>
-                      <th class="p-2 rounded-l-lg">I/O Name</th>
-                      <th class="p-2 text-center">Total</th>
-                      <th class="p-2 text-center text-amber-700">Pending</th>
-                      <th class="p-2 text-center text-blue-700">Challan</th>
-                      <th class="p-2 text-center text-teal-700 rounded-r-lg">A/B/C</th>
-                    </tr>
-                  </thead>
+                  <thead class="bg-slate-100 text-slate-700"><tr><th class="p-2">I/O Name</th><th class="p-2 text-center">Total</th><th class="p-2 text-center text-amber-700">Pending</th><th class="p-2 text-center text-blue-700">Challan</th><th class="p-2 text-center text-teal-700">A/B/C</th></tr></thead>
                   <tbody id="dash-io-tbody" class="divide-y divide-slate-100"></tbody>
                 </table>
               </div>
@@ -510,140 +368,59 @@
         <section id="view-register" class="app-view hidden space-y-4">
           <div class="no-print flex flex-wrap items-center justify-between gap-2 bg-white border border-slate-200 rounded-2xl px-4 py-2.5 shadow-sm">
             <div class="flex items-center gap-2.5 flex-wrap">
-              <button onclick="goBackFromRegister()" class="bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold px-3.5 py-2 rounded-xl flex items-center gap-1.5 shadow-sm">
-                <i class="fa-solid fa-arrow-left"></i>
-                <span>Back to Dashboard</span>
-              </button>
-              <span id="active-filter-indicator" class="text-xs font-bold text-[#023e8a] bg-sky-50 border border-sky-200 px-3 py-1 rounded-full">
-                Showing: All Cases
-              </span>
+              <button onclick="goBackFromRegister()" class="bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold px-3.5 py-2 rounded-xl flex items-center gap-1.5 shadow-sm"><i class="fa-solid fa-arrow-left"></i><span>Back to Dashboard</span></button>
+              <span id="active-filter-indicator" class="text-xs font-bold text-[#023e8a] bg-sky-50 border border-sky-200 px-3 py-1 rounded-full">Showing: All Cases</span>
             </div>
             <div class="flex flex-wrap items-center gap-2">
-              <button onclick="openNewCaseModal()" class="rbac-write-only bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-3.5 py-2 rounded-xl flex items-center gap-1.5">
-                <i class="fa-solid fa-plus-circle"></i>
-                <span>New FIR</span>
-              </button>
-              <button onclick="openBulkImportModal()" class="rbac-write-only bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold px-3.5 py-2 rounded-xl flex items-center gap-1.5">
-                <i class="fa-solid fa-file-import"></i>
-                <span>Sync Excel / Sheet</span>
-              </button>
-              <button onclick="openWhatsAppShareModal('FILTERED')" class="bg-[#25D366] hover:bg-[#1ebe5d] text-slate-950 text-xs font-extrabold px-3.5 py-2 rounded-xl flex items-center gap-1.5 shadow-sm">
-                <i class="fa-brands fa-whatsapp text-sm"></i>
-                <span>WhatsApp Share</span>
-              </button>
-              <button onclick="openCustomPrintModal()" class="bg-[#0077b6] hover:bg-[#023e8a] text-white text-xs font-bold px-3.5 py-2 rounded-xl flex items-center gap-1.5">
-                <i class="fa-solid fa-sliders"></i>
-                <span>Meeting Print (<span id="selected-rows-count-btn" class="tabular-nums">0</span>)</span>
-              </button>
-              <button onclick="exportCommandReportExcel()" class="bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold px-3.5 py-2 rounded-xl flex items-center gap-1.5">
-                <i class="fa-solid fa-file-excel"></i>
-                <span>Export Excel (124 Cols)</span>
-              </button>
+              <button onclick="openNewCaseModal()" class="rbac-write-only bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-3.5 py-2 rounded-xl flex items-center gap-1.5"><i class="fa-solid fa-plus-circle"></i><span>New FIR</span></button>
+              <button onclick="openBulkImportModal()" class="rbac-write-only bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold px-3.5 py-2 rounded-xl flex items-center gap-1.5"><i class="fa-solid fa-file-import"></i><span>Sync Excel / Sheet</span></button>
+              <button onclick="openWhatsAppShareModal('FILTERED')" class="bg-[#25D366] hover:bg-[#1ebe5d] text-slate-950 text-xs font-extrabold px-3.5 py-2 rounded-xl flex items-center gap-1.5 shadow-sm"><i class="fa-brands fa-whatsapp text-sm"></i><span>WhatsApp Share</span></button>
+              <button onclick="openCustomPrintModal()" class="bg-[#0077b6] hover:bg-[#023e8a] text-white text-xs font-bold px-3.5 py-2 rounded-xl flex items-center gap-1.5"><i class="fa-solid fa-sliders"></i><span>Meeting Print (<span id="selected-rows-count-btn" class="tabular-nums">0</span>)</span></button>
+              <button onclick="exportCommandReportExcel()" class="bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold px-3.5 py-2 rounded-xl flex items-center gap-1.5"><i class="fa-solid fa-file-excel"></i><span>Export Excel (124 Cols)</span></button>
             </div>
           </div>
 
           <div id="bulkDeleteBar" class="no-print hidden bg-rose-50 border border-rose-300 text-rose-950 rounded-2xl px-4 py-2.5 shadow-sm flex-wrap items-center justify-between gap-3">
-            <div class="flex items-center gap-2 text-xs sm:text-sm font-extrabold">
-              <i class="fa-solid fa-check-double text-rose-600"></i>
-              <span id="selectedCountLabel">0 ریکارڈ منتخب ہیں</span>
-            </div>
+            <div class="flex items-center gap-2 text-xs sm:text-sm font-extrabold"><i class="fa-solid fa-check-double text-rose-600"></i><span id="selectedCountLabel">0 ریکارڈ منتخب ہیں</span></div>
             <div class="flex items-center gap-2">
-              <button type="button" onclick="clearSelection()" class="px-3 py-1.5 rounded-xl bg-white border border-slate-300 hover:bg-slate-100 text-slate-700 text-xs font-bold">
-                Cancel Selection
-              </button>
-              <button type="button" id="bulk-delete-exec-btn" onclick="handleDeleteSelected()" class="rbac-delete-only px-4 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-extrabold shadow flex items-center gap-1.5">
-                <i class="fa-solid fa-trash-can"></i>
-                <span>Delete Selected (<span id="bulk-del-bar-count" class="tabular-nums">0</span>)</span>
-              </button>
+              <button type="button" onclick="clearSelection()" class="px-3 py-1.5 rounded-xl bg-white border border-slate-300 hover:bg-slate-100 text-slate-700 text-xs font-bold">Cancel Selection</button>
+              <button type="button" id="bulk-delete-exec-btn" onclick="handleDeleteSelected()" class="rbac-delete-only px-4 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-extrabold shadow flex items-center gap-1.5"><i class="fa-solid fa-trash-can"></i><span>Delete Selected (<span id="bulk-del-bar-count" class="tabular-nums">0</span>)</span></button>
             </div>
           </div>
 
           <div class="no-print bg-white rounded-2xl shadow-sm border border-slate-200 p-4 space-y-3 text-xs">
             <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-2.5">
-              <div>
-                <label class="block font-bold text-slate-600 mb-1">Register Year</label>
-                <select id="flt-year" class="w-full bg-slate-50 border border-slate-300 rounded-lg px-2.5 py-1.5 font-bold tabular-nums"></select>
-              </div>
-              <div>
-                <label class="block font-bold text-slate-600 mb-1">Month</label>
-                <select id="flt-month" class="w-full bg-slate-50 border border-slate-300 rounded-lg px-2.5 py-1.5">
-                  <option value="">All Months</option>
-                  <option value="01">January</option><option value="02">February</option><option value="03">March</option>
-                  <option value="04">April</option><option value="05">May</option><option value="06">June</option>
-                  <option value="07">July</option><option value="08">August</option><option value="09">September</option>
-                  <option value="10">October</option><option value="11">November</option><option value="12">December</option>
-                </select>
-              </div>
-              <div>
-                <label class="block font-bold text-slate-600 mb-1">Sub-Division</label>
-                <select id="flt-subdiv" class="w-full bg-slate-50 border border-slate-300 rounded-lg px-2.5 py-1.5">
-                  <option value="">All Sub-Divisions</option>
-                  <option value="Keamari Sub-Division">Keamari Sub-Division</option>
-                  <option value="Baldia Sub-Division">Baldia Sub-Division</option>
-                  <option value="SITE Sub-Division">SITE Sub-Division</option>
-                  <option value="Mauripur Sub-Division">Mauripur Sub-Division</option>
-                </select>
-              </div>
-              <div>
-                <label class="block font-bold text-slate-600 mb-1">Police Station (PS)</label>
-                <select id="flt-ps" class="w-full bg-slate-50 border border-slate-300 rounded-lg px-2.5 py-1.5">
-                  <option value="">All Police Stations</option>
-                </select>
-              </div>
-              <div>
-                <label class="block font-bold text-slate-600 mb-1">Disposal / Status Category</label>
-                <select id="flt-status" class="w-full bg-slate-50 border border-slate-300 rounded-lg px-2.5 py-1.5 font-semibold">
-                  <option value="ALL">All Cases</option>
-                  <option value="IN_TIME">In Time (&le; 14 Days)</option>
-                  <option value="LATE">Late / Overdue (15d+)</option>
-                  <option value="PENDING">All Pending (Undisposed)</option>
-                  <option value="DISPOSED_ALL">All Disposed (Challan + A/B/C)</option>
-                  <option value="CHALLAN">Challan</option>
-                  <option value="A_CLASS">A Class</option>
-                  <option value="B_CLASS">B Class</option>
-                  <option value="C_CLASS">C Class</option>
-                  <option value="CASE_TRANSFER">Case Transfer / AVLC / Other Unit</option>
-                </select>
-              </div>
-              <div>
-                <label class="block font-bold text-slate-600 mb-1">Case Pertains To</label>
-                <select id="flt-pertains" class="w-full bg-slate-50 border border-slate-300 rounded-lg px-2.5 py-1.5">
-                  <option value="">All Units</option>
-                  <option value="INV">INV</option><option value="AVLC">AVLC</option><option value="Case Transfer">Case Transfer</option>
-                  <option value="SIU">SIU</option><option value="AVCC">AVCC</option><option value="CTD">CTD</option><option value="K-Electric">K-Electric</option>
-                </select>
-              </div>
+              <div><label class="block font-bold text-slate-600 mb-1">Register Year</label><select id="flt-year" class="w-full bg-slate-50 border border-slate-300 rounded-lg px-2.5 py-1.5 font-bold tabular-nums"></select></div>
+              <div><label class="block font-bold text-slate-600 mb-1">Month</label><select id="flt-month" class="w-full bg-slate-50 border border-slate-300 rounded-lg px-2.5 py-1.5"><option value="">All Months</option><option value="01">January</option><option value="02">February</option><option value="03">March</option><option value="04">April</option><option value="05">May</option><option value="06">June</option><option value="07">July</option><option value="08">August</option><option value="09">September</option><option value="10">October</option><option value="11">November</option><option value="12">December</option></select></div>
+              <div><label class="block font-bold text-slate-600 mb-1">Sub-Division</label><select id="flt-subdiv" class="w-full bg-slate-50 border border-slate-300 rounded-lg px-2.5 py-1.5"><option value="">All Sub-Divisions</option><option value="Keamari Sub-Division">Keamari Sub-Division</option><option value="Baldia Sub-Division">Baldia Sub-Division</option><option value="SITE Sub-Division">SITE Sub-Division</option><option value="Mauripur Sub-Division">Mauripur Sub-Division</option></select></div>
+              <div><label class="block font-bold text-slate-600 mb-1">Police Station (PS)</label><select id="flt-ps" class="w-full bg-slate-50 border border-slate-300 rounded-lg px-2.5 py-1.5"><option value="">All Police Stations</option></select></div>
+              <div><label class="block font-bold text-slate-600 mb-1">Disposal / Status</label><select id="flt-status" class="w-full bg-slate-50 border border-slate-300 rounded-lg px-2.5 py-1.5 font-semibold"><option value="ALL">All Cases</option><option value="IN_TIME">In Time (&le; 14 Days)</option><option value="LATE">Late / Overdue (15d+)</option><option value="PENDING">All Pending</option><option value="DISPOSED_ALL">All Disposed</option><option value="CHALLAN">Challan</option><option value="A_CLASS">A Class</option><option value="B_CLASS">B Class</option><option value="C_CLASS">C Class</option><option value="CASE_TRANSFER">Case Transfer</option></select></div>
+              <div><label class="block font-bold text-slate-600 mb-1">Case Pertains To</label><select id="flt-pertains" class="w-full bg-slate-50 border border-slate-300 rounded-lg px-2.5 py-1.5"><option value="">All Units</option><option value="INV">INV</option><option value="AVLC">AVLC</option><option value="Case Transfer">Case Transfer</option><option value="SIU">SIU</option><option value="AVCC">AVCC</option><option value="CTD">CTD</option><option value="K-Electric">K-Electric</option></select></div>
             </div>
 
             <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-2.5">
               <div><label class="block font-bold text-slate-600 mb-1">FIR NO.</label><input type="text" id="flt-fir-no" placeholder="e.g. 01/26" class="w-full bg-slate-50 border border-slate-300 rounded-lg px-2.5 py-1.5 tabular-nums" /></div>
-              <div><label class="block font-bold text-slate-600 mb-1">NAME OF I/O</label><input type="text" id="flt-io" list="io-name-datalist" placeholder="e.g. SIP Muhammad Asghar" class="w-full bg-slate-50 border border-slate-300 rounded-lg px-2.5 py-1.5" /></div>
-              <div><label class="block font-bold text-slate-600 mb-1">Crime Head</label><input type="text" id="flt-crime-head" placeholder="e.g. MOTORCYCLE THEFT" class="w-full bg-slate-50 border border-slate-300 rounded-lg px-2.5 py-1.5" /></div>
-              <div><label class="block font-bold text-slate-600 mb-1">Complainant / Accused</label><input type="text" id="flt-accused" placeholder="Name, CNIC or Cell" class="w-full bg-slate-50 border border-slate-300 rounded-lg px-2.5 py-1.5" /></div>
-              <div><label class="block font-bold text-slate-600 mb-1">Date of Report From</label><input type="date" id="flt-date-from" class="w-full bg-slate-50 border border-slate-300 rounded-lg px-2.5 py-1.5 tabular-nums" /></div>
-              <div><label class="block font-bold text-slate-600 mb-1">Date of Report To</label><input type="date" id="flt-date-to" class="w-full bg-slate-50 border border-slate-300 rounded-lg px-2.5 py-1.5 tabular-nums" /></div>
+              <div><label class="block font-bold text-slate-600 mb-1">NAME OF I/O</label><input type="text" id="flt-io" list="io-name-datalist" class="w-full bg-slate-50 border border-slate-300 rounded-lg px-2.5 py-1.5" /></div>
+              <div><label class="block font-bold text-slate-600 mb-1">Crime Head</label><input type="text" id="flt-crime-head" class="w-full bg-slate-50 border border-slate-300 rounded-lg px-2.5 py-1.5" /></div>
+              <div><label class="block font-bold text-slate-600 mb-1">Complainant / Accused</label><input type="text" id="flt-accused" class="w-full bg-slate-50 border border-slate-300 rounded-lg px-2.5 py-1.5" /></div>
+              <div><label class="block font-bold text-slate-600 mb-1">Date From</label><input type="date" id="flt-date-from" class="w-full bg-slate-50 border border-slate-300 rounded-lg px-2.5 py-1.5 tabular-nums" /></div>
+              <div><label class="block font-bold text-slate-600 mb-1">Date To</label><input type="date" id="flt-date-to" class="w-full bg-slate-50 border border-slate-300 rounded-lg px-2.5 py-1.5 tabular-nums" /></div>
             </div>
 
             <div class="flex flex-wrap items-center justify-between gap-2">
-              <input type="text" id="flt-global-search" placeholder="Search across all 124 columns (Section, Place, Property, Brief Facts, FRT/Challan, 168 Approval, ID Parade, Narcotics...)" class="flex-1 min-w-[230px] bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2 text-xs" />
+              <input type="text" id="flt-global-search" placeholder="Search across all 124 columns..." class="flex-1 min-w-[230px] bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2 text-xs" />
               <div class="flex flex-wrap items-center gap-2">
                 <button type="button" id="select-filtered-btn" class="px-3 py-2 rounded-xl bg-sky-50 hover:bg-sky-100 text-[#023e8a] border border-sky-200 font-bold">Select All Filtered</button>
                 <button type="button" id="clear-selection-btn" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold">Clear Selection</button>
-                <button type="button" id="toolbar-delete-selected-btn" onclick="handleDeleteSelected()" class="rbac-delete-only px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-extrabold shadow flex items-center gap-1.5">
-                  <i class="fa-solid fa-trash-can"></i><span>Delete Selected (<span id="toolbar-del-count" class="tabular-nums">0</span>)</span>
-                </button>
+                <button type="button" id="toolbar-delete-selected-btn" onclick="handleDeleteSelected()" class="rbac-delete-only px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-extrabold shadow flex items-center gap-1.5"><i class="fa-solid fa-trash-can"></i><span>Delete Selected (<span id="toolbar-del-count" class="tabular-nums">0</span>)</span></button>
                 <button type="button" id="flt-reset-btn" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white font-bold">Reset Filters</button>
               </div>
             </div>
           </div>
 
           <div class="no-print flex items-center justify-between px-1 text-xs text-slate-600">
-            <div>
-              Matching FIRs: <strong id="register-visible-count" class="text-[#023e8a] text-sm tabular-nums">0</strong>
-              <span class="mx-2">|</span>
-              Selected: <strong id="register-selected-count" class="text-rose-700 font-extrabold tabular-nums">0</strong>
-            </div>
-            <div class="text-[11px] text-slate-500">Showing up to 500 matching rows per page in table (all rows included in Export &amp; Stats)</div>
+            <div>Matching FIRs: <strong id="register-visible-count" class="text-[#023e8a] text-sm tabular-nums">0</strong> | Selected: <strong id="register-selected-count" class="text-rose-700 font-extrabold tabular-nums">0</strong></div>
+            <div class="text-[11px] text-slate-500">Showing up to 500 matching rows per page in table</div>
           </div>
 
           <div class="print-wrapper bg-white rounded-2xl shadow-sm border border-slate-200 overflow-x-auto">
@@ -654,107 +431,71 @@
           </div>
         </section>
 
-        <!-- ==================== VIEW 3: COMMAND REPORTS ==================== -->
+        <!-- ==================== VIEW 3, 4, 5, 6 ==================== -->
         <section id="view-reports" class="app-view hidden space-y-5">
           <div class="no-print bg-white rounded-2xl shadow-sm border border-slate-200 p-4 flex flex-wrap items-center justify-between gap-4">
             <div class="flex items-center gap-3">
-              <button onclick="switchView('dashboard')" class="bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold px-3.5 py-2 rounded-xl flex items-center gap-1.5"><i class="fa-solid fa-arrow-left"></i><span>Back</span></button>
-              <div>
-                <h2 class="text-base sm:text-xl font-extrabold text-[#023e8a]">SP Investigation Command Reports — Year <span id="reports-view-year" class="tabular-nums">2026</span></h2>
-                <p class="text-xs text-slate-500">Sub-Division &amp; Conventional Head disposal breakdown.</p>
-              </div>
+              <button onclick="switchView('dashboard')" class="bg-slate-800 text-white text-xs font-bold px-3.5 py-2 rounded-xl"><i class="fa-solid fa-arrow-left mr-1"></i>Back</button>
+              <h2 class="text-base sm:text-xl font-extrabold text-[#023e8a]">Command Reports — Year <span id="reports-view-year" class="tabular-nums">2026</span></h2>
             </div>
-            <div class="flex flex-wrap items-center gap-2">
-              <button onclick="openWhatsAppShareModal('BRIEF')" class="bg-[#25D366] hover:bg-[#1ebe5d] text-slate-950 text-xs font-extrabold px-3.5 py-2.5 rounded-xl shadow flex items-center gap-1.5"><i class="fa-brands fa-whatsapp text-sm"></i><span>Share on WhatsApp</span></button>
-              <button onclick="exportCommandReportExcel()" class="bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold px-3.5 py-2.5 rounded-xl shadow flex items-center gap-1.5"><i class="fa-solid fa-file-excel"></i><span>Export 124-Col Excel</span></button>
-              <button onclick="window.print()" class="bg-[#0077b6] hover:bg-[#023e8a] text-white text-xs font-bold px-3.5 py-2.5 rounded-xl shadow flex items-center gap-1.5"><i class="fa-solid fa-print"></i><span>Print Report</span></button>
+            <div class="flex items-center gap-2">
+              <button onclick="exportCommandReportExcel()" class="bg-emerald-700 text-white text-xs font-bold px-3.5 py-2.5 rounded-xl">Export 124-Col Excel</button>
+              <button onclick="window.print()" class="bg-[#0077b6] text-white text-xs font-bold px-3.5 py-2.5 rounded-xl">Print</button>
             </div>
           </div>
-
           <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
             <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4">
-              <h3 class="text-sm sm:text-base font-extrabold text-[#023e8a] border-b border-slate-100 pb-2.5 mb-3">Sub-Division Categorized Disposal Summary</h3>
-              <div class="overflow-x-auto">
-                <table class="w-full text-xs text-left">
-                  <thead class="bg-[#0077b6] text-white">
-                    <tr><th class="p-2 rounded-tl-lg">Sub-Division</th><th class="p-2 text-center">Total</th><th class="p-2 text-center">Pending</th><th class="p-2 text-center">Challan</th><th class="p-2 text-center">A</th><th class="p-2 text-center">B</th><th class="p-2 text-center rounded-tr-lg">C</th></tr>
-                  </thead>
-                  <tbody id="rep-subdiv-tbody" class="divide-y divide-slate-100"></tbody>
-                </table>
-              </div>
+              <h3 class="text-sm font-extrabold text-[#023e8a] border-b pb-2 mb-3">Sub-Division Summary</h3>
+              <table class="w-full text-xs text-left"><thead class="bg-[#0077b6] text-white"><tr><th class="p-2">Sub-Division</th><th class="p-2 text-center">Total</th><th class="p-2 text-center">Pending</th><th class="p-2 text-center">Challan</th><th class="p-2 text-center">A</th><th class="p-2 text-center">B</th><th class="p-2 text-center">C</th></tr></thead><tbody id="rep-subdiv-tbody" class="divide-y divide-slate-100"></tbody></table>
             </div>
             <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4">
-              <h3 class="text-sm sm:text-base font-extrabold text-[#023e8a] border-b border-slate-100 pb-2.5 mb-3">Conventional Crime Head Breakdown</h3>
-              <div class="overflow-x-auto max-h-96">
-                <table class="w-full text-xs text-left">
-                  <thead class="bg-[#0077b6] text-white sticky top-0">
-                    <tr><th class="p-2 rounded-tl-lg">Conventional Head</th><th class="p-2 text-center">Total</th><th class="p-2 text-center">Pending</th><th class="p-2 text-center">Challan</th><th class="p-2 text-center">A</th><th class="p-2 text-center">B</th><th class="p-2 text-center rounded-tr-lg">C</th></tr>
-                  </thead>
-                  <tbody id="rep-crimehead-tbody" class="divide-y divide-slate-100"></tbody>
-                </table>
-              </div>
+              <h3 class="text-sm font-extrabold text-[#023e8a] border-b pb-2 mb-3">Conventional Crime Head</h3>
+              <table class="w-full text-xs text-left"><thead class="bg-[#0077b6] text-white"><tr><th class="p-2">Head</th><th class="p-2 text-center">Total</th><th class="p-2 text-center">Pending</th><th class="p-2 text-center">Challan</th><th class="p-2 text-center">A</th><th class="p-2 text-center">B</th><th class="p-2 text-center">C</th></tr></thead><tbody id="rep-crimehead-tbody" class="divide-y divide-slate-100"></tbody></table>
             </div>
           </div>
         </section>
 
-        <!-- ==================== VIEW 4: I/O WORKLOAD ==================== -->
         <section id="view-officers" class="app-view hidden space-y-4">
           <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 flex flex-wrap items-center justify-between gap-4">
             <div class="flex items-center gap-3">
-              <button onclick="switchView('dashboard')" class="bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold px-3.5 py-2 rounded-xl flex items-center gap-1.5"><i class="fa-solid fa-arrow-left"></i><span>Back</span></button>
-              <div>
-                <h2 class="text-base sm:text-xl font-extrabold text-[#023e8a]">I/O Case Counts &amp; Disposal Breakdown — Year <span id="io-view-year" class="tabular-nums">2026</span></h2>
-                <p class="text-xs text-slate-500">Grouped by <strong>Sorted I/O Name (Inv Branch)</strong> / <strong>NAME OF I/O</strong>.</p>
-              </div>
+              <button onclick="switchView('dashboard')" class="bg-slate-800 text-white text-xs font-bold px-3.5 py-2 rounded-xl"><i class="fa-solid fa-arrow-left mr-1"></i>Back</button>
+              <h2 class="text-base sm:text-xl font-extrabold text-[#023e8a]">I/O Case Counts — Year <span id="io-view-year" class="tabular-nums">2026</span></h2>
             </div>
-            <div class="flex items-center gap-2 w-full sm:w-auto">
-              <input type="text" id="io-table-search" placeholder="Search I/O name..." class="flex-1 sm:w-64 bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs sm:text-sm" />
-              <button onclick="window.print()" class="bg-[#0077b6] hover:bg-[#023e8a] text-white text-xs font-bold px-3.5 py-2.5 rounded-xl"><i class="fa-solid fa-print mr-1"></i>Print</button>
-            </div>
+            <input type="text" id="io-table-search" placeholder="Search I/O name..." class="bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs sm:text-sm" />
           </div>
           <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-x-auto">
-            <table class="w-full text-xs sm:text-sm text-left">
-              <thead class="bg-[#0077b6] text-white">
-                <tr><th class="p-3 rounded-tl-xl">#</th><th class="p-3">I/O Name</th><th class="p-3">Police Stations</th><th class="p-3 text-center">Total</th><th class="p-3 text-center">Pending</th><th class="p-3 text-center">Challan</th><th class="p-3 text-center">A</th><th class="p-3 text-center">B</th><th class="p-3 text-center">C</th><th class="p-3 text-center rounded-tr-xl">Actions</th></tr>
-              </thead>
-              <tbody id="io-workload-tbody" class="divide-y divide-slate-200"></tbody>
-            </table>
+            <table class="w-full text-xs sm:text-sm text-left"><thead class="bg-[#0077b6] text-white"><tr><th class="p-3">#</th><th class="p-3">I/O Name</th><th class="p-3">PS</th><th class="p-3 text-center">Total</th><th class="p-3 text-center">Pending</th><th class="p-3 text-center">Challan</th><th class="p-3 text-center">A</th><th class="p-3 text-center">B</th><th class="p-3 text-center">C</th><th class="p-3 text-center">Actions</th></tr></thead><tbody id="io-workload-tbody" class="divide-y divide-slate-200"></tbody></table>
           </div>
         </section>
 
-        <!-- ==================== VIEW 5: YEAR REGISTERS ==================== -->
         <section id="view-years" class="app-view hidden space-y-4">
           <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5">
-            <div class="flex flex-wrap items-center justify-between gap-4 border-b border-slate-100 pb-4 mb-4">
+            <div class="flex flex-wrap items-center justify-between gap-4 border-b pb-4 mb-4">
               <div class="flex items-center gap-3">
-                <button onclick="switchView('dashboard')" class="bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold px-3.5 py-2 rounded-xl flex items-center gap-1.5"><i class="fa-solid fa-arrow-left"></i><span>Back</span></button>
-                <div><h2 class="text-base sm:text-xl font-extrabold text-[#023e8a]">Year-Wise Crime Registers &amp; Annual Closing</h2></div>
+                <button onclick="switchView('dashboard')" class="bg-slate-800 text-white text-xs font-bold px-3.5 py-2 rounded-xl"><i class="fa-solid fa-arrow-left mr-1"></i>Back</button>
+                <h2 class="text-base sm:text-xl font-extrabold text-[#023e8a]">Year-Wise Crime Registers</h2>
               </div>
-              <button id="open-rollover-modal-btn" class="rbac-admin-only bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold px-4 py-2.5 rounded-xl shadow flex items-center gap-2"><i class="fa-solid fa-calendar-plus"></i><span>Close Year &amp; Start New Year</span></button>
+              <button id="open-rollover-modal-btn" class="rbac-admin-only bg-emerald-600 text-white text-xs sm:text-sm font-bold px-4 py-2.5 rounded-xl shadow">Close Year &amp; Start New Year</button>
             </div>
             <div id="years-management-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
           </div>
         </section>
 
-        <!-- ==================== VIEW 6: RBAC ==================== -->
         <section id="view-rbac" class="app-view hidden space-y-5">
           <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-4">
-            <div class="flex items-center gap-3 border-b border-slate-100 pb-4">
-              <button onclick="switchView('dashboard')" class="bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold px-3.5 py-2 rounded-xl flex items-center gap-1.5"><i class="fa-solid fa-arrow-left"></i><span>Back</span></button>
-              <div><h2 class="text-base sm:text-xl font-extrabold text-[#023e8a]">Role-Based Access Control (RBAC)</h2></div>
+            <div class="flex items-center gap-3 border-b pb-4">
+              <button onclick="switchView('dashboard')" class="bg-slate-800 text-white text-xs font-bold px-3.5 py-2 rounded-xl"><i class="fa-solid fa-arrow-left mr-1"></i>Back</button>
+              <h2 class="text-base sm:text-xl font-extrabold text-[#023e8a]">Role-Based Access Control (RBAC)</h2>
             </div>
-            <form id="rbac-assign-form" class="bg-slate-50 border border-slate-200 rounded-2xl p-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 text-xs items-end">
-              <div><label class="block font-bold text-slate-700 mb-1">Officer Email *</label><input type="email" id="rbac-email-input" required class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2" /></div>
-              <div><label class="block font-bold text-slate-700 mb-1">Role *</label><select id="rbac-role-select" class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 font-bold"><option value="SP_ADMIN">SP_ADMIN</option><option value="READER_LEGAL">READER_LEGAL</option><option value="DSP_SUBDIV">DSP_SUBDIV</option><option value="IO_PS">IO_PS</option><option value="VIEWER">VIEWER</option></select></div>
-              <div><label class="block font-bold text-slate-700 mb-1">Sub-Division</label><select id="rbac-subdiv-select" class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2"><option value="">All Sub-Divisions</option><option value="Keamari Sub-Division">Keamari Sub-Division</option><option value="Baldia Sub-Division">Baldia Sub-Division</option><option value="SITE Sub-Division">SITE Sub-Division</option><option value="Mauripur Sub-Division">Mauripur Sub-Division</option></select></div>
-              <div><label class="block font-bold text-slate-700 mb-1">Police Station</label><select id="rbac-ps-select" class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2"><option value="">All Police Stations</option></select></div>
-              <div><button type="submit" class="w-full bg-[#0077b6] hover:bg-[#023e8a] text-white font-extrabold py-2.5 px-4 rounded-xl shadow">Save Officer Role</button></div>
+            <form id="rbac-assign-form" class="bg-slate-50 border rounded-2xl p-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 text-xs items-end">
+              <div><label class="block font-bold mb-1">Email *</label><input type="email" id="rbac-email-input" required class="w-full bg-white border rounded-xl px-3 py-2" /></div>
+              <div><label class="block font-bold mb-1">Role *</label><select id="rbac-role-select" class="w-full bg-white border rounded-xl px-3 py-2 font-bold"><option value="SP_ADMIN">SP_ADMIN</option><option value="READER_LEGAL">READER_LEGAL</option><option value="DSP_SUBDIV">DSP_SUBDIV</option><option value="IO_PS">IO_PS</option><option value="VIEWER">VIEWER</option></select></div>
+              <div><label class="block font-bold mb-1">Sub-Division</label><select id="rbac-subdiv-select" class="w-full bg-white border rounded-xl px-3 py-2"><option value="">All</option><option value="Keamari Sub-Division">Keamari Sub-Division</option><option value="Baldia Sub-Division">Baldia Sub-Division</option><option value="SITE Sub-Division">SITE Sub-Division</option><option value="Mauripur Sub-Division">Mauripur Sub-Division</option></select></div>
+              <div><label class="block font-bold mb-1">PS</label><select id="rbac-ps-select" class="w-full bg-white border rounded-xl px-3 py-2"><option value="">All</option></select></div>
+              <div><button type="submit" class="w-full bg-[#0077b6] text-white font-extrabold py-2.5 px-4 rounded-xl">Save Role</button></div>
             </form>
-            <div class="overflow-x-auto border border-slate-200 rounded-2xl">
-              <table class="w-full text-xs text-left">
-                <thead class="bg-[#0077b6] text-white"><tr><th class="p-3">Email</th><th class="p-3">Role</th><th class="p-3">Sub-Division</th><th class="p-3">PS</th><th class="p-3 text-center">Actions</th></tr></thead>
-                <tbody id="rbac-users-tbody" class="divide-y divide-slate-200 bg-white"></tbody>
-              </table>
+            <div class="overflow-x-auto border rounded-2xl">
+              <table class="w-full text-xs text-left"><thead class="bg-[#0077b6] text-white"><tr><th class="p-3">Email</th><th class="p-3">Role</th><th class="p-3">Sub-Division</th><th class="p-3">PS</th><th class="p-3 text-center">Actions</th></tr></thead><tbody id="rbac-users-tbody" class="divide-y divide-slate-200 bg-white"></tbody></table>
             </div>
           </div>
         </section>
@@ -769,40 +510,34 @@
         <div class="bg-gradient-to-r from-[#023e8a] to-[#0077b6] text-white px-5 py-3.5 flex items-center justify-between gap-3">
           <div class="flex items-center gap-3">
             <button type="button" id="back-from-editor-btn" class="bg-white/15 hover:bg-white/25 text-white text-xs font-bold px-3 py-1.5 rounded-lg"><i class="fa-solid fa-arrow-left mr-1"></i>Back</button>
-            <div>
-              <h3 id="editor-modal-title" class="text-sm sm:text-lg font-extrabold">Register New FIR (124 Auto-Mapped Columns)</h3>
-              <p class="text-[11px] text-sky-100">Matches Crime Data 2026.xlsx (Main Crime sheet, Row 9 headers, Col 1–124).</p>
-            </div>
+            <div><h3 id="editor-modal-title" class="text-sm sm:text-lg font-extrabold">Register New FIR</h3></div>
           </div>
           <button type="button" id="close-editor-modal-btn" class="text-white/80 hover:text-white text-xl px-2"><i class="fa-solid fa-xmark"></i></button>
         </div>
-        <div class="bg-sky-50 border-b border-sky-200 px-5 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
-          <div class="flex items-center gap-3">
-            <span>Days Past: <strong id="live-fir-days" class="text-[#023e8a] tabular-nums">0 days</strong></span>
-            <span id="live-disposal-badge" class="px-2.5 py-0.5 rounded-full font-extrabold bg-emerald-100 text-emerald-800">In Time</span>
-          </div>
-          <span>Register Year: <strong id="editor-year-display" class="text-[#023e8a] tabular-nums">2026</strong></span>
+        <div class="bg-sky-50 border-b px-5 py-2 flex justify-between text-xs">
+          <span>Days Past: <strong id="live-fir-days" class="text-[#023e8a] tabular-nums">0 days</strong></span>
+          <span>Year: <strong id="editor-year-display" class="text-[#023e8a] tabular-nums">2026</strong></span>
         </div>
-        <div id="editor-tabs-bar" class="bg-slate-100 border-b border-slate-200 px-4 py-2 flex items-center gap-1.5 overflow-x-auto text-xs font-bold shrink-0"></div>
+        <div id="editor-tabs-bar" class="bg-slate-100 border-b px-4 py-2 flex gap-1.5 overflow-x-auto text-xs font-bold shrink-0"></div>
         <form id="case-editor-form" class="flex-1 overflow-y-auto p-4 sm:p-6 space-y-5 text-xs sm:text-sm">
           <div id="editor-panels-container"></div>
-          <div class="border-t border-slate-200 pt-4 flex items-center justify-between gap-3 sticky bottom-0 bg-white pb-1">
-            <button type="button" id="cancel-editor-btn" class="px-4 py-2.5 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold text-xs sm:text-sm">Cancel</button>
-            <button type="submit" id="save-case-btn" class="bg-[#0077b6] hover:bg-[#023e8a] text-white font-extrabold px-6 py-2.5 rounded-xl shadow-md text-xs sm:text-sm flex items-center gap-2"><i class="fa-solid fa-floppy-disk"></i><span id="save-case-btn-label">Save FIR Record</span></button>
+          <div class="border-t pt-4 flex items-center justify-between sticky bottom-0 bg-white">
+            <button type="button" id="cancel-editor-btn" class="px-4 py-2.5 rounded-xl bg-slate-200 text-slate-800 font-bold text-xs">Cancel</button>
+            <button type="submit" id="save-case-btn" class="bg-[#0077b6] hover:bg-[#023e8a] text-white font-extrabold px-6 py-2.5 rounded-xl shadow text-xs">Save FIR Record</button>
           </div>
         </form>
       </div>
     </div>
 
-    <!-- ==================== MODAL 2: SMART AUTO-MAP EXCEL & GOOGLE SHEET SYNC ==================== -->
+    <!-- ==================== MODAL 2: SMART IMPORT (UP TO 6,000 ROWS) ==================== -->
     <div id="bulk-import-modal" class="no-print fixed inset-0 bg-slate-900/65 backdrop-blur-sm z-50 hidden items-center justify-center p-4 overflow-y-auto">
       <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-4xl max-h-[92vh] flex flex-col overflow-hidden my-auto">
         <div class="bg-[#023e8a] text-white px-5 py-3.5 flex items-center justify-between">
           <div class="flex items-center gap-2.5">
             <button type="button" onclick="closeBulkImportModal()" class="bg-white/15 hover:bg-white/25 text-white text-xs font-bold px-3 py-1.5 rounded-lg"><i class="fa-solid fa-arrow-left mr-1"></i>Back</button>
             <div>
-              <h3 class="text-sm sm:text-lg font-extrabold">Smart Auto-Map Sync (Excel 5,000+ Rows &amp; Google Sheet)</h3>
-              <p class="text-[11px] text-sky-100">Automatically detects reordered columns by header name &amp; context. Upserts by PS + FIR NO. + Year.</p>
+              <h3 class="text-sm sm:text-lg font-extrabold">Smart Auto-Map Sync (Up to 6,000 Rows)</h3>
+              <p class="text-[11px] text-sky-100">Auto-detects 124 columns • Disambiguates duplicate FIRs by Date • Live Batch Status</p>
             </div>
           </div>
           <button type="button" onclick="closeBulkImportModal()" class="text-white/80 hover:text-white text-xl px-2"><i class="fa-solid fa-xmark"></i></button>
@@ -811,11 +546,11 @@
         <div class="p-5 overflow-y-auto space-y-4 text-xs sm:text-sm">
           <div class="bg-sky-50 border border-sky-200 rounded-xl p-4 flex flex-wrap items-center justify-between gap-3">
             <div>
-              <div class="font-extrabold text-[#023e8a]">1. Import Excel / CSV File (e.g. Crime Data 2026.xlsx)</div>
-              <p class="text-xs text-slate-600 mt-0.5">Target Year: <strong id="import-target-year" class="tabular-nums">2026</strong> • Handles 5,000+ records with exact header &amp; duplicate-date disambiguation.</p>
+              <div class="font-extrabold text-[#023e8a]">1. Import Excel / CSV File (Max 6,000 Rows)</div>
+              <p class="text-xs text-slate-600 mt-0.5">Target Year: <strong id="import-target-year" class="tabular-nums">2026</strong></p>
             </div>
             <div class="flex items-center gap-2">
-              <button type="button" onclick="downloadImportTemplateCSV()" class="bg-white hover:bg-slate-100 text-[#023e8a] border border-sky-300 text-xs font-bold px-3 py-2 rounded-xl"><i class="fa-solid fa-download mr-1"></i>124-Col Template</button>
+              <button type="button" onclick="downloadImportTemplateCSV()" class="bg-white hover:bg-slate-100 text-[#023e8a] border border-sky-300 text-xs font-bold px-3 py-2 rounded-xl"><i class="fa-solid fa-download mr-1"></i>Template</button>
               <label class="cursor-pointer bg-[#0077b6] hover:bg-[#023e8a] text-white text-xs font-bold px-3.5 py-2 rounded-xl shadow">
                 <i class="fa-solid fa-upload mr-1"></i>Choose File
                 <input type="file" id="bulk-file-input" accept=".xlsx,.xls,.csv" class="hidden" />
@@ -827,13 +562,11 @@
             <div class="font-extrabold text-emerald-950">2. Sync Directly from Google Sheet (Apps Script Web App URL)</div>
             <div class="flex flex-wrap items-center gap-2">
               <input type="url" id="google-sheet-webapp-url" placeholder="https://script.google.com/macros/s/.../exec" class="flex-1 min-w-[240px] bg-white border border-emerald-300 rounded-xl px-3 py-2 text-xs" />
-              <button type="button" onclick="fetchFromGoogleSheetWebApp()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold px-4 py-2 rounded-xl shadow">
-                <i class="fa-solid fa-rotate mr-1"></i>Fetch &amp; Auto-Map
-              </button>
+              <button type="button" onclick="fetchFromGoogleSheetWebApp()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold px-4 py-2 rounded-xl shadow">Fetch &amp; Auto-Map</button>
             </div>
           </div>
 
-          <div id="import-progress-wrap" class="hidden space-y-1">
+          <div id="import-progress-wrap" class="hidden space-y-1.5">
             <div class="flex justify-between text-xs font-bold text-[#023e8a]">
               <span id="import-progress-text">Parsing rows...</span>
               <span id="import-progress-pct" class="tabular-nums">0%</span>
@@ -843,20 +576,19 @@
             </div>
           </div>
 
+          <div id="import-sync-result-banner" class="hidden rounded-xl px-4 py-3 text-xs font-bold border"></div>
+
           <div id="import-preview-area" class="hidden space-y-3">
             <div class="flex flex-wrap items-center justify-between gap-2 text-xs bg-slate-50 border border-slate-200 rounded-xl p-3">
               <div>
                 Total Parsed: <strong id="import-parsed-count" class="text-[#023e8a] text-sm tabular-nums">0</strong>
-                <span class="mx-2">|</span>
-                New FIRs: <strong id="import-new-count" class="text-emerald-700 text-sm tabular-nums">0</strong>
-                <span class="mx-2">|</span>
-                Existing to Update: <strong id="import-update-count" class="text-amber-700 text-sm tabular-nums">0</strong>
-                <span class="mx-2">|</span>
-                Auto-Mapped Headers: <strong id="import-mapped-cols-count" class="text-indigo-700 text-sm tabular-nums">0/124</strong>
+                <span class="mx-2">|</span>New: <strong id="import-new-count" class="text-emerald-700 text-sm tabular-nums">0</strong>
+                <span class="mx-2">|</span>Update: <strong id="import-update-count" class="text-amber-700 text-sm tabular-nums">0</strong>
+                <span class="mx-2">|</span>Mapped: <strong id="import-mapped-cols-count" class="text-indigo-700 text-sm tabular-nums">0/124</strong>
               </div>
               <span id="import-filename-label" class="text-slate-500 font-semibold"></span>
             </div>
-            <div class="overflow-x-auto border border-slate-200 rounded-xl max-h-60">
+            <div class="overflow-x-auto border border-slate-200 rounded-xl max-h-56">
               <table class="w-full text-xs text-left">
                 <thead id="import-preview-thead" class="bg-slate-100 text-slate-700 sticky top-0"></thead>
                 <tbody id="import-preview-tbody" class="divide-y divide-slate-100"></tbody>
@@ -865,8 +597,9 @@
           </div>
         </div>
 
-        <div class="border-t border-slate-200 px-5 py-3.5 bg-slate-50 flex items-center justify-end gap-2">
-          <button type="button" onclick="closeBulkImportModal()" class="px-4 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs font-bold">Cancel</button>
+        <div class="border-t border-slate-200 px-5 py-3.5 bg-slate-50 flex flex-wrap items-center justify-end gap-2">
+          <button type="button" id="cancel-import-modal-btn" onclick="closeBulkImportModal()" class="px-4 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs font-bold">Close</button>
+          <button type="button" id="done-import-view-btn" onclick="closeBulkImportModal(); switchView('register');" class="hidden bg-[#023e8a] hover:bg-[#0077b6] text-white text-xs font-extrabold px-4 py-2 rounded-xl shadow">Done &amp; View Register</button>
           <button type="button" id="confirm-bulk-import-btn" disabled onclick="executeBulkImport()" class="disabled:opacity-40 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold px-5 py-2 rounded-xl shadow">
             <i class="fa-solid fa-cloud-arrow-up mr-1"></i>Sync &amp; Save All Records
           </button>
@@ -874,80 +607,66 @@
       </div>
     </div>
 
-    <!-- ==================== MODAL 3: WHATSAPP ==================== -->
-    <div id="whatsapp-share-modal" class="no-print fixed inset-0 bg-slate-900/65 backdrop-blur-sm z-50 hidden items-center justify-center p-4 overflow-y-auto">
-      <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-2xl overflow-hidden my-auto">
+    <!-- ==================== MODAL 3, 4, 5, 6 ==================== -->
+    <div id="whatsapp-share-modal" class="no-print fixed inset-0 bg-slate-900/65 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+      <div class="bg-white rounded-2xl shadow-2xl border w-full max-w-2xl overflow-hidden">
         <div class="bg-[#075E54] text-white px-5 py-3.5 flex items-center justify-between">
-          <div class="flex items-center gap-2.5">
-            <button type="button" onclick="closeWhatsAppShareModal()" class="bg-white/15 hover:bg-white/25 text-white text-xs font-bold px-3 py-1.5 rounded-lg"><i class="fa-solid fa-arrow-left mr-1"></i>Back</button>
-            <h3 class="text-sm sm:text-lg font-extrabold flex items-center gap-2"><i class="fa-brands fa-whatsapp text-[#25D366] text-xl"></i><span>WhatsApp Command Brief</span></h3>
-          </div>
-          <button type="button" onclick="closeWhatsAppShareModal()" class="text-white/80 hover:text-white text-xl px-2"><i class="fa-solid fa-xmark"></i></button>
+          <h3 class="text-sm sm:text-lg font-extrabold">WhatsApp Command Brief</h3>
+          <button type="button" onclick="closeWhatsAppShareModal()" class="text-xl px-2"><i class="fa-solid fa-xmark"></i></button>
         </div>
-        <div class="p-5 space-y-3 text-xs sm:text-sm">
-          <div class="flex flex-wrap items-center gap-2">
-            <button type="button" onclick="setWhatsAppMode('BRIEF')" class="wa-mode-btn px-3 py-1.5 rounded-lg bg-[#075E54] text-white text-xs font-bold">Daily Command Brief</button>
-            <button type="button" onclick="setWhatsAppMode('OVERDUE_ALERT')" class="wa-mode-btn px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold">Late / Overdue Alert</button>
-            <button type="button" onclick="setWhatsAppMode('FILTERED')" class="wa-mode-btn px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold">Filtered / Selected FIRs</button>
+        <div class="p-5 space-y-3 text-xs">
+          <div class="flex gap-2">
+            <button type="button" onclick="setWhatsAppMode('BRIEF')" class="px-3 py-1.5 rounded-lg bg-[#075E54] text-white font-bold">Daily Brief</button>
+            <button type="button" onclick="setWhatsAppMode('OVERDUE_ALERT')" class="px-3 py-1.5 rounded-lg bg-slate-100 font-bold">Late Alert</button>
+            <button type="button" onclick="setWhatsAppMode('FILTERED')" class="px-3 py-1.5 rounded-lg bg-slate-100 font-bold">Filtered</button>
           </div>
-          <input type="text" id="whatsapp-phone-input" placeholder="Optional Phone (e.g. 923XXXXXXXXX)" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs tabular-nums" />
-          <textarea id="whatsapp-message-textarea" rows="11" class="w-full bg-slate-50 border border-slate-300 rounded-xl p-3 text-xs font-mono leading-relaxed"></textarea>
+          <input type="text" id="whatsapp-phone-input" placeholder="Optional Phone (923XXXXXXXXX)" class="w-full bg-slate-50 border rounded-xl px-3 py-2 tabular-nums" />
+          <textarea id="whatsapp-message-textarea" rows="10" class="w-full bg-slate-50 border rounded-xl p-3 font-mono"></textarea>
         </div>
-        <div class="border-t border-slate-200 px-5 py-3.5 bg-slate-50 flex flex-wrap items-center justify-between gap-2">
-          <button type="button" onclick="copyWhatsAppMessage()" class="bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold px-4 py-2.5 rounded-xl"><i class="fa-regular fa-copy mr-1"></i>Copy Message</button>
-          <div class="flex items-center gap-2">
-            <button type="button" onclick="closeWhatsAppShareModal()" class="px-4 py-2.5 rounded-xl bg-slate-200 text-slate-800 text-xs font-bold">Close</button>
-            <button type="button" onclick="launchWhatsAppIntent()" class="bg-[#25D366] hover:bg-[#1ebe5d] text-slate-950 text-xs font-extrabold px-5 py-2.5 rounded-xl shadow"><i class="fa-brands fa-whatsapp mr-1"></i>Open in WhatsApp</button>
+        <div class="border-t px-5 py-3 bg-slate-50 flex justify-between">
+          <button type="button" onclick="copyWhatsAppMessage()" class="bg-slate-800 text-white text-xs font-bold px-4 py-2 rounded-xl">Copy</button>
+          <div class="flex gap-2">
+            <button type="button" onclick="closeWhatsAppShareModal()" class="px-4 py-2 rounded-xl bg-slate-200 text-xs font-bold">Close</button>
+            <button type="button" onclick="launchWhatsAppIntent()" class="bg-[#25D366] text-slate-950 text-xs font-extrabold px-5 py-2 rounded-xl">Open WhatsApp</button>
           </div>
         </div>
       </div>
     </div>
 
-    <!-- ==================== MODAL 4: CUSTOM PRINT ==================== -->
-    <div id="custom-print-modal" class="no-print fixed inset-0 bg-slate-900/65 backdrop-blur-sm z-50 hidden items-center justify-center p-4 overflow-y-auto">
-      <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-3xl max-h-[92vh] flex flex-col overflow-hidden my-auto">
+    <div id="custom-print-modal" class="no-print fixed inset-0 bg-slate-900/65 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+      <div class="bg-white rounded-2xl shadow-2xl border w-full max-w-3xl overflow-hidden">
         <div class="bg-[#023e8a] text-white px-5 py-3.5 flex items-center justify-between">
-          <div class="flex items-center gap-2.5">
-            <button type="button" onclick="closeCustomPrintModal()" class="bg-white/15 hover:bg-white/25 text-white text-xs font-bold px-3 py-1.5 rounded-lg"><i class="fa-solid fa-arrow-left mr-1"></i>Back</button>
-            <h3 class="text-sm sm:text-lg font-extrabold">Custom Meeting Print Builder</h3>
-          </div>
-          <button type="button" onclick="closeCustomPrintModal()" class="text-white/80 hover:text-white text-xl px-2"><i class="fa-solid fa-xmark"></i></button>
+          <h3 class="text-sm sm:text-lg font-extrabold">Custom Meeting Print Builder</h3>
+          <button type="button" onclick="closeCustomPrintModal()" class="text-xl px-2"><i class="fa-solid fa-xmark"></i></button>
         </div>
-        <div class="p-5 overflow-y-auto space-y-4 text-xs sm:text-sm">
-          <input type="text" id="custom-print-heading" value="SP Investigation Meeting — Crime Register &amp; Disposal Docket" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs font-semibold" />
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
-            <label class="flex items-center gap-2.5 bg-slate-50 border border-slate-200 rounded-xl p-3 cursor-pointer">
-              <input type="radio" name="printRowScope" value="CHECKED_OR_FILTERED" checked class="w-4 h-4" />
-              <div><div class="font-bold">Selected (or Filtered if none)</div><div class="text-[11px] text-slate-500">Checked: <strong id="print-modal-checked-cnt">0</strong> • Filtered: <strong id="print-modal-filtered-cnt">0</strong></div></div>
-            </label>
-            <label class="flex items-center gap-2.5 bg-slate-50 border border-slate-200 rounded-xl p-3 cursor-pointer">
-              <input type="radio" name="printRowScope" value="ALL_FILTERED" class="w-4 h-4" />
-              <div><div class="font-bold">All Filtered Rows</div></div>
-            </label>
+        <div class="p-5 space-y-4 text-xs">
+          <input type="text" id="custom-print-heading" value="SP Investigation Meeting — Crime Register" class="w-full bg-slate-50 border rounded-xl px-3 py-2 font-semibold" />
+          <div class="grid grid-cols-2 gap-3">
+            <label class="flex items-center gap-2 bg-slate-50 border rounded-xl p-3"><input type="radio" name="printRowScope" value="CHECKED_OR_FILTERED" checked /><span>Selected (or Filtered): <strong id="print-modal-checked-cnt">0</strong> / <strong id="print-modal-filtered-cnt">0</strong></span></label>
+            <label class="flex items-center gap-2 bg-slate-50 border rounded-xl p-3"><input type="radio" name="printRowScope" value="ALL_FILTERED" /><span>All Filtered Rows</span></label>
           </div>
-          <div id="print-columns-checklist" class="grid grid-cols-2 sm:grid-cols-3 gap-2 max-h-52 overflow-y-auto bg-slate-50 border border-slate-200 rounded-xl p-3 text-xs"></div>
+          <div id="print-columns-checklist" class="grid grid-cols-2 sm:grid-cols-3 gap-2 max-h-52 overflow-y-auto bg-slate-50 border rounded-xl p-3"></div>
         </div>
-        <div class="border-t border-slate-200 px-5 py-3.5 bg-slate-50 flex items-center justify-end gap-2">
-          <button type="button" onclick="closeCustomPrintModal()" class="px-4 py-2 rounded-xl bg-slate-200 text-slate-800 text-xs font-bold">Cancel</button>
-          <button type="button" onclick="executeCustomPrint()" class="bg-[#0077b6] hover:bg-[#023e8a] text-white text-xs font-extrabold px-5 py-2 rounded-xl shadow"><i class="fa-solid fa-print mr-1"></i>Print Selected</button>
+        <div class="border-t px-5 py-3 bg-slate-50 flex justify-end gap-2">
+          <button type="button" onclick="closeCustomPrintModal()" class="px-4 py-2 rounded-xl bg-slate-200 text-xs font-bold">Cancel</button>
+          <button type="button" onclick="executeCustomPrint()" class="bg-[#0077b6] text-white text-xs font-extrabold px-5 py-2 rounded-xl">Print Selected</button>
         </div>
       </div>
     </div>
 
-    <!-- ==================== MODAL 5: YEAR ROLLOVER ==================== -->
     <div id="year-rollover-modal" class="no-print fixed inset-0 bg-slate-900/65 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
-      <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-lg overflow-hidden">
+      <div class="bg-white rounded-2xl shadow-2xl border w-full max-w-lg overflow-hidden">
         <div class="bg-[#023e8a] text-white px-5 py-3.5 flex items-center justify-between">
-          <h3 class="text-base font-extrabold">Close Current Year &amp; Open New Register Year</h3>
-          <button type="button" onclick="closeYearRolloverModal()" class="text-white/80 hover:text-white text-xl"><i class="fa-solid fa-xmark"></i></button>
+          <h3 class="text-base font-extrabold">Close Current Year &amp; Open New Year</h3>
+          <button type="button" onclick="closeYearRolloverModal()" class="text-xl"><i class="fa-solid fa-xmark"></i></button>
         </div>
         <form id="year-rollover-form" class="p-5 space-y-4 text-xs sm:text-sm">
-          <div><label class="block font-bold text-slate-700 mb-1">Year to Close</label><input type="number" id="rollover-close-year" class="w-full bg-slate-100 border border-slate-300 rounded-xl px-3 py-2 font-bold tabular-nums" readonly /></div>
-          <div><label class="block font-bold text-slate-700 mb-1">New Year *</label><input type="number" id="rollover-new-year" min="2020" max="2099" required class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 font-bold tabular-nums" /></div>
-          <label class="flex items-center gap-2 text-xs font-semibold text-slate-700 cursor-pointer"><input type="checkbox" id="rollover-carry-pending" checked class="w-4 h-4 rounded" /><span>Carry forward pending FIRs into the new year</span></label>
-          <div class="border-t border-slate-200 pt-3 flex items-center justify-end gap-2">
-            <button type="button" onclick="closeYearRolloverModal()" class="px-4 py-2 rounded-xl bg-slate-200 text-slate-800 text-xs font-bold">Cancel</button>
-            <button type="submit" class="bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold px-5 py-2 rounded-xl shadow text-xs">Confirm &amp; Open Year</button>
+          <div><label class="block font-bold mb-1">Year to Close</label><input type="number" id="rollover-close-year" readonly class="w-full bg-slate-100 border rounded-xl px-3 py-2 font-bold tabular-nums" /></div>
+          <div><label class="block font-bold mb-1">New Year *</label><input type="number" id="rollover-new-year" min="2020" max="2099" required class="w-full bg-slate-50 border rounded-xl px-3 py-2 font-bold tabular-nums" /></div>
+          <label class="flex items-center gap-2 text-xs font-semibold cursor-pointer"><input type="checkbox" id="rollover-carry-pending" class="w-4 h-4 rounded" /><span>Keep pending FIRs visible in archive/filter (does not duplicate docs)</span></label>
+          <div class="border-t pt-3 flex justify-end gap-2">
+            <button type="button" onclick="closeYearRolloverModal()" class="px-4 py-2 rounded-xl bg-slate-200 text-xs font-bold">Cancel</button>
+            <button type="submit" class="bg-emerald-600 text-white font-extrabold px-5 py-2 rounded-xl text-xs">Confirm &amp; Open Year</button>
           </div>
         </form>
       </div>
@@ -956,22 +675,21 @@
     <div id="toast-container" class="no-print fixed bottom-5 right-5 z-[90] space-y-2 pointer-events-none"></div>
   </div>
 
-  <!-- ==================== MODAL 6: FIRESTORE CONFIG ==================== -->
   <div id="firestore-config-modal" class="no-print fixed inset-0 bg-slate-900/65 backdrop-blur-sm z-[80] hidden items-center justify-center p-4">
-    <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-2xl overflow-hidden">
+    <div class="bg-white rounded-2xl shadow-2xl border w-full max-w-2xl overflow-hidden">
       <div class="bg-[#023e8a] text-white px-5 py-3.5 flex items-center justify-between">
-        <div><h3 class="text-base font-extrabold">Firebase Firestore Cloud Sync Configuration</h3><p class="text-[11px] text-sky-100">Project: <code>keamari-crime-register</code></p></div>
-        <button type="button" id="close-firestore-modal-btn" class="text-white/80 hover:text-white text-xl"><i class="fa-solid fa-xmark"></i></button>
+        <h3 class="text-base font-extrabold">Firebase Firestore Cloud Sync Configuration</h3>
+        <button type="button" id="close-firestore-modal-btn" class="text-xl"><i class="fa-solid fa-xmark"></i></button>
       </div>
       <div class="p-5 space-y-3 text-xs">
-        <textarea id="firebase-config-json-input" rows="10" class="w-full font-mono text-xs bg-slate-50 border border-slate-300 rounded-xl p-3"></textarea>
-        <div id="firestore-modal-status" class="text-xs font-semibold text-slate-600"></div>
+        <textarea id="firebase-config-json-input" rows="10" class="w-full font-mono bg-slate-50 border rounded-xl p-3"></textarea>
+        <div id="firestore-modal-status" class="text-slate-600 font-semibold"></div>
       </div>
-      <div class="border-t border-slate-200 px-5 py-3.5 bg-slate-50 flex flex-wrap items-center justify-between gap-2">
-        <button type="button" id="reset-default-firebase-cfg-btn" class="px-3.5 py-2 rounded-xl bg-slate-200 text-slate-800 font-bold">Reset Default</button>
-        <div class="flex items-center gap-2">
-          <button type="button" id="cancel-firestore-modal-btn" class="px-4 py-2 rounded-xl bg-slate-200 text-slate-800 font-bold">Close</button>
-          <button type="button" id="save-firestore-cfg-btn" class="bg-[#0077b6] hover:bg-[#023e8a] text-white font-extrabold px-5 py-2 rounded-xl shadow">Save &amp; Connect</button>
+      <div class="border-t px-5 py-3 bg-slate-50 flex justify-between">
+        <button type="button" id="reset-default-firebase-cfg-btn" class="px-3.5 py-2 rounded-xl bg-slate-200 font-bold">Reset Default</button>
+        <div class="flex gap-2">
+          <button type="button" id="cancel-firestore-modal-btn" class="px-4 py-2 rounded-xl bg-slate-200 font-bold">Close</button>
+          <button type="button" id="save-firestore-cfg-btn" class="bg-[#0077b6] text-white font-extrabold px-5 py-2 rounded-xl">Save &amp; Connect</button>
         </div>
       </div>
     </div>
@@ -981,6 +699,9 @@
     import { initializeApp, getApps, deleteApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
     import { getFirestore, collection, doc, setDoc, deleteDoc, onSnapshot, writeBatch } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    const MAX_IMPORT_ROWS = 6000;
+    const BATCH_SIZE = 400;
 
     const DEFAULT_FIREBASE_CONFIG = {
       apiKey: "AIzaSyAE7nOKoAK6dgyZ0zIhM5XzOkRHThBdDEY",
@@ -999,18 +720,12 @@
     const LS_CASES_BACKUP_KEY = "PSRMS_KEAMARI_CASES_CACHE_V3";
 
     const POLICE_STATIONS = [
-      { name: "Jackson", subDiv: "Keamari Sub-Division" },
-      { name: "Docks", subDiv: "Keamari Sub-Division" },
-      { name: "KPT", subDiv: "Keamari Sub-Division" },
-      { name: "Mouchko", subDiv: "Keamari Sub-Division" },
-      { name: "Saeedabad", subDiv: "Baldia Sub-Division" },
-      { name: "Ittehad Town", subDiv: "Baldia Sub-Division" },
-      { name: "Baldia Town", subDiv: "Baldia Sub-Division" },
-      { name: "SITE-A", subDiv: "SITE Sub-Division" },
-      { name: "SITE-B", subDiv: "SITE Sub-Division" },
-      { name: "Pak Colony", subDiv: "SITE Sub-Division" },
-      { name: "Mauripur", subDiv: "Mauripur Sub-Division" },
-      { name: "Shershah", subDiv: "Mauripur Sub-Division" },
+      { name: "Jackson", subDiv: "Keamari Sub-Division" }, { name: "Docks", subDiv: "Keamari Sub-Division" },
+      { name: "KPT", subDiv: "Keamari Sub-Division" }, { name: "Mouchko", subDiv: "Keamari Sub-Division" },
+      { name: "Saeedabad", subDiv: "Baldia Sub-Division" }, { name: "Ittehad Town", subDiv: "Baldia Sub-Division" },
+      { name: "Baldia Town", subDiv: "Baldia Sub-Division" }, { name: "SITE-A", subDiv: "SITE Sub-Division" },
+      { name: "SITE-B", subDiv: "SITE Sub-Division" }, { name: "Pak Colony", subDiv: "SITE Sub-Division" },
+      { name: "Mauripur", subDiv: "Mauripur Sub-Division" }, { name: "Shershah", subDiv: "Mauripur Sub-Division" },
       { name: "Madina Colony", subDiv: "Mauripur Sub-Division" }
     ];
 
@@ -1030,7 +745,6 @@
       { key: "c13_timeOfReport", excelHeader: "TIME OF REPORT", aliases: ["time of report"], group: "Crime Heads & FIR (1-15)", type: "text" },
       { key: "c14_noOfDaysPast", excelHeader: "No. of Days Past", aliases: ["no. of days past", "days past"], group: "Crime Heads & FIR (1-15)", type: "number" },
       { key: "c15_statusOfCase", excelHeader: "Status of Case", aliases: ["status of case", "case status"], group: "Crime Heads & FIR (1-15)", type: "select", options: ["In Time", "Late", "Challan", "A Class", "B Class", "C Class", "3 Days Late", "9 Days Late", "17 Days Late"] },
-
       { key: "c16_placeOfOffence", excelHeader: "PLACE OF OFFENCE", aliases: ["place of offence", "place"], group: "Complainant & Accused (16-33)", type: "text" },
       { key: "c17_complainantName", excelHeader: "NAME OF COMPLAINANT", aliases: ["name of complainant", "complainant"], group: "Complainant & Accused (16-33)", type: "text" },
       { key: "c18_cnicNo", excelHeader: "CNIC NO.", aliases: ["cnic no.", "cnic"], group: "Complainant & Accused (16-33)", type: "text" },
@@ -1049,7 +763,6 @@
       { key: "c31_accusedKilled", excelHeader: "ACCUSED KILLED", aliases: ["accused killed"], group: "Complainant & Accused (16-33)", type: "text" },
       { key: "c32_noAccusedKilled", excelHeader: "NO. OF ACCUSED KILLED", aliases: ["no. of accused killed"], group: "Complainant & Accused (16-33)", type: "number" },
       { key: "c33_accusedArrestedBy", excelHeader: "ACCUSED ARRESTED BY", aliases: ["accused arrested by"], group: "Complainant & Accused (16-33)", type: "text" },
-
       { key: "c34_genderDeceased", excelHeader: "GENDER OF DECEASED", aliases: ["gender of deceased"], group: "Deceased, Injured & Victim (34-45)", type: "text" },
       { key: "c35_nameDeceased", excelHeader: "NAME OF DECEASED", aliases: ["name of deceased"], group: "Deceased, Injured & Victim (34-45)", type: "text" },
       { key: "c36_noDeceasedMale", excelHeader: "NO. OF DECEASED (Male)", aliases: ["no. of deceased (male)"], group: "Deceased, Injured & Victim (34-45)", type: "number" },
@@ -1062,7 +775,6 @@
       { key: "c43_victimStatus", excelHeader: "Victim Status", aliases: ["victim status"], group: "Deceased, Injured & Victim (34-45)", type: "text" },
       { key: "c44_victimAge", excelHeader: "Victim Age", aliases: ["victim age"], group: "Deceased, Injured & Victim (34-45)", type: "text" },
       { key: "c45_nameVictimAbducted", excelHeader: "NAME OF VICTIM / ABDUCTED", aliases: ["name of victim / abducted"], group: "Deceased, Injured & Victim (34-45)", type: "textarea" },
-
       { key: "c46_propertyStolen", excelHeader: "PROPERTY STOLEN", aliases: ["property stolen"], group: "Property, Facts & Disposal (46-70)", type: "textarea" },
       { key: "c47_propertySnatch", excelHeader: "PROPERTY SNATCH", aliases: ["property snatch"], group: "Property, Facts & Disposal (46-70)", type: "textarea" },
       { key: "c48_ransomDemanded", excelHeader: "RANSOM / EXTORTION DEMANDED", aliases: ["ransom / extortion demanded"], group: "Property, Facts & Disposal (46-70)", type: "text" },
@@ -1074,12 +786,12 @@
       { key: "c54_briefFacts", excelHeader: "BRIEF FACTS OF CASE", aliases: ["brief facts of case", "brief facts"], group: "Property, Facts & Disposal (46-70)", type: "textarea" },
       { key: "c55_nameOfIo", excelHeader: "NAME OF I/O", aliases: ["name of i/o", "io name"], group: "Property, Facts & Disposal (46-70)", type: "io-input" },
       { key: "c56_disposalFrtNo", excelHeader: "DISPOSAL OF CASE FRT NO", aliases: ["disposal of case frt no", "frt no"], group: "Property, Facts & Disposal (46-70)", type: "text" },
-      { key: "c57_frtDate", excelHeader: "FRT DATE", aliases: ["frt date"], contextKey: "frt", group: "Property, Facts & Disposal (46-70)", type: "date" },
+      { key: "c57_frtDate", excelHeader: "FRT DATE", aliases: ["frt date"], group: "Property, Facts & Disposal (46-70)", type: "date" },
       { key: "c58_frtAClass", excelHeader: "IF FRT IS \"A\" CLASS PUT \"X\"", aliases: ["if frt is \"a\" class put \"x\""], group: "Property, Facts & Disposal (46-70)", type: "text" },
       { key: "c59_frtBClass", excelHeader: "IF FRT IS \"B\" CLASS PUT \"X\"", aliases: ["if frt is \"b\" class put \"x\""], group: "Property, Facts & Disposal (46-70)", type: "text" },
       { key: "c60_frtCClass", excelHeader: "IF FRT IS \"C\" CLASS PUT \"X\"", aliases: ["if frt is \"c\" class put \"x\""], group: "Property, Facts & Disposal (46-70)", type: "text" },
       { key: "c61_disposalChallanNo", excelHeader: "DISPOSAL OF CASE CHALLAN NO", aliases: ["disposal of case challan no", "challan no"], group: "Property, Facts & Disposal (46-70)", type: "text" },
-      { key: "c62_challanDate", excelHeader: "CHALLAN DATE", aliases: ["challan date"], contextKey: "challan", group: "Property, Facts & Disposal (46-70)", type: "date" },
+      { key: "c62_challanDate", excelHeader: "CHALLAN DATE", aliases: ["challan date"], group: "Property, Facts & Disposal (46-70)", type: "date" },
       { key: "c63_chargeSheetIssued", excelHeader: "IF CHARGE SHEET ISSUED PUT \"X\"", aliases: ["if charge sheet issued put \"x\""], group: "Property, Facts & Disposal (46-70)", type: "text" },
       { key: "c64_accusedNotSent512", excelHeader: "ACCUSED NOT SENT FOR TRIAL CHARGE SHEET COL 2 (512 Cr.P.C)", aliases: ["accused not sent for trial charge sheet column no.2 (512 cr.p.c only)"], group: "Property, Facts & Disposal (46-70)", type: "textarea" },
       { key: "c65_noAccusedNotSent512", excelHeader: "No OF ACCUSED NOT SENT FOR TRIAL (512 Cr.P.C)", aliases: ["no of accused not sent for trial (512 cr.p.c)"], group: "Property, Facts & Disposal (46-70)", type: "number" },
@@ -1088,7 +800,6 @@
       { key: "c68_sentOnBailCol4", excelHeader: "SENT FOR TRIAL ON BAIL CHARGE SHEET COL NO.4", aliases: ["sent for trial on bail charge sheet colum no.4"], group: "Property, Facts & Disposal (46-70)", type: "textarea" },
       { key: "c69_noOnBailCol4", excelHeader: "No. of ON BAIL CHARGE SHEET COL NO.4", aliases: ["no. of on bail charge sheet colum no.4"], group: "Property, Facts & Disposal (46-70)", type: "number" },
       { key: "c70_nameOfWitnesses", excelHeader: "NAME OF WITNESSES", aliases: ["name of witnesses"], group: "Property, Facts & Disposal (46-70)", type: "textarea" },
-
       { key: "c71_dateSubmission173", excelHeader: "DATE OF SUBMISSION 173 CR.P.C IN COURT", aliases: ["date of submission of report u/s 173 cr.p.c. in the court of law"], group: "Court & 168 Approval (71-96)", type: "date" },
       { key: "c72_courtWhere173Submitted", excelHeader: "NAME OF COURT WHERE 173 CR.P.C SUBMITTED", aliases: ["name of court where report u/s 173 cr.p.c. submitted"], group: "Court & 168 Approval (71-96)", type: "text" },
       { key: "c73_reopenedOrderDate", excelHeader: "RE-OPENED IF YES WITH ORDER NO AND DATE", aliases: ["re-opened if yes with order no and date"], group: "Court & 168 Approval (71-96)", type: "text" },
@@ -1101,10 +812,10 @@
       { key: "c80_registeredByOrderOfCourt", excelHeader: "CASES REGISTERED BY THE ORDER OF COURT", aliases: ["cases registered by the order of court"], group: "Court & 168 Approval (71-96)", type: "text" },
       { key: "c81_approvedBy168", excelHeader: "168 Cr.P.C. approved by", aliases: ["168 cr.p.c. approved by"], group: "Court & 168 Approval (71-96)", type: "text" },
       { key: "c82_approvalNo", excelHeader: "Approval No.", aliases: ["approval no."], group: "Court & 168 Approval (71-96)", type: "text" },
-      { key: "c83_approvalDate", excelHeader: "168 APPROVAL DATE", aliases: ["168 approval date"], contextKey: "168", group: "Court & 168 Approval (71-96)", type: "date" },
+      { key: "c83_approvalDate", excelHeader: "168 APPROVAL DATE", aliases: ["168 approval date"], group: "Court & 168 Approval (71-96)", type: "date" },
       { key: "c84_submittedBy173Io", excelHeader: "173 CR.P.C. submitted by (Name of I/O)", aliases: ["173 cr.p.c. submitted by (name of i/o)"], group: "Court & 168 Approval (71-96)", type: "text" },
       { key: "c85_nameOfTrialCourt", excelHeader: "Name of Trial Court", aliases: ["name of trial court"], group: "Court & 168 Approval (71-96)", type: "text" },
-      { key: "c86_trialCourtDate", excelHeader: "TRIAL COURT DATE", aliases: ["trial court date"], contextKey: "trial", group: "Court & 168 Approval (71-96)", type: "date" },
+      { key: "c86_trialCourtDate", excelHeader: "TRIAL COURT DATE", aliases: ["trial court date"], group: "Court & 168 Approval (71-96)", type: "date" },
       { key: "c87_dateReleaseOnBail", excelHeader: "Date of release on bail", aliases: ["date of release on bail"], group: "Court & 168 Approval (71-96)", type: "date" },
       { key: "c88_caseTransferOrderNo", excelHeader: "CASE TRANSFAR TO AN OTHER WITH ORDER NO.", aliases: ["case transfar to an other with order no."], group: "Court & 168 Approval (71-96)", type: "textarea" },
       { key: "c89_judmint", excelHeader: "JUDMINT", aliases: ["judmint", "judgment"], group: "Court & 168 Approval (71-96)", type: "text" },
@@ -1115,7 +826,6 @@
       { key: "c94_expectedDate168", excelHeader: "Expected Date of Report 168 Cr.P.C", aliases: ["expected date of report 168 cr.p.c"], group: "Court & 168 Approval (71-96)", type: "text" },
       { key: "c95_invSsious", excelHeader: "INV / SSOIUs", aliases: ["inv / ssious"], group: "Court & 168 Approval (71-96)", type: "text" },
       { key: "c96_blank96", excelHeader: "Blank", aliases: ["blank"], group: "Court & 168 Approval (71-96)", type: "text" },
-
       { key: "c97_idParadeRequired", excelHeader: "ID Parade Required", aliases: ["id parade required"], group: "ID Parade, Narcotics & DIG (97-124)", type: "text" },
       { key: "c98_idParadeHeld", excelHeader: "ID Parade Held", aliases: ["id parade held"], group: "ID Parade, Narcotics & DIG (97-124)", type: "text" },
       { key: "c99_noAccusedProduced", excelHeader: "No. of Accused Produced", aliases: ["no. of accused produced"], group: "ID Parade, Narcotics & DIG (97-124)", type: "text" },
@@ -1153,8 +863,8 @@
     ];
 
     const DEFAULT_YEARS = [
-      { year: 2026, status: "OPEN", openedAt: "2026-01-01", closedAt: null, notes: "Active Register — District Keamari (13 PS incl. KPT)" },
-      { year: 2025, status: "CLOSED", openedAt: "2025-01-01", closedAt: "2025-12-31", notes: "Archived Annual Register" }
+      { year: 2026, status: "OPEN", openedAt: "2026-01-01", closedAt: null, notes: "Active Register" },
+      { year: 2025, status: "CLOSED", openedAt: "2025-01-01", closedAt: "2025-12-31", notes: "Archived Register" }
     ];
 
     const DEFAULT_ROLES = [
@@ -1165,7 +875,6 @@
       { email: "viewer@keamari-psrms.pk", role: "VIEWER", subDivision: "", policeStation: "" }
     ];
 
-    const LIVE_COLLECTIONS = ["crime_register_cases", "crime_register"];
     const bucketCases = { crime_register_cases: new Map(), crime_register: new Map() };
 
     const state = {
@@ -1184,7 +893,14 @@
       try { const raw = localStorage.getItem(key); return raw ? JSON.parse(raw) : JSON.parse(JSON.stringify(fallback)); }
       catch { return JSON.parse(JSON.stringify(fallback)); }
     }
-    function saveJSON(key, val) { try { localStorage.setItem(key, JSON.stringify(val)); } catch {} }
+    function saveJSON(key, val) {
+      try {
+        const str = JSON.stringify(val);
+        if (str.length > 4.2 * 1024 * 1024) return false; // Avoid 5MB quota crash on 6,000 rows
+        localStorage.setItem(key, str);
+        return true;
+      } catch { return false; }
+    }
     function escapeHtml(str) {
       if (str === null || str === undefined) return "";
       return String(str).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
@@ -1197,49 +913,32 @@
       el.className = `pointer-events-auto border-l-4 px-4 py-3 rounded-xl shadow-xl text-xs font-bold text-white max-w-sm ${map[type] || map.info}`;
       el.textContent = msg;
       c.appendChild(el);
-      setTimeout(() => { el.style.opacity = "0"; el.style.transition = "opacity 0.25s"; setTimeout(() => el.remove(), 260); }, 3400);
+      setTimeout(() => { el.style.opacity = "0"; el.style.transition = "opacity 0.25s"; setTimeout(() => el.remove(), 260); }, 3600);
     }
 
-    function normalizeHeader(h) {
-      return String(h || "").toLowerCase().replace(/[\r\n]+/g, " ").replace(/["“”']/g, "").replace(/\s+/g, " ").trim();
-    }
+    function normalizeHeader(h) { return String(h || "").toLowerCase().replace(/[\r\n]+/g, " ").replace(/["“”']/g, "").replace(/\s+/g, " ").trim(); }
 
-    // Order-independent Auto Column Detector: matches by exact/alias header name + contextual disambiguation for duplicate DATE columns
     function buildDynamicColumnIndexMap(headerRowArr) {
       const headers = (headerRowArr || []).map((h) => normalizeHeader(h));
       const indexToKey = new Map();
       const usedKeys = new Set();
-
       headers.forEach((h, idx) => {
         if (h === "date") {
-          const prev = headers[idx - 1] || "";
-          const next = headers[idx + 1] || "";
-          if (prev.includes("frt") || next.includes("class")) {
-            indexToKey.set(idx, "c57_frtDate"); usedKeys.add("c57_frtDate");
-          } else if (prev.includes("challan") || next.includes("charge sheet")) {
-            indexToKey.set(idx, "c62_challanDate"); usedKeys.add("c62_challanDate");
-          } else if (prev.includes("approval") || prev.includes("168")) {
-            indexToKey.set(idx, "c83_approvalDate"); usedKeys.add("c83_approvalDate");
-          } else if (prev.includes("trial court") || next.includes("bail")) {
-            indexToKey.set(idx, "c86_trialCourtDate"); usedKeys.add("c86_trialCourtDate");
-          }
+          const prev = headers[idx - 1] || "", next = headers[idx + 1] || "";
+          if (prev.includes("frt") || next.includes("class")) { indexToKey.set(idx, "c57_frtDate"); usedKeys.add("c57_frtDate"); }
+          else if (prev.includes("challan") || next.includes("charge sheet")) { indexToKey.set(idx, "c62_challanDate"); usedKeys.add("c62_challanDate"); }
+          else if (prev.includes("approval") || prev.includes("168")) { indexToKey.set(idx, "c83_approvalDate"); usedKeys.add("c83_approvalDate"); }
+          else if (prev.includes("trial court") || next.includes("bail")) { indexToKey.set(idx, "c86_trialCourtDate"); usedKeys.add("c86_trialCourtDate"); }
         }
       });
-
       headers.forEach((h, idx) => {
         if (indexToKey.has(idx) || !h) return;
         for (const col of COLUMNS_124) {
           if (usedKeys.has(col.key)) continue;
           const normExcel = normalizeHeader(col.excelHeader);
-          const match = h === normExcel || (col.aliases || []).some((a) => normalizeHeader(a) === h);
-          if (match) {
-            indexToKey.set(idx, col.key);
-            usedKeys.add(col.key);
-            break;
-          }
+          if (h === normExcel || (col.aliases || []).some((a) => normalizeHeader(a) === h)) { indexToKey.set(idx, col.key); usedKeys.add(col.key); break; }
         }
       });
-
       return { indexToKey, mappedCount: usedKeys.size };
     }
 
@@ -1247,39 +946,20 @@
       const s = String(raw || "").trim().replace(/\s+/g, " ");
       if (!s) return "";
       const low = s.toLowerCase().replace(/[^a-z0-9]/g, "");
-      if (low === "sitea") return "SITE-A";
-      if (low === "siteb") return "SITE-B";
-      if (low === "mouchko" || low === "mochko") return "Mouchko";
-      if (low === "mauripur" || low === "maripur") return "Mauripur";
-      if (low === "shershah") return "Shershah";
-      if (low === "ittehadtown") return "Ittehad Town";
-      if (low === "madinacolony") return "Madina Colony";
-      if (low === "pakcolony") return "Pak Colony";
-      if (low === "baldiatown") return "Baldia Town";
-      if (low === "saeedabad") return "Saeedabad";
-      if (low === "jackson") return "Jackson";
-      if (low === "docks") return "Docks";
-      if (low === "kpt" || low === "mominabad") return "KPT";
+      const map = { sitea: "SITE-A", siteb: "SITE-B", mouchko: "Mouchko", mochko: "Mouchko", mauripur: "Mauripur", maripur: "Mauripur", shershah: "Shershah", ittehadtown: "Ittehad Town", madinacolony: "Madina Colony", pakcolony: "Pak Colony", baldiatown: "Baldia Town", saeedabad: "Saeedabad", jackson: "Jackson", docks: "Docks", kpt: "KPT", mominabad: "KPT" };
+      if (map[low]) return map[low];
       const match = POLICE_STATIONS.find((p) => p.name.toLowerCase().replace(/[^a-z0-9]/g, "") === low);
       return match ? match.name : s;
     }
 
-    function getSubDivForPS(psName) {
-      const norm = normalizePoliceStationName(psName);
-      return POLICE_STATIONS.find((p) => p.name === norm)?.subDiv || "";
-    }
-
+    function getSubDivForPS(psName) { return POLICE_STATIONS.find((p) => p.name === normalizePoliceStationName(psName))?.subDiv || ""; }
     function normalizePertainsTo(raw) {
       const s = String(raw || "").trim().replace(/\s+/g, " ");
       if (!s) return "";
       const low = s.toLowerCase();
       if (low.startsWith("k-el") || low.startsWith("kelectric") || low.startsWith("k-electric")) return "K-Electric";
-      if (low === "inv") return "INV";
-      if (low === "avlc") return "AVLC";
-      if (low === "siu") return "SIU";
-      if (low === "avcc") return "AVCC";
-      if (low === "ctd") return "CTD";
-      if (low.includes("transfer")) return "Case Transfer";
+      if (low === "inv") return "INV"; if (low === "avlc") return "AVLC"; if (low === "siu") return "SIU";
+      if (low === "avcc") return "AVCC"; if (low === "ctd") return "CTD"; if (low.includes("transfer")) return "Case Transfer";
       return s;
     }
 
@@ -1293,36 +973,20 @@
       const rangeMatch = clean.match(/^(\d{1,2}[.\-\/]\d{1,2}[.\-\/]\d{2,4})\s*(?:to|\-|–|—)/i);
       if (rangeMatch) clean = rangeMatch[1];
       let y, m, d;
-      if (/^\d{4}-\d{1,2}-\d{1,2}/.test(clean)) {
-        [y, m, d] = clean.slice(0, 10).split("-").map(Number);
-      } else if (/^\d{1,2}[.\-\/]\d{1,2}[.\-\/]\d{2,4}$/.test(clean)) {
-        const p = clean.split(/[.\-\/]/).map(Number);
-        d = p[0]; m = p[1]; y = p[2] < 100 ? (p[2] >= 70 ? 1900 + p[2] : 2000 + p[2]) : p[2];
-      } else {
-        const dt = new Date(clean);
-        return Number.isNaN(dt.getTime()) ? null : new Date(dt.getFullYear(), dt.getMonth(), dt.getDate());
-      }
+      if (/^\d{4}-\d{1,2}-\d{1,2}/.test(clean)) { [y, m, d] = clean.slice(0, 10).split("-").map(Number); }
+      else if (/^\d{1,2}[.\-\/]\d{1,2}[.\-\/]\d{2,4}$/.test(clean)) { const p = clean.split(/[.\-\/]/).map(Number); d = p[0]; m = p[1]; y = p[2] < 100 ? (p[2] >= 70 ? 1900 + p[2] : 2000 + p[2]) : p[2]; }
+      else { const dt = new Date(clean); return Number.isNaN(dt.getTime()) ? null : new Date(dt.getFullYear(), dt.getMonth(), dt.getDate()); }
       if (!y || !m || !d) return null;
       return new Date(y, m - 1, d);
     }
-
-    function formatDateISO(dt) {
-      if (!(dt instanceof Date) || Number.isNaN(dt.getTime())) return "";
-      return `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, "0")}-${String(dt.getDate()).padStart(2, "0")}`;
-    }
-
-    function normalizeDateField(val) {
-      const dt = parseLocalDate(val);
-      return dt ? formatDateISO(dt) : String(val || "").trim();
-    }
+    function formatDateISO(dt) { return !(dt instanceof Date) || Number.isNaN(dt.getTime()) ? "" : `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, "0")}-${String(dt.getDate()).padStart(2, "0")}`; }
+    function normalizeDateField(val) { const dt = parseLocalDate(val); return dt ? formatDateISO(dt) : String(val || "").trim(); }
 
     function evaluateCaseStatus(c) {
       const dt = parseLocalDate(c.c12_dateOfReport || "");
-      const now = new Date();
-      const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      const now = new Date(), today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
       let daysElapsed = Number(c.c14_noOfDaysPast || 0);
       if (dt) daysElapsed = Math.max(0, Math.floor((today.getTime() - dt.getTime()) / 86400000));
-
       const stRaw = String(c.c15_statusOfCase || c.c90_courtStatus || "").trim().toLowerCase();
       const isChallan = stRaw.includes("challan") || String(c.c63_chargeSheetIssued || "").trim().toLowerCase() === "x" || Boolean(String(c.c61_disposalChallanNo || "").trim());
       const isAClass = !isChallan && (stRaw.includes("a class") || String(c.c58_frtAClass || "").trim().toLowerCase() === "x");
@@ -1333,16 +997,13 @@
       const isCaseTransfer = pertains === "case transfer" || Boolean(String(c.c88_caseTransferOrderNo || "").trim());
       const isLate = !isDisposed && (stRaw.includes("late") || daysElapsed >= 15);
       const isInTime = !isDisposed && !isLate;
-      const isPending = !isDisposed;
-
-      let disposalCategory = "PENDING", label = c.c15_statusOfCase || (isLate ? "Late" : "In Time"), badgeClass = "bg-emerald-100 text-emerald-800 border border-emerald-300";
-      if (isChallan) { disposalCategory = "CHALLAN"; label = "Challan"; badgeClass = "bg-blue-100 text-blue-900 border border-blue-300"; }
-      else if (isAClass) { disposalCategory = "A_CLASS"; label = "A Class"; badgeClass = "bg-teal-100 text-teal-900 border border-teal-300"; }
-      else if (isBClass) { disposalCategory = "B_CLASS"; label = "B Class"; badgeClass = "bg-orange-100 text-orange-900 border border-orange-300"; }
-      else if (isCClass) { disposalCategory = "C_CLASS"; label = "C Class"; badgeClass = "bg-indigo-100 text-indigo-900 border border-indigo-300"; }
-      else if (isLate) { disposalCategory = "LATE"; label = c.c15_statusOfCase || `Late (${daysElapsed}d)`; badgeClass = "bg-rose-100 text-rose-800 border border-rose-300"; }
-
-      return { daysElapsed, isChallan, isAClass, isBClass, isCClass, isDisposed, isLate, isInTime, isPending, isCaseTransfer, disposalCategory, label, badgeClass };
+      let label = c.c15_statusOfCase || (isLate ? `Late (${daysElapsed}d)` : "In Time"), badgeClass = "bg-emerald-100 text-emerald-800 border border-emerald-300";
+      if (isChallan) { label = "Challan"; badgeClass = "bg-blue-100 text-blue-900 border border-blue-300"; }
+      else if (isAClass) { label = "A Class"; badgeClass = "bg-teal-100 text-teal-900 border border-teal-300"; }
+      else if (isBClass) { label = "B Class"; badgeClass = "bg-orange-100 text-orange-900 border border-orange-300"; }
+      else if (isCClass) { label = "C Class"; badgeClass = "bg-indigo-100 text-indigo-900 border border-indigo-300"; }
+      else if (isLate) { badgeClass = "bg-rose-100 text-rose-800 border border-rose-300"; }
+      return { daysElapsed, isChallan, isAClass, isBClass, isCClass, isDisposed, isLate, isInTime, isPending: !isDisposed, isCaseTransfer, label, badgeClass };
     }
 
     function getRoleCapabilities() {
@@ -1359,7 +1020,6 @@
 
     function isCaseVisibleToUser(c) {
       const r = state.userRole?.role || "SP_ADMIN";
-      if (r === "SP_ADMIN" || r === "READER_LEGAL" || r === "VIEWER") return true;
       if (r === "DSP_SUBDIV") return !state.userRole.subDivision || getSubDivForPS(c.c06_ps || "") === state.userRole.subDivision;
       if (r === "IO_PS") return !state.userRole.policeStation || normalizePoliceStationName(c.c06_ps || "") === normalizePoliceStationName(state.userRole.policeStation);
       return true;
@@ -1374,20 +1034,15 @@
 
     function populatePoliceStationDropdowns() {
       const allowed = getAccessiblePoliceStations();
-      const html = allowed.map((p) => `<option value="${escapeHtml(p.name)}">${escapeHtml(p.name)} (${escapeHtml(p.subDiv.replace(" Sub-Division", ""))})</option>`).join("");
+      const html = allowed.map((p) => `<option value="${escapeHtml(p.name)}">${escapeHtml(p.name)}</option>`).join("");
       ["dash-ps-select", "flt-ps"].forEach((id) => {
-        const el = document.getElementById(id);
-        if (!el) return;
+        const el = document.getElementById(id); if (!el) return;
         const cur = el.value;
-        el.innerHTML = `<option value="">${id === "dash-ps-select" ? `All Accessible Police Stations (${allowed.length})` : "All Police Stations"}</option>` + html;
+        el.innerHTML = `<option value="">${id === "dash-ps-select" ? `All Accessible PS (${allowed.length})` : "All PS"}</option>` + html;
         if ([...el.options].some((o) => o.value === cur)) el.value = cur;
       });
       const rbacPs = document.getElementById("rbac-ps-select");
-      if (rbacPs) {
-        const cur = rbacPs.value;
-        rbacPs.innerHTML = `<option value="">All Police Stations</option>` + POLICE_STATIONS.map((p) => `<option value="${escapeHtml(p.name)}">${escapeHtml(p.name)}</option>`).join("");
-        rbacPs.value = cur;
-      }
+      if (rbacPs) rbacPs.innerHTML = `<option value="">All</option>` + POLICE_STATIONS.map((p) => `<option value="${escapeHtml(p.name)}">${escapeHtml(p.name)}</option>`).join("");
     }
 
     function applyRBACToUI() {
@@ -1433,7 +1088,10 @@
             document.getElementById("auth-login-screen")?.classList.remove("hidden");
           }
         });
-      } catch (err) { console.error(err); }
+      } catch (err) {
+        const b = document.getElementById("login-error-box");
+        if (b) { b.textContent = "Firebase init error: " + (err?.message || err); b.classList.remove("hidden"); }
+      }
     }
 
     function stopFirestoreSubscriptions() {
@@ -1443,81 +1101,46 @@
 
     function rebuildMergedCases() {
       const merged = new Map();
-      // Legacy first, then live collection overrides duplicates
-      bucketCases.crime_register.forEach((docObj, key) => merged.set(key, docObj));
-      bucketCases.crime_register_cases.forEach((docObj, key) => merged.set(key, docObj));
+      bucketCases.crime_register.forEach((v, k) => merged.set(k, v));
+      bucketCases.crime_register_cases.forEach((v, k) => merged.set(k, v));
       state.cases = Array.from(merged.values());
       saveJSON(LS_CASES_BACKUP_KEY, state.cases);
       const badge = document.getElementById("storage-mode-badge");
-      if (badge) badge.innerHTML = `<i class="fa-solid fa-cloud-check text-emerald-300"></i><span>Firestore Live (${state.cases.length})</span>`;
+      if (badge) badge.innerHTML = `<i class="fa-solid fa-cloud-check text-emerald-300"></i><span>Cloud Live (${bucketCases.crime_register_cases.size} / Merged ${state.cases.length})</span>`;
       refreshAllViews();
     }
 
     function startFirestoreSubscriptions() {
       stopFirestoreSubscriptions();
-      const badge = document.getElementById("storage-mode-badge");
       if (!state.db) { state.cases = loadJSON(LS_CASES_BACKUP_KEY, []); refreshAllViews(); return; }
-
       state.unsubYears = onSnapshot(collection(state.db, "crime_register_years"), (snap) => {
-        if (!snap.empty) {
-          state.years = snap.docs.map((d) => ({ year: Number(d.id), ...d.data() })).sort((a, b) => b.year - a.year);
-          saveJSON(LS_YEARS_KEY, state.years);
-          refreshAllViews();
-        }
+        if (!snap.empty) { state.years = snap.docs.map((d) => ({ year: Number(d.id), ...d.data() })).sort((a, b) => b.year - a.year); saveJSON(LS_YEARS_KEY, state.years); refreshAllViews(); }
       }, () => {});
-
       state.unsubRoles = onSnapshot(collection(state.db, "crime_register_roles"), (snap) => {
-        if (!snap.empty) {
-          state.roles = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
-          saveJSON(LS_ROLES_KEY, state.roles);
-          if (state.user?.email) {
-            const f = state.roles.find((r) => (r.email || "").toLowerCase() === state.user.email.toLowerCase());
-            if (f) state.userRole = f;
-          }
-          applyRBACToUI();
-          refreshAllViews();
-        }
+        if (!snap.empty) { state.roles = snap.docs.map((d) => ({ id: d.id, ...d.data() })); saveJSON(LS_ROLES_KEY, state.roles); applyRBACToUI(); refreshAllViews(); }
       }, () => {});
-
-      // Dual-Collection Live Listener (crime_register_cases + legacy crime_register)
       state.unsubCasesLive = onSnapshot(collection(state.db, "crime_register_cases"), (snap) => {
         state.firestoreOnline = true;
         bucketCases.crime_register_cases.clear();
-        snap.docs.forEach((d) => {
-          const data = d.data() || {};
-          bucketCases.crime_register_cases.set(d.id, { ...data, id: d.id, _col: "crime_register_cases" });
-        });
+        snap.docs.forEach((d) => bucketCases.crime_register_cases.set(d.id, { ...(d.data() || {}), id: d.id, _col: "crime_register_cases" }));
         rebuildMergedCases();
-      }, () => {
-        state.firestoreOnline = false;
-        state.cases = loadJSON(LS_CASES_BACKUP_KEY, []);
-        if (badge) badge.innerHTML = `<i class="fa-solid fa-database text-amber-300"></i><span>Local Cache (${state.cases.length})</span>`;
-        refreshAllViews();
-      });
-
+      }, () => { state.cases = loadJSON(LS_CASES_BACKUP_KEY, []); refreshAllViews(); });
       state.unsubCasesLegacy = onSnapshot(collection(state.db, "crime_register"), (snap) => {
         bucketCases.crime_register.clear();
-        snap.docs.forEach((d) => {
-          if (d.id.startsWith("_meta")) return;
-          const data = d.data() || {};
-          bucketCases.crime_register.set(d.id, { ...data, id: d.id, _col: "crime_register" });
-        });
+        snap.docs.forEach((d) => { if (!d.id.startsWith("_meta")) bucketCases.crime_register.set(d.id, { ...(d.data() || {}), id: d.id, _col: "crime_register" }); });
         rebuildMergedCases();
       }, () => {});
     }
 
     async function persistCaseToStore(caseObj) {
       const cleanObj = { ...caseObj };
-      const targetCol = cleanObj._col || "crime_register_cases";
+      const col = cleanObj._col || "crime_register_cases";
       delete cleanObj._col;
       const idx = state.cases.findIndex((i) => i.id === caseObj.id);
-      if (idx >= 0) state.cases[idx] = { ...cleanObj, _col: targetCol }; else state.cases.unshift({ ...cleanObj, _col: targetCol });
+      if (idx >= 0) state.cases[idx] = { ...cleanObj, _col: col }; else state.cases.unshift({ ...cleanObj, _col: col });
       saveJSON(LS_CASES_BACKUP_KEY, state.cases);
       refreshAllViews();
-      if (state.db) {
-        try { await setDoc(doc(state.db, targetCol, cleanObj.id), cleanObj, { merge: true }); }
-        catch (err) { showToast("Saved locally; Firestore sync pending.", "warning"); }
-      }
+      if (state.db) { try { await setDoc(doc(state.db, col, cleanObj.id), cleanObj, { merge: true }); } catch (err) { showToast("Firestore save error: " + (err?.message || err), "warning"); } }
     }
 
     async function persistYearToStore(yObj) {
@@ -1537,17 +1160,15 @@
       if (state.db) { try { await setDoc(doc(state.db, "crime_register_roles", encodeURIComponent(rObj.email.toLowerCase())), rObj, { merge: true }); } catch {} }
     }
 
-    window.removeRoleEntry = async function (email) {
+    window.removeRoleEntry = async (email) => {
       if (!confirm(`Remove role for ${email}?`)) return;
       state.roles = state.roles.filter((r) => (r.email || "").toLowerCase() !== email.toLowerCase());
-      saveJSON(LS_ROLES_KEY, state.roles);
-      renderRBACTable();
+      saveJSON(LS_ROLES_KEY, state.roles); renderRBACTable();
       if (state.db) { try { await deleteDoc(doc(state.db, "crime_register_roles", encodeURIComponent(email.toLowerCase()))); } catch {} }
     };
 
     function updateBulkDeleteUI() {
-      const cap = getRoleCapabilities();
-      const count = state.selectedIds.size;
+      const cap = getRoleCapabilities(), count = state.selectedIds.size;
       const bar = document.getElementById("bulkDeleteBar");
       document.getElementById("selectedCountLabel").textContent = `${count} ریکارڈ منتخب ہیں (${count} selected)`;
       document.getElementById("bulk-del-bar-count").textContent = String(count);
@@ -1557,13 +1178,13 @@
       if (bar) { bar.classList.toggle("hidden", !(count > 0 && cap.canDelete)); bar.classList.toggle("flex", count > 0 && cap.canDelete); }
     }
 
-    window.clearSelection = function () { state.selectedIds.clear(); renderRegisterTable(); updateBulkDeleteUI(); };
+    window.clearSelection = () => { state.selectedIds.clear(); renderRegisterTable(); updateBulkDeleteUI(); };
 
-    window.handleDeleteSelected = async function () {
+    window.handleDeleteSelected = async () => {
       if (!getRoleCapabilities().canDelete) { showToast("Only SP_ADMIN can delete.", "error"); return; }
       const ids = Array.from(state.selectedIds);
-      if (!ids.length) { showToast("Select at least one FIR.", "warning"); return; }
-      if (!confirm(`Permanently delete ${ids.length} selected FIR record(s) from Firestore?`)) return;
+      if (!ids.length) return;
+      if (!confirm(`Permanently delete ${ids.length} selected FIR(s)?`)) return;
       const targets = state.cases.filter((c) => state.selectedIds.has(c.id));
       const idSet = new Set(ids);
       state.cases = state.cases.filter((c) => !idSet.has(c.id));
@@ -1571,30 +1192,26 @@
       saveJSON(LS_CASES_BACKUP_KEY, state.cases);
       refreshAllViews();
       if (state.db) {
-        try {
-          for (let i = 0; i < targets.length; i += 400) {
+        let failed = 0;
+        for (let i = 0; i < targets.length; i += BATCH_SIZE) {
+          try {
             const batch = writeBatch(state.db);
-            targets.slice(i, i + 400).forEach((rec) => {
-              const colName = rec._col || "crime_register_cases";
-              batch.delete(doc(state.db, colName, rec.id));
-            });
+            targets.slice(i, i + BATCH_SIZE).forEach((rec) => batch.delete(doc(state.db, rec._col || "crime_register_cases", rec.id)));
             await batch.commit();
-          }
-          showToast(`${targets.length} records deleted from Firestore.`, "success");
-        } catch {}
+          } catch { failed += 1; }
+        }
+        showToast(failed ? `Deleted with ${failed} batch error(s).` : `Deleted ${targets.length} record(s).`, failed ? "warning" : "success");
       }
     };
 
-    window.deleteSingleCase = async function (id) {
-      if (!getRoleCapabilities().canDelete) return;
-      if (!confirm("Delete this FIR permanently from Firestore?")) return;
+    window.deleteSingleCase = async (id) => {
+      if (!getRoleCapabilities().canDelete || !confirm("Delete this FIR permanently?")) return;
       const rec = state.cases.find((c) => c.id === id);
-      const colName = rec?._col || "crime_register_cases";
       state.cases = state.cases.filter((c) => c.id !== id);
       state.selectedIds.delete(id);
       saveJSON(LS_CASES_BACKUP_KEY, state.cases);
       refreshAllViews();
-      if (state.db) { try { await deleteDoc(doc(state.db, colName, id)); } catch {} }
+      if (state.db) { try { await deleteDoc(doc(state.db, rec?._col || "crime_register_cases", id)); } catch {} }
     };
 
     function getRecordYear(c) { return Number(c.registerYear || c.year || (c.c12_dateOfReport || "").slice(0, 4) || state.activeYear); }
@@ -1618,7 +1235,6 @@
         if (f.accused && !`${c.c17_complainantName || ""} ${c.c18_cnicNo || ""} ${c.c20_cellNo || ""} ${c.c21_accusedNominated || ""} ${c.c26_nameAccusedArrested || ""}`.toLowerCase().includes(f.accused.trim().toLowerCase())) return false;
         if (f.dateFrom && (c.c12_dateOfReport || "") < f.dateFrom) return false;
         if (f.dateTo && (c.c12_dateOfReport || "") > f.dateTo) return false;
-
         const st = evaluateCaseStatus(c);
         if (f.status === "IN_TIME" && !st.isInTime) return false;
         if (f.status === "LATE" && !st.isLate) return false;
@@ -1629,7 +1245,6 @@
         if (f.status === "B_CLASS" && !st.isBClass) return false;
         if (f.status === "C_CLASS" && !st.isCClass) return false;
         if (f.status === "CASE_TRANSFER" && !st.isCaseTransfer) return false;
-
         if (f.search) {
           const q = f.search.trim().toLowerCase();
           if (!COLUMNS_124.map((col) => String(c[col.key] ?? "")).join(" ").toLowerCase().includes(q)) return false;
@@ -1641,50 +1256,28 @@
     function computeStats(list) {
       const s = { total: 0, inTime: 0, late: 0, pending: 0, caseTransfer: 0, disposed: 0, challan: 0, aClass: 0, bClass: 0, cClass: 0 };
       list.forEach((c) => {
-        s.total += 1;
-        const st = evaluateCaseStatus(c);
-        if (st.isInTime) s.inTime += 1;
-        if (st.isLate) s.late += 1;
-        if (st.isPending) s.pending += 1;
-        if (st.isCaseTransfer) s.caseTransfer += 1;
-        if (st.isDisposed) s.disposed += 1;
-        if (st.isChallan) s.challan += 1;
-        if (st.isAClass) s.aClass += 1;
-        if (st.isBClass) s.bClass += 1;
-        if (st.isCClass) s.cClass += 1;
+        s.total += 1; const st = evaluateCaseStatus(c);
+        if (st.isInTime) s.inTime += 1; if (st.isLate) s.late += 1; if (st.isPending) s.pending += 1;
+        if (st.isCaseTransfer) s.caseTransfer += 1; if (st.isDisposed) s.disposed += 1;
+        if (st.isChallan) s.challan += 1; if (st.isAClass) s.aClass += 1; if (st.isBClass) s.bClass += 1; if (st.isCClass) s.cClass += 1;
       });
       return s;
     }
 
     function refreshAllViews() {
-      syncYearSelectors();
-      updateYearBanner();
-      updateIoDatalist();
-      renderDashboard();
-      renderRegisterTable();
-      renderReportsView();
-      renderIOWorkloadView();
-      renderYearsUI();
-      renderRBACTable();
+      syncYearSelectors(); updateYearBanner(); updateIoDatalist();
+      renderDashboard(); renderRegisterTable(); renderReportsView(); renderIOWorkloadView(); renderYearsUI(); renderRBACTable();
     }
 
     function syncYearSelectors() {
       const sorted = [...state.years].sort((a, b) => b.year - a.year);
       const html = sorted.map((y) => `<option value="${y.year}">${y.year} (${y.status})</option>`).join("");
-      ["header-year-select", "dash-year-select", "flt-year"].forEach((id) => {
-        const el = document.getElementById(id);
-        if (el) { el.innerHTML = html; el.value = String(state.activeYear); }
-      });
+      ["header-year-select", "dash-year-select", "flt-year"].forEach((id) => { const el = document.getElementById(id); if (el) { el.innerHTML = html; el.value = String(state.activeYear); } });
       const activeObj = sorted.find((y) => Number(y.year) === Number(state.activeYear)) || sorted[0];
       const badge = document.getElementById("header-year-badge");
-      if (badge && activeObj) {
-        badge.textContent = activeObj.status;
-        badge.className = activeObj.status === "OPEN" ? "text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-emerald-400 text-slate-950" : "text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-amber-300 text-slate-950";
-      }
-      ["dash-year-label", "reports-view-year", "io-view-year", "editor-year-display", "import-target-year"].forEach((id) => {
-        const el = document.getElementById(id);
-        if (el) el.textContent = String(state.activeYear);
-      });
+      if (badge && activeObj) { badge.textContent = activeObj.status; badge.className = activeObj.status === "OPEN" ? "text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-emerald-400 text-slate-950" : "text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-amber-300 text-slate-950"; }
+      ["dash-year-label", "reports-view-year", "io-view-year", "editor-year-display", "import-target-year"].forEach((id) => { const el = document.getElementById(id); if (el) el.textContent = String(state.activeYear); });
+      const mt = document.getElementById("dash-merged-total"); if (mt) mt.textContent = String(state.cases.length);
     }
 
     function updateYearBanner() {
@@ -1704,6 +1297,7 @@
       const psFilter = document.getElementById("dash-ps-select")?.value || "";
       const s = computeStats(getYearScopedCases(state.activeYear, psFilter));
       const setT = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = String(v); };
+      ["total","undertime","overdue","pending","otherdist","disposed","challan","aclass","bclass","cclass"].forEach((k) => setT(`sb-cnt-${k}`, 0));
       setT("kpi-total", s.total); setT("kpi-undertime", s.inTime); setT("kpi-overdue", s.late); setT("kpi-pending", s.pending); setT("kpi-otherdist", s.caseTransfer);
       setT("kpi-disposed", s.disposed); setT("kpi-challan", s.challan); setT("kpi-aclass", s.aClass); setT("kpi-bclass", s.bClass); setT("kpi-cclass", s.cClass);
       setT("sb-cnt-all", s.total); setT("sb-cnt-undertime", s.inTime); setT("sb-cnt-overdue", s.late); setT("sb-cnt-pending", s.pending); setT("sb-cnt-otherdist", s.caseTransfer);
@@ -1712,94 +1306,57 @@
       const allYr = getYearScopedCases(state.activeYear, "");
       document.getElementById("dash-ps-tbody").innerHTML = getAccessiblePoliceStations().map((ps) => {
         const st = computeStats(allYr.filter((c) => normalizePoliceStationName(c.c06_ps || "") === ps.name));
-        return `<tr class="hover:bg-sky-50/70 cursor-pointer" onclick="filterByPoliceStation('${escapeHtml(ps.name)}')"><td class="p-2 font-bold text-[#023e8a]">${escapeHtml(ps.name)}</td><td class="p-2 text-center font-extrabold tabular-nums">${st.total}</td><td class="p-2 text-center font-bold text-emerald-700 tabular-nums">${st.inTime}</td><td class="p-2 text-center font-bold text-rose-600 tabular-nums">${st.late}</td><td class="p-2 text-center font-bold text-blue-700 tabular-nums">${st.challan}</td><td class="p-2 text-center font-bold text-teal-700 tabular-nums">${st.aClass}</td><td class="p-2 text-center font-bold text-orange-700 tabular-nums">${st.bClass}</td><td class="p-2 text-center font-bold text-indigo-700 tabular-nums">${st.cClass}</td></tr>`;
+        return `<tr class="hover:bg-sky-50/70 cursor-pointer" onclick="filterByPoliceStation('${escapeHtml(ps.name)}')"><td class="p-2 font-bold text-[#023e8a]">${escapeHtml(ps.name)}</td><td class="p-2 text-center font-extrabold tabular-nums">${st.total}</td><td class="p-2 text-center text-emerald-700 tabular-nums">${st.inTime}</td><td class="p-2 text-center text-rose-600 tabular-nums">${st.late}</td><td class="p-2 text-center text-blue-700 tabular-nums">${st.challan}</td><td class="p-2 text-center text-teal-700 tabular-nums">${st.aClass}</td><td class="p-2 text-center text-orange-700 tabular-nums">${st.bClass}</td><td class="p-2 text-center text-indigo-700 tabular-nums">${st.cClass}</td></tr>`;
       }).join("");
 
       const ioMap = new Map();
       getYearScopedCases(state.activeYear, psFilter).forEach((c) => {
-        const name = (c.c92_sortedIoName || c.c55_nameOfIo || "Unassigned I/O").trim() || "Unassigned I/O";
-        if (!ioMap.has(name)) ioMap.set(name, []);
-        ioMap.get(name).push(c);
+        const n = (c.c92_sortedIoName || c.c55_nameOfIo || "Unassigned I/O").trim() || "Unassigned I/O";
+        if (!ioMap.has(n)) ioMap.set(n, []); ioMap.get(n).push(c);
       });
-      const sortedIo = Array.from(ioMap.entries()).sort((a, b) => b[1].length - a[1].length);
-      document.getElementById("dash-io-tbody").innerHTML = sortedIo.length
-        ? sortedIo.slice(0, 13).map(([n, list]) => {
-            const st = computeStats(list);
-            return `<tr class="hover:bg-sky-50/70 cursor-pointer" onclick="filterByIOName('${escapeHtml(n)}')"><td class="p-2 font-bold text-slate-800">${escapeHtml(n)}</td><td class="p-2 text-center font-extrabold text-[#023e8a] tabular-nums">${st.total}</td><td class="p-2 text-center font-bold text-amber-700 tabular-nums">${st.pending}</td><td class="p-2 text-center font-bold text-blue-700 tabular-nums">${st.challan}</td><td class="p-2 text-center font-bold text-teal-700 tabular-nums">${st.aClass + st.bClass + st.cClass}</td></tr>`;
-          }).join("")
-        : `<tr><td colspan="5" class="p-4 text-center text-slate-400">No I/O records. Sync Excel or Google Sheet.</td></tr>`;
+      document.getElementById("dash-io-tbody").innerHTML = Array.from(ioMap.entries()).sort((a, b) => b[1].length - a[1].length).slice(0, 13).map(([n, list]) => {
+        const st = computeStats(list);
+        return `<tr class="hover:bg-sky-50/70 cursor-pointer" onclick="filterByIOName('${escapeHtml(n)}')"><td class="p-2 font-bold">${escapeHtml(n)}</td><td class="p-2 text-center font-extrabold text-[#023e8a] tabular-nums">${st.total}</td><td class="p-2 text-center text-amber-700 tabular-nums">${st.pending}</td><td class="p-2 text-center text-blue-700 tabular-nums">${st.challan}</td><td class="p-2 text-center text-teal-700 tabular-nums">${st.aClass + st.bClass + st.cClass}</td></tr>`;
+      }).join("") || `<tr><td colspan="5" class="p-4 text-center text-slate-400">No I/O records.</td></tr>`;
     }
 
     function renderRegisterTable() {
-      const cap = getRoleCapabilities();
-      const filtered = getFilteredRegisterCases();
+      const cap = getRoleCapabilities(), filtered = getFilteredRegisterCases();
       document.getElementById("register-visible-count").textContent = String(filtered.length);
-      document.getElementById("active-filter-indicator").textContent = `Showing (${filtered.length}): Year ${state.filters.year}${state.filters.ps ? " • " + state.filters.ps : ""}${state.filters.status !== "ALL" ? " • " + state.filters.status : ""}`;
-
+      document.getElementById("active-filter-indicator").textContent = `Showing (${filtered.length}): Year ${state.filters.year}`;
       const theadRow = document.getElementById("register-thead-row");
-      theadRow.innerHTML = `
-        <th class="no-print print-exclude-col p-2.5 text-center sticky left-0 bg-[#0077b6] z-20"><input type="checkbox" id="select-all-visible-cb" class="w-4 h-4 rounded cursor-pointer" /></th>
-        <th class="no-print print-exclude-col p-2.5 text-center sticky left-9 bg-[#0077b6] z-20">Actions</th>
-        ${COLUMNS_124.map((col, i) => `<th data-col-key="${col.key}" class="p-2.5 border-l border-white/15">${i + 1}. ${escapeHtml(col.excelHeader)}</th>`).join("")}
-      `;
+      theadRow.innerHTML = `<th class="no-print print-exclude-col p-2.5 text-center sticky left-0 bg-[#0077b6] z-20"><input type="checkbox" id="select-all-visible-cb" class="w-4 h-4 rounded cursor-pointer" /></th><th class="no-print print-exclude-col p-2.5 text-center sticky left-9 bg-[#0077b6] z-20">Actions</th>` + COLUMNS_124.map((col, i) => `<th data-col-key="${col.key}" class="p-2.5 border-l border-white/15">${i + 1}. ${escapeHtml(col.excelHeader)}</th>`).join("");
       const headCb = document.getElementById("select-all-visible-cb");
       if (headCb) {
         headCb.checked = filtered.length > 0 && filtered.slice(0, 500).every((c) => state.selectedIds.has(c.id));
-        headCb.addEventListener("change", () => {
-          filtered.slice(0, 500).forEach((c) => headCb.checked ? state.selectedIds.add(c.id) : state.selectedIds.delete(c.id));
-          renderRegisterTable(); updateBulkDeleteUI();
-        });
+        headCb.addEventListener("change", () => { filtered.slice(0, 500).forEach((c) => headCb.checked ? state.selectedIds.add(c.id) : state.selectedIds.delete(c.id)); renderRegisterTable(); updateBulkDeleteUI(); });
       }
-
       const tbody = document.getElementById("crime-register-tbody");
-      if (!filtered.length) {
-        tbody.innerHTML = `<tr><td colspan="${COLUMNS_124.length + 2}" class="p-8 text-center text-slate-500 font-semibold">No FIR records match.</td></tr>`;
-        updateBulkDeleteUI(); return;
-      }
-
+      if (!filtered.length) { tbody.innerHTML = `<tr><td colspan="${COLUMNS_124.length + 2}" class="p-8 text-center text-slate-500 font-semibold">No FIR records match.</td></tr>`; updateBulkDeleteUI(); return; }
       tbody.innerHTML = filtered.slice(0, 500).map((c, idx) => {
         const st = evaluateCaseStatus(c);
-        const checked = state.selectedIds.has(c.id) ? "checked" : "";
-        return `
-          <tr data-row-id="${escapeHtml(c.id)}" class="${st.isLate ? "bg-rose-50/40" : "hover:bg-slate-50"}">
-            <td class="no-print print-exclude-col p-2 text-center sticky left-0 bg-inherit border-r border-slate-200 z-10"><input type="checkbox" data-id="${escapeHtml(c.id)}" class="row-select-cb w-4 h-4 rounded cursor-pointer" ${checked} /></td>
-            <td class="no-print print-exclude-col p-2 text-center sticky left-9 bg-inherit border-r border-slate-200 whitespace-nowrap z-10">
-              <button type="button" onclick="openEditCaseModal('${escapeHtml(c.id)}')" class="px-2 py-1 rounded bg-[#0077b6] text-white text-[10px] font-bold mr-1">${cap.canWrite ? "Edit" : "View"}</button>
-              <button type="button" onclick="shareSingleCaseWhatsApp('${escapeHtml(c.id)}')" class="px-2 py-1 rounded bg-emerald-600 text-white text-[10px] font-bold mr-1"><i class="fa-brands fa-whatsapp"></i></button>
-              ${cap.canDelete ? `<button type="button" onclick="deleteSingleCase('${escapeHtml(c.id)}')" class="px-2 py-1 rounded bg-rose-600 text-white text-[10px] font-bold"><i class="fa-solid fa-trash"></i></button>` : ""}
-            </td>
-            ${COLUMNS_124.map((col) => {
-              let val = c[col.key] ?? "";
-              if (col.key === "c01_srNo" && !val) val = String(idx + 1);
-              const content = col.key === "c15_statusOfCase" ? `<span class="inline-block px-2 py-0.5 rounded-full text-[10px] font-extrabold ${st.badgeClass}">${escapeHtml(st.label)}</span>` : escapeHtml(String(val));
-              return `<td data-col-key="${col.key}" class="p-2 border-l border-slate-100 max-w-[220px] truncate" title="${escapeHtml(String(val))}">${content}</td>`;
-            }).join("")}
-          </tr>
-        `;
+        return `<tr data-row-id="${escapeHtml(c.id)}" class="${st.isLate ? "bg-rose-50/40" : "hover:bg-slate-50"}"><td class="no-print print-exclude-col p-2 text-center sticky left-0 bg-inherit border-r z-10"><input type="checkbox" data-id="${escapeHtml(c.id)}" class="row-select-cb w-4 h-4 rounded cursor-pointer" ${state.selectedIds.has(c.id) ? "checked" : ""} /></td><td class="no-print print-exclude-col p-2 text-center sticky left-9 bg-inherit border-r whitespace-nowrap z-10"><button type="button" onclick="openEditCaseModal('${escapeHtml(c.id)}')" class="px-2 py-1 rounded bg-[#0077b6] text-white text-[10px] font-bold mr-1">${cap.canWrite ? "Edit" : "View"}</button><button type="button" onclick="shareSingleCaseWhatsApp('${escapeHtml(c.id)}')" class="px-2 py-1 rounded bg-emerald-600 text-white text-[10px] font-bold mr-1"><i class="fa-brands fa-whatsapp"></i></button>${cap.canDelete ? `<button type="button" onclick="deleteSingleCase('${escapeHtml(c.id)}')" class="px-2 py-1 rounded bg-rose-600 text-white text-[10px] font-bold"><i class="fa-solid fa-trash"></i></button>` : ""}</td>` + COLUMNS_124.map((col) => {
+          let val = c[col.key] ?? "";
+          if (col.key === "c01_srNo" && !val) val = String(idx + 1);
+          const content = col.key === "c15_statusOfCase" ? `<span class="inline-block px-2 py-0.5 rounded-full text-[10px] font-extrabold ${st.badgeClass}">${escapeHtml(st.label)}</span>` : escapeHtml(String(val));
+          return `<td data-col-key="${col.key}" class="p-2 border-l border-slate-100 max-w-[220px] truncate">${content}</td>`;
+        }).join("") + `</tr>`;
       }).join("");
-
-      tbody.querySelectorAll(".row-select-cb").forEach((cb) => {
-        cb.addEventListener("change", () => {
-          const id = cb.getAttribute("data-id");
-          cb.checked ? state.selectedIds.add(id) : state.selectedIds.delete(id);
-          updateBulkDeleteUI();
-        });
-      });
+      tbody.querySelectorAll(".row-select-cb").forEach((cb) => cb.addEventListener("change", () => { const id = cb.getAttribute("data-id"); cb.checked ? state.selectedIds.add(id) : state.selectedIds.delete(id); updateBulkDeleteUI(); }));
       updateBulkDeleteUI();
     }
 
     function renderReportsView() {
       const rows = getYearScopedCases(state.activeYear, "");
-      const sds = ["Keamari Sub-Division", "Baldia Sub-Division", "SITE Sub-Division", "Mauripur Sub-Division"];
-      document.getElementById("rep-subdiv-tbody").innerHTML = sds.map((sd) => {
+      document.getElementById("rep-subdiv-tbody").innerHTML = ["Keamari Sub-Division", "Baldia Sub-Division", "SITE Sub-Division", "Mauripur Sub-Division"].map((sd) => {
         const st = computeStats(rows.filter((c) => getSubDivForPS(c.c06_ps || "") === sd));
-        return `<tr><td class="p-2.5 font-bold text-[#023e8a]">${escapeHtml(sd)}</td><td class="p-2.5 text-center font-extrabold tabular-nums">${st.total}</td><td class="p-2.5 text-center font-bold text-amber-700 tabular-nums">${st.pending}</td><td class="p-2.5 text-center font-bold text-blue-700 tabular-nums">${st.challan}</td><td class="p-2.5 text-center font-bold text-teal-700 tabular-nums">${st.aClass}</td><td class="p-2.5 text-center font-bold text-orange-700 tabular-nums">${st.bClass}</td><td class="p-2.5 text-center font-bold text-indigo-700 tabular-nums">${st.cClass}</td></tr>`;
+        return `<tr><td class="p-2.5 font-bold text-[#023e8a]">${escapeHtml(sd)}</td><td class="p-2.5 text-center font-extrabold tabular-nums">${st.total}</td><td class="p-2.5 text-center text-amber-700 tabular-nums">${st.pending}</td><td class="p-2.5 text-center text-blue-700 tabular-nums">${st.challan}</td><td class="p-2.5 text-center text-teal-700 tabular-nums">${st.aClass}</td><td class="p-2.5 text-center text-orange-700 tabular-nums">${st.bClass}</td><td class="p-2.5 text-center text-indigo-700 tabular-nums">${st.cClass}</td></tr>`;
       }).join("");
       const chMap = new Map();
       rows.forEach((c) => { const h = (c.c04_conventionalHead || "UNSPECIFIED").trim(); if (!chMap.has(h)) chMap.set(h, []); chMap.get(h).push(c); });
       document.getElementById("rep-crimehead-tbody").innerHTML = Array.from(chMap.entries()).sort((a, b) => b[1].length - a[1].length).map(([h, list]) => {
         const st = computeStats(list);
-        return `<tr><td class="p-2.5 font-semibold">${escapeHtml(h)}</td><td class="p-2.5 text-center font-extrabold tabular-nums">${st.total}</td><td class="p-2.5 text-center font-bold text-amber-700 tabular-nums">${st.pending}</td><td class="p-2.5 text-center font-bold text-blue-700 tabular-nums">${st.challan}</td><td class="p-2.5 text-center font-bold text-teal-700 tabular-nums">${st.aClass}</td><td class="p-2.5 text-center font-bold text-orange-700 tabular-nums">${st.bClass}</td><td class="p-2.5 text-center font-bold text-indigo-700 tabular-nums">${st.cClass}</td></tr>`;
+        return `<tr><td class="p-2.5 font-semibold">${escapeHtml(h)}</td><td class="p-2.5 text-center font-extrabold tabular-nums">${st.total}</td><td class="p-2.5 text-center text-amber-700 tabular-nums">${st.pending}</td><td class="p-2.5 text-center text-blue-700 tabular-nums">${st.challan}</td><td class="p-2.5 text-center text-teal-700 tabular-nums">${st.aClass}</td><td class="p-2.5 text-center text-orange-700 tabular-nums">${st.bClass}</td><td class="p-2.5 text-center text-indigo-700 tabular-nums">${st.cClass}</td></tr>`;
       }).join("");
     }
 
@@ -1808,33 +1365,29 @@
       const map = new Map();
       getYearScopedCases(state.activeYear, "").forEach((c) => {
         const io = (c.c92_sortedIoName || c.c55_nameOfIo || "Unassigned I/O").trim() || "Unassigned I/O";
-        if (!map.has(io)) map.set(io, { cases: [], ps: new Set() });
-        map.get(io).cases.push(c);
+        if (!map.has(io)) map.set(io, { cases: [], ps: new Set() }); map.get(io).cases.push(c);
         if (c.c06_ps) map.get(io).ps.add(normalizePoliceStationName(c.c06_ps));
       });
-      const list = Array.from(map.entries()).filter(([n]) => !q || n.toLowerCase().includes(q)).sort((a, b) => b[1].cases.length - a[1].cases.length);
-      document.getElementById("io-workload-tbody").innerHTML = list.map(([n, d], i) => {
+      document.getElementById("io-workload-tbody").innerHTML = Array.from(map.entries()).filter(([n]) => !q || n.toLowerCase().includes(q)).sort((a, b) => b[1].cases.length - a[1].cases.length).map(([n, d], i) => {
         const st = computeStats(d.cases);
-        return `<tr class="hover:bg-sky-50/70"><td class="p-3 font-bold text-slate-500 tabular-nums">${i + 1}</td><td class="p-3 font-extrabold text-[#023e8a]">${escapeHtml(n)}</td><td class="p-3 text-xs text-slate-600">${escapeHtml(Array.from(d.ps).join(", "))}</td><td class="p-3 text-center font-extrabold tabular-nums">${st.total}</td><td class="p-3 text-center font-bold text-amber-700 tabular-nums">${st.pending}</td><td class="p-3 text-center font-bold text-blue-700 tabular-nums">${st.challan}</td><td class="p-3 text-center font-bold text-teal-700 tabular-nums">${st.aClass}</td><td class="p-3 text-center font-bold text-orange-700 tabular-nums">${st.bClass}</td><td class="p-3 text-center font-bold text-indigo-700 tabular-nums">${st.cClass}</td><td class="p-3 text-center"><button type="button" onclick="filterByIOName('${escapeHtml(n)}')" class="bg-[#0077b6] text-white text-xs font-bold px-3 py-1.5 rounded-lg">View FIRs</button></td></tr>`;
+        return `<tr class="hover:bg-sky-50/70"><td class="p-3 tabular-nums">${i + 1}</td><td class="p-3 font-extrabold text-[#023e8a]">${escapeHtml(n)}</td><td class="p-3 text-xs">${escapeHtml(Array.from(d.ps).join(", "))}</td><td class="p-3 text-center font-extrabold tabular-nums">${st.total}</td><td class="p-3 text-center text-amber-700 tabular-nums">${st.pending}</td><td class="p-3 text-center text-blue-700 tabular-nums">${st.challan}</td><td class="p-3 text-center text-teal-700 tabular-nums">${st.aClass}</td><td class="p-3 text-center text-orange-700 tabular-nums">${st.bClass}</td><td class="p-3 text-center text-indigo-700 tabular-nums">${st.cClass}</td><td class="p-3 text-center"><button type="button" onclick="filterByIOName('${escapeHtml(n)}')" class="bg-[#0077b6] text-white text-xs font-bold px-3 py-1.5 rounded-lg">View</button></td></tr>`;
       }).join("");
     }
 
     function renderYearsUI() {
-      const cap = getRoleCapabilities();
-      const sorted = [...state.years].sort((a, b) => b.year - a.year);
-      document.getElementById("sidebar-years-list").innerHTML = sorted.map((y) => `<button type="button" onclick="selectRegisterYear(${y.year})" class="w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-bold ${Number(y.year) === Number(state.activeYear) ? "bg-[#023e8a] text-white" : "bg-slate-50 hover:bg-slate-100 text-slate-700"}"><span class="tabular-nums">Register ${y.year}</span><span class="text-[10px] px-2 py-0.5 rounded-full ${y.status === "OPEN" ? "bg-emerald-400 text-slate-950" : "bg-amber-200 text-amber-950"}">${escapeHtml(y.status)}</span></button>`).join("");
+      const cap = getRoleCapabilities(), sorted = [...state.years].sort((a, b) => b.year - a.year);
+      document.getElementById("sidebar-years-list").innerHTML = sorted.map((y) => `<button type="button" onclick="selectRegisterYear(${y.year})" class="w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-bold ${Number(y.year) === Number(state.activeYear) ? "bg-[#023e8a] text-white" : "bg-slate-50 text-slate-700"}"><span class="tabular-nums">Register ${y.year}</span><span class="text-[10px] px-2 py-0.5 rounded-full ${y.status === "OPEN" ? "bg-emerald-400 text-slate-950" : "bg-amber-200 text-amber-950"}">${escapeHtml(y.status)}</span></button>`).join("");
       document.getElementById("years-management-grid").innerHTML = sorted.map((y) => {
         const st = computeStats(state.cases.filter((c) => getRecordYear(c) === Number(y.year) && isCaseVisibleToUser(c)));
-        const isOpen = y.status === "OPEN";
-        return `<div class="border ${isOpen ? "border-emerald-300 bg-emerald-50/30" : "border-slate-200 bg-white"} rounded-2xl p-4 shadow-sm space-y-3"><div class="flex items-center justify-between"><span class="text-xl font-extrabold text-[#023e8a] tabular-nums">Year ${y.year}</span><span class="text-[11px] font-extrabold px-2.5 py-0.5 rounded-full ${isOpen ? "bg-emerald-100 text-emerald-800" : "bg-amber-100 text-amber-900"}">${escapeHtml(y.status)}</span></div><div class="grid grid-cols-3 gap-2 text-center text-xs bg-white rounded-xl p-2 border"><div><div class="text-[10px] text-slate-500">Total</div><div class="font-extrabold tabular-nums">${st.total}</div></div><div><div class="text-[10px] text-amber-700">Pending</div><div class="font-extrabold text-amber-700 tabular-nums">${st.pending}</div></div><div><div class="text-[10px] text-blue-800">Disposed</div><div class="font-extrabold text-blue-800 tabular-nums">${st.disposed}</div></div></div><div class="flex items-center justify-between pt-2 border-t"><button type="button" onclick="selectRegisterYear(${y.year})" class="bg-[#0077b6] text-white text-xs font-bold px-3 py-1.5 rounded-lg">Open</button>${cap.canManageYears ? `<button type="button" onclick="toggleYearStatus(${y.year})" class="text-xs font-bold px-3 py-1.5 rounded-lg ${isOpen ? "bg-amber-100 text-amber-900" : "bg-emerald-100 text-emerald-900"}">${isOpen ? "Close" : "Reopen"}</button>` : ""}</div></div>`;
+        return `<div class="border rounded-2xl p-4 shadow-sm space-y-3 bg-white"><div class="flex items-center justify-between"><span class="text-xl font-extrabold text-[#023e8a] tabular-nums">Year ${y.year}</span><span class="text-[11px] font-extrabold px-2.5 py-0.5 rounded-full ${y.status === "OPEN" ? "bg-emerald-100 text-emerald-800" : "bg-amber-100 text-amber-900"}">${escapeHtml(y.status)}</span></div><div class="text-xs font-bold tabular-nums">Total: ${st.total} • Pending: ${st.pending} • Disposed: ${st.disposed}</div><div class="flex justify-between pt-2 border-t"><button type="button" onclick="selectRegisterYear(${y.year})" class="bg-[#0077b6] text-white text-xs font-bold px-3 py-1.5 rounded-lg">Open</button>${cap.canManageYears ? `<button type="button" onclick="toggleYearStatus(${y.year})" class="text-xs font-bold px-3 py-1.5 rounded-lg bg-amber-100 text-amber-900">${y.status === "OPEN" ? "Close" : "Reopen"}</button>` : ""}</div></div>`;
       }).join("");
     }
 
     function renderRBACTable() {
-      document.getElementById("rbac-users-tbody").innerHTML = state.roles.map((r) => `<tr><td class="p-3 font-bold">${escapeHtml(r.email)}</td><td class="p-3"><span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-sky-100 text-[#023e8a]">${escapeHtml(r.role)}</span></td><td class="p-3">${escapeHtml(r.subDivision || "All")}</td><td class="p-3">${escapeHtml(r.policeStation || "All")}</td><td class="p-3 text-center"><button type="button" onclick="removeRoleEntry('${escapeHtml(r.email)}')" class="px-2.5 py-1 rounded-lg bg-rose-50 text-rose-700 text-xs font-bold">Remove</button></td></tr>`).join("");
+      document.getElementById("rbac-users-tbody").innerHTML = state.roles.map((r) => `<tr><td class="p-3 font-bold">${escapeHtml(r.email)}</td><td class="p-3">${escapeHtml(r.role)}</td><td class="p-3">${escapeHtml(r.subDivision || "All")}</td><td class="p-3">${escapeHtml(r.policeStation || "All")}</td><td class="p-3 text-center"><button type="button" onclick="removeRoleEntry('${escapeHtml(r.email)}')" class="px-2.5 py-1 rounded-lg bg-rose-50 text-rose-700 text-xs font-bold">Remove</button></td></tr>`).join("");
     }
 
-    window.toggleYearStatus = async (yr) => { const t = state.years.find((y) => Number(y.year) === Number(yr)); if (!t) return; await persistYearToStore({ ...t, status: t.status === "OPEN" ? "CLOSED" : "OPEN" }); };
+    window.toggleYearStatus = async (yr) => { const t = state.years.find((y) => Number(y.year) === Number(yr)); if (t) await persistYearToStore({ ...t, status: t.status === "OPEN" ? "CLOSED" : "OPEN" }); };
     window.selectRegisterYear = (yr) => { state.activeYear = Number(yr); state.filters.year = Number(yr); refreshAllViews(); };
     window.switchView = (v) => { state.activeView = v; document.querySelectorAll(".app-view").forEach((s) => s.classList.toggle("hidden", s.id !== `view-${v}`)); refreshAllViews(); };
     window.goBackFromRegister = () => switchView("dashboard");
@@ -1842,8 +1395,9 @@
     window.filterByPoliceStation = (ps) => { state.filters.year = Number(state.activeYear); state.filters.ps = ps; document.getElementById("flt-ps").value = ps; switchView("register"); };
     window.filterByIOName = (io) => { state.filters.year = Number(state.activeYear); state.filters.io = io; document.getElementById("flt-io").value = io; switchView("register"); };
 
-    function buildDeterministicCaseId(year, ps, firNo) {
-      return `FIR_${year}_${normalizePoliceStationName(ps).replace(/[^a-zA-Z0-9]/g, "_").toUpperCase() || "PS"}_${String(firNo || "").trim().replace(/[^a-zA-Z0-9]/g, "_") || Date.now()}`;
+    function buildDeterministicCaseId(year, ps, firNo, dateStr = "") {
+      const dtPart = String(dateStr || "").replace(/[^0-9]/g, "").slice(0, 8);
+      return `FIR_${year}_${normalizePoliceStationName(ps).replace(/[^a-zA-Z0-9]/g, "_").toUpperCase() || "PS"}_${String(firNo || "").trim().replace(/[^a-zA-Z0-9]/g, "_") || Date.now()}${dtPart ? "_" + dtPart : ""}`;
     }
 
     function buildEditorTabsAndPanels(caseData) {
@@ -1854,10 +1408,10 @@
       const psOpts = getAccessiblePoliceStations().map((p) => `<option value="${escapeHtml(p.name)}">${escapeHtml(p.name)}</option>`).join("");
       document.getElementById("editor-panels-container").innerHTML = groups.map((g) => `<div class="${g === curTab ? "" : "hidden"} grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">${COLUMNS_124.filter((c) => c.group === g).map((col) => {
         const val = caseData[col.key] ?? "";
-        if (col.type === "ps-select") return `<div><label class="block text-xs font-bold text-slate-700 mb-1">${escapeHtml(col.excelHeader)} *</label><select id="fld-${col.key}" name="${col.key}" required class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs font-semibold"><option value="">Select PS</option>${psOpts}</select></div>`;
-        if (col.type === "select") return `<div><label class="block text-xs font-bold text-slate-700 mb-1">${escapeHtml(col.excelHeader)}</label><select name="${col.key}" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs"><option value="">-- Select --</option>${(col.options || []).map((o) => `<option value="${escapeHtml(o)}" ${String(val) === o ? "selected" : ""}>${escapeHtml(o)}</option>`).join("")}</select></div>`;
-        if (col.type === "textarea") return `<div class="sm:col-span-2"><label class="block text-xs font-bold text-slate-700 mb-1">${escapeHtml(col.excelHeader)}</label><textarea name="${col.key}" rows="2" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs">${escapeHtml(String(val))}</textarea></div>`;
-        return `<div><label class="block text-xs font-bold text-slate-700 mb-1">${escapeHtml(col.excelHeader)}${col.required ? " *" : ""}</label><input type="${col.type === "io-input" ? "text" : col.type}" name="${col.key}" value="${escapeHtml(String(val))}" ${col.type === "io-input" ? 'list="io-name-datalist"' : ""} ${col.required ? "required" : ""} class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs tabular-nums" /></div>`;
+        if (col.type === "ps-select") return `<div><label class="block text-xs font-bold mb-1">${escapeHtml(col.excelHeader)} *</label><select id="fld-${col.key}" name="${col.key}" required class="w-full bg-slate-50 border rounded-xl px-3 py-2 text-xs font-semibold"><option value="">Select PS</option>${psOpts}</select></div>`;
+        if (col.type === "select") return `<div><label class="block text-xs font-bold mb-1">${escapeHtml(col.excelHeader)}</label><select name="${col.key}" class="w-full bg-slate-50 border rounded-xl px-3 py-2 text-xs"><option value="">-- Select --</option>${(col.options || []).map((o) => `<option value="${escapeHtml(o)}" ${String(val) === o ? "selected" : ""}>${escapeHtml(o)}</option>`).join("")}</select></div>`;
+        if (col.type === "textarea") return `<div class="sm:col-span-2"><label class="block text-xs font-bold mb-1">${escapeHtml(col.excelHeader)}</label><textarea name="${col.key}" rows="2" class="w-full bg-slate-50 border rounded-xl px-3 py-2 text-xs">${escapeHtml(String(val))}</textarea></div>`;
+        return `<div><label class="block text-xs font-bold mb-1">${escapeHtml(col.excelHeader)}${col.required ? " *" : ""}</label><input type="${col.type === "io-input" ? "text" : col.type}" name="${col.key}" value="${escapeHtml(String(val))}" ${col.type === "io-input" ? 'list="io-name-datalist"' : ""} ${col.required ? "required" : ""} class="w-full bg-slate-50 border rounded-xl px-3 py-2 text-xs tabular-nums" /></div>`;
       }).join("")}</div>`).join("");
       const psSel = document.getElementById("fld-c06_ps");
       if (psSel && caseData.c06_ps) psSel.value = normalizePoliceStationName(caseData.c06_ps);
@@ -1873,11 +1427,10 @@
     window.openNewCaseModal = () => {
       if (!getRoleCapabilities().canWrite) return;
       state.editingCaseId = null; state.activeEditorTab = "Crime Heads & FIR (1-15)";
-      document.getElementById("editor-modal-title").textContent = "Register New FIR (124 Auto-Mapped Columns)";
+      document.getElementById("editor-modal-title").textContent = "Register New FIR (Up to 6,000-Row Register)";
       buildEditorTabsAndPanels({ c06_ps: getAccessiblePoliceStations()[0]?.name || "Jackson", c08_casePertainsTo: "INV", c12_dateOfReport: formatDateISO(new Date()), c15_statusOfCase: "In Time" });
       const m = document.getElementById("case-editor-modal"); m.classList.remove("hidden"); m.classList.add("flex");
     };
-
     window.openEditCaseModal = (id) => {
       const f = state.cases.find((c) => c.id === id); if (!f) return;
       state.editingCaseId = f.id; state.activeEditorTab = "Crime Heads & FIR (1-15)";
@@ -1885,39 +1438,49 @@
       buildEditorTabsAndPanels(f);
       const m = document.getElementById("case-editor-modal"); m.classList.remove("hidden"); m.classList.add("flex");
     };
-
     function closeEditorModal() { const m = document.getElementById("case-editor-modal"); m?.classList.add("hidden"); m?.classList.remove("flex"); state.editingCaseId = null; }
-
     document.getElementById("case-editor-form")?.addEventListener("submit", async (e) => {
       e.preventDefault();
-      const v = readEditorFormValues();
-      const normPs = normalizePoliceStationName(v.c06_ps);
-      const yr = Number((v.c12_dateOfReport || "").slice(0, 4) || state.activeYear);
-      await persistCaseToStore({ ...v, id: state.editingCaseId || buildDeterministicCaseId(yr, normPs, v.c07_firNo), registerYear: yr, c06_ps: normPs });
+      const v = readEditorFormValues(), normPs = normalizePoliceStationName(v.c06_ps), yr = Number((v.c12_dateOfReport || "").slice(0, 4) || state.activeYear);
+      await persistCaseToStore({ ...v, id: state.editingCaseId || buildDeterministicCaseId(yr, normPs, v.c07_firNo, v.c12_dateOfReport), registerYear: yr, c06_ps: normPs });
       closeEditorModal(); showToast("FIR saved.", "success");
     });
 
-    // ==================== SMART IMPORT (EXCEL + GOOGLE SHEET) ====================
+    // ==================== SMART IMPORT (UP TO 6,000 ROWS) ====================
     let parsedImportRows = [];
     const savedSheetUrl = localStorage.getItem(LS_GSHEET_URL_KEY) || "";
     const gsheetInput = document.getElementById("google-sheet-webapp-url");
     if (gsheetInput && savedSheetUrl) gsheetInput.value = savedSheetUrl;
 
+    function setImportBanner(msg, tone = "info") {
+      const el = document.getElementById("import-sync-result-banner");
+      if (!el) return;
+      const cls = {
+        info: "bg-sky-50 border-sky-300 text-sky-950",
+        success: "bg-emerald-50 border-emerald-300 text-emerald-950",
+        warning: "bg-amber-50 border-amber-300 text-amber-950",
+        error: "bg-rose-50 border-rose-300 text-rose-950"
+      };
+      el.className = `rounded-xl px-4 py-3 text-xs font-bold border ${cls[tone] || cls.info}`;
+      el.textContent = msg;
+      el.classList.remove("hidden");
+    }
+
     window.openBulkImportModal = () => {
-      if (!getRoleCapabilities().canImport) { showToast("Import restricted to SP_ADMIN / READER_LEGAL.", "error"); return; }
+      if (!getRoleCapabilities().canImport) { showToast("Import restricted.", "error"); return; }
       parsedImportRows = [];
       document.getElementById("import-preview-area")?.classList.add("hidden");
       document.getElementById("import-progress-wrap")?.classList.add("hidden");
+      document.getElementById("import-sync-result-banner")?.classList.add("hidden");
+      document.getElementById("done-import-view-btn")?.classList.add("hidden");
       document.getElementById("confirm-bulk-import-btn").disabled = true;
       const m = document.getElementById("bulk-import-modal"); m.classList.remove("hidden"); m.classList.add("flex");
     };
     window.closeBulkImportModal = () => { const m = document.getElementById("bulk-import-modal"); m?.classList.add("hidden"); m?.classList.remove("flex"); };
-
     window.downloadImportTemplateCSV = () => {
       const wb = XLSX.utils.book_new();
-      const ws = XLSX.utils.aoa_to_sheet([COLUMNS_124.map((c) => c.excelHeader)]);
-      XLSX.utils.book_append_sheet(wb, ws, "Main Crime");
-      XLSX.writeFile(wb, "Crime_Data_124Col_Template.xlsx");
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([COLUMNS_124.map((c) => c.excelHeader)]), "Main Crime");
+      XLSX.writeFile(wb, "Crime_Data_124Col_6000_Template.xlsx");
     };
 
     function findHeaderRowIndex(aoa) {
@@ -1934,26 +1497,25 @@
       const progressText = document.getElementById("import-progress-text");
       const progressPct = document.getElementById("import-progress-pct");
       progressWrap?.classList.remove("hidden");
+      document.getElementById("done-import-view-btn")?.classList.add("hidden");
 
       const headerRowIdx = findHeaderRowIndex(aoa);
-      const headerRowArr = aoa[headerRowIdx] || [];
-      const { indexToKey, mappedCount } = buildDynamicColumnIndexMap(headerRowArr);
-      const dataRows = aoa.slice(headerRowIdx + 1);
+      const { indexToKey, mappedCount } = buildDynamicColumnIndexMap(aoa[headerRowIdx] || []);
+      const rawDataRows = aoa.slice(headerRowIdx + 1);
+      const truncated = rawDataRows.length > MAX_IMPORT_ROWS;
+      const dataRows = truncated ? rawDataRows.slice(0, MAX_IMPORT_ROWS) : rawDataRows;
 
       const existingMap = new Map();
-      state.cases.forEach((c) => existingMap.set(buildDeterministicCaseId(getRecordYear(c), c.c06_ps, c.c07_firNo), c));
+      state.cases.forEach((c) => existingMap.set(c.id, c));
 
       let newCnt = 0, updCnt = 0;
       const results = [];
-      const chunkSize = 400;
-
-      for (let start = 0; start < dataRows.length; start += chunkSize) {
-        const slice = dataRows.slice(start, start + chunkSize);
+      for (let start = 0; start < dataRows.length; start += BATCH_SIZE) {
+        const slice = dataRows.slice(start, start + BATCH_SIZE);
         for (const rowArr of slice) {
           if (!Array.isArray(rowArr) || !rowArr.some((v) => String(v ?? "").trim() !== "")) continue;
           const rec = { registerYear: Number(state.activeYear) };
           COLUMNS_124.forEach((col) => { rec[col.key] = ""; });
-
           indexToKey.forEach((colKey, colIdx) => {
             const rawVal = rowArr[colIdx];
             if (rawVal === null || rawVal === undefined) return;
@@ -1962,17 +1524,14 @@
             const colMeta = COLUMNS_124.find((c) => c.key === colKey);
             rec[colKey] = colMeta?.type === "date" ? normalizeDateField(rawVal) : strVal;
           });
-
           rec.c06_ps = normalizePoliceStationName(rec.c06_ps);
           rec.c08_casePertainsTo = normalizePertainsTo(rec.c08_casePertainsTo);
           if (!rec.c07_firNo && !rec.c06_ps) continue;
-
           if (rec.c12_dateOfReport && /^\d{4}-\d{2}-\d{2}$/.test(rec.c12_dateOfReport)) {
             const yr = Number(rec.c12_dateOfReport.slice(0, 4));
             if (yr >= 2000 && yr <= 2100) rec.registerYear = yr;
           }
-
-          const detId = buildDeterministicCaseId(rec.registerYear, rec.c06_ps, rec.c07_firNo);
+          const detId = buildDeterministicCaseId(rec.registerYear, rec.c06_ps, rec.c07_firNo, rec.c12_dateOfReport);
           const existing = existingMap.get(detId);
           if (existing) { updCnt += 1; results.push({ ...existing, ...rec, id: existing.id, _action: "UPDATE" }); }
           else { newCnt += 1; results.push({ ...rec, id: detId, _action: "NEW" }); }
@@ -1980,20 +1539,22 @@
         const pct = Math.min(100, Math.round(((start + slice.length) / Math.max(1, dataRows.length)) * 100));
         if (progressBar) progressBar.style.width = `${pct}%`;
         if (progressPct) progressPct.textContent = `${pct}%`;
-        if (progressText) progressText.textContent = `Auto-mapped ${results.length} rows...`;
+        if (progressText) progressText.textContent = `Auto-mapped ${results.length} rows (cap: ${MAX_IMPORT_ROWS})...`;
         await new Promise((r) => setTimeout(r, 0));
       }
 
       parsedImportRows = results;
-      document.getElementById("import-filename-label").textContent = `${sourceLabel} (Header Row ${headerRowIdx + 1})`;
+      document.getElementById("import-filename-label").textContent = `${sourceLabel} • Row ${headerRowIdx + 1}`;
       document.getElementById("import-parsed-count").textContent = String(results.length);
       document.getElementById("import-new-count").textContent = String(newCnt);
       document.getElementById("import-update-count").textContent = String(updCnt);
       document.getElementById("import-mapped-cols-count").textContent = `${mappedCount}/${COLUMNS_124.length}`;
       document.getElementById("import-preview-area")?.classList.remove("hidden");
       document.getElementById("confirm-bulk-import-btn").disabled = results.length === 0;
+      if (truncated) setImportBanner(`File has ${rawDataRows.length} rows; capped at ${MAX_IMPORT_ROWS} rows per import.`, "warning");
+      else setImportBanner(`Ready to sync ${results.length} records (${newCnt} new, ${updCnt} update).`, "info");
 
-      document.getElementById("import-preview-thead").innerHTML = `<tr><th class="p-2">Action</th><th class="p-2">S #</th><th class="p-2">PS</th><th class="p-2">FIR NO.</th><th class="p-2">Date of Report</th><th class="p-2">Status</th><th class="p-2">I/O</th></tr>`;
+      document.getElementById("import-preview-thead").innerHTML = `<tr><th class="p-2">Action</th><th class="p-2">S #</th><th class="p-2">PS</th><th class="p-2">FIR NO.</th><th class="p-2">Date</th><th class="p-2">Status</th><th class="p-2">I/O</th></tr>`;
       document.getElementById("import-preview-tbody").innerHTML = results.slice(0, 30).map((r) => {
         const st = evaluateCaseStatus(r);
         return `<tr><td class="p-2">${r._action === "UPDATE" ? `<span class="px-2 py-0.5 rounded bg-amber-100 text-amber-800 font-bold text-[10px]">UPDATE</span>` : `<span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 font-bold text-[10px]">NEW</span>`}</td><td class="p-2">${escapeHtml(r.c01_srNo || "-")}</td><td class="p-2 font-bold">${escapeHtml(r.c06_ps || "-")}</td><td class="p-2 font-bold">${escapeHtml(r.c07_firNo || "-")}</td><td class="p-2 tabular-nums">${escapeHtml(r.c12_dateOfReport || "-")}</td><td class="p-2"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${st.badgeClass}">${escapeHtml(st.label)}</span></td><td class="p-2">${escapeHtml(r.c92_sortedIoName || r.c55_nameOfIo || "-")}</td></tr>`;
@@ -2008,28 +1569,34 @@
         const sheetName = wb.SheetNames.find((n) => n.trim().toLowerCase() === "main crime") || wb.SheetNames[0];
         const aoa = XLSX.utils.sheet_to_json(wb.Sheets[sheetName], { header: 1, defval: "" });
         await processAoaDataset(aoa, `${file.name} • ${sheetName}`);
-      } catch (err) { showToast("Error reading file: " + (err?.message || ""), "error"); }
+      } catch (err) { setImportBanner("File read error: " + (err?.message || err), "error"); }
     });
 
-    window.fetchFromGoogleSheetWebApp = async function () {
+    window.fetchFromGoogleSheetWebApp = async () => {
       const url = (document.getElementById("google-sheet-webapp-url")?.value || "").trim();
-      if (!url) { showToast("Please paste your Google Sheet Web App URL.", "warning"); return; }
+      if (!url) { setImportBanner("Please paste your Google Sheet Web App URL.", "warning"); return; }
       localStorage.setItem(LS_GSHEET_URL_KEY, url);
       try {
-        showToast("Fetching live data from Google Sheet...", "info");
+        setImportBanner("Fetching live data from Google Sheet...", "info");
         const res = await fetch(url);
         const data = await res.json();
         const recs = Array.isArray(data) ? data : (data.records || []);
-        if (!recs.length) { showToast("No records returned by Google Sheet.", "warning"); return; }
+        if (!recs.length) { setImportBanner("No records returned.", "warning"); return; }
         const headers = Object.keys(recs[0]).filter((k) => !k.startsWith("_"));
-        const aoa = [headers, ...recs.map((r) => headers.map((h) => r[h] ?? ""))];
-        await processAoaDataset(aoa, "Google Sheet Live Sync");
-      } catch (err) { showToast("Google Sheet fetch failed: " + (err?.message || ""), "error"); }
+        await processAoaDataset([headers, ...recs.map((r) => headers.map((h) => r[h] ?? ""))], "Google Sheet Live Sync");
+      } catch (err) { setImportBanner("Google Sheet fetch failed: " + (err?.message || err), "error"); }
     };
 
-    window.executeBulkImport = async function () {
+    window.executeBulkImport = async () => {
       if (!parsedImportRows.length) return;
-      const cleaned = parsedImportRows.map(({ _action, _col, ...rec }) => rec);
+      const syncBtn = document.getElementById("confirm-bulk-import-btn");
+      const progressBar = document.getElementById("import-progress-bar");
+      const progressText = document.getElementById("import-progress-text");
+      const progressPct = document.getElementById("import-progress-pct");
+      document.getElementById("import-progress-wrap")?.classList.remove("hidden");
+      syncBtn.disabled = true;
+
+      const cleaned = parsedImportRows.slice(0, MAX_IMPORT_ROWS).map(({ _action, _col, ...rec }) => rec);
       const map = new Map();
       state.cases.forEach((c) => map.set(c.id, c));
       cleaned.forEach((r) => map.set(r.id, { ...r, _col: "crime_register_cases" }));
@@ -2037,20 +1604,39 @@
       saveJSON(LS_CASES_BACKUP_KEY, state.cases);
       refreshAllViews();
 
+      let synced = 0, failedBatches = 0, lastErr = "";
+      const totalBatches = Math.ceil(cleaned.length / BATCH_SIZE);
+
       if (state.db) {
-        try {
-          for (let i = 0; i < cleaned.length; i += 400) {
+        for (let i = 0, bIdx = 1; i < cleaned.length; i += BATCH_SIZE, bIdx++) {
+          const chunk = cleaned.slice(i, i + BATCH_SIZE);
+          try {
             const batch = writeBatch(state.db);
-            cleaned.slice(i, i + 400).forEach((rec) => batch.set(doc(state.db, "crime_register_cases", rec.id), rec, { merge: true }));
+            chunk.forEach((rec) => batch.set(doc(state.db, "crime_register_cases", rec.id), rec, { merge: true }));
             await batch.commit();
+            synced += chunk.length;
+          } catch (err) {
+            failedBatches += 1;
+            lastErr = err?.message || String(err);
           }
-        } catch (err) { console.warn(err); }
+          const pct = Math.min(100, Math.round((bIdx / Math.max(1, totalBatches)) * 100));
+          if (progressBar) progressBar.style.width = `${pct}%`;
+          if (progressPct) progressPct.textContent = `${pct}%`;
+          if (progressText) progressText.textContent = `Batch ${bIdx}/${totalBatches} • Cloud synced: ${synced}/${cleaned.length}`;
+        }
       }
-      closeBulkImportModal();
-      showToast(`Synced ${cleaned.length} FIR records.`, "success");
+
+      syncBtn.disabled = false;
+      document.getElementById("done-import-view-btn")?.classList.remove("hidden");
+      if (failedBatches > 0) {
+        setImportBanner(`Completed with ${failedBatches} failed batch(es). Synced: ${synced}/${cleaned.length}. Error: ${lastErr}`, "warning");
+      } else {
+        setImportBanner(`Sync complete! ${synced} records saved to Firestore & local state.`, "success");
+        showToast(`Synced ${synced} FIR records.`, "success");
+      }
     };
 
-    window.exportCommandReportExcel = function () {
+    window.exportCommandReportExcel = () => {
       if (typeof XLSX === "undefined") return;
       const rows = getFilteredRegisterCases().length ? getFilteredRegisterCases() : getYearScopedCases(state.activeYear, "");
       const aoa = [COLUMNS_124.map((c) => c.excelHeader)];
@@ -2064,18 +1650,18 @@
       const s = computeStats(getYearScopedCases(state.activeYear, document.getElementById("dash-ps-select")?.value || ""));
       if (mode === "OVERDUE_ALERT") {
         const list = getYearScopedCases(state.activeYear, "").filter((c) => evaluateCaseStatus(c).isLate).slice(0, 25);
-        return `*PSRMS — LATE CASES ALERT (${state.activeYear})*\nTotal Late: *${list.length}*\n\n` + list.map((c, i) => `${i + 1}. ${c.c06_ps || "-"} #${c.c07_firNo || "-"} (${c.c12_dateOfReport || "-"}) • I/O: ${c.c92_sortedIoName || c.c55_nameOfIo || "-"}`).join("\n");
+        return `*PSRMS — LATE CASES ALERT (${state.activeYear})*\nTotal Late: *${list.length}*\n\n` + list.map((c, i) => `${i + 1}. ${c.c06_ps || "-"} #${c.c07_firNo || "-"} (${c.c12_dateOfReport || "-"})`).join("\n");
       }
       if (mode === "FILTERED") {
         const rows = (state.selectedIds.size ? getFilteredRegisterCases().filter((c) => state.selectedIds.has(c.id)) : getFilteredRegisterCases()).slice(0, 20);
-        return `*PSRMS — FIR SUMMARY (${state.activeYear})*\nCount: *${rows.length}*\n\n` + rows.map((c, i) => `${i + 1}. ${c.c06_ps || "-"} #${c.c07_firNo || "-"} | ${c.c04_conventionalHead || "-"} | [${evaluateCaseStatus(c).label}]`).join("\n");
+        return `*PSRMS — FIR SUMMARY (${state.activeYear})*\nCount: *${rows.length}*\n\n` + rows.map((c, i) => `${i + 1}. ${c.c06_ps || "-"} #${c.c07_firNo || "-"} | [${evaluateCaseStatus(c).label}]`).join("\n");
       }
-      return `*PSRMS — CRIME REGISTER BRIEF (${state.activeYear})*\nDistrict Keamari • Total: *${s.total}*\n• In Time: *${s.inTime}* | Late: *${s.late}*\n• Disposed: *${s.disposed}* (Challan: *${s.challan}*, A: *${s.aClass}*, B: *${s.bClass}*, C: *${s.cClass}*)\n• Case Transfer: *${s.caseTransfer}*`;
+      return `*PSRMS — CRIME REGISTER BRIEF (${state.activeYear})*\nTotal: *${s.total}* • In Time: *${s.inTime}* • Late: *${s.late}*\nDisposed: *${s.disposed}* (Challan: *${s.challan}*, A: *${s.aClass}*, B: *${s.bClass}*, C: *${s.cClass}*)`;
     }
     window.openWhatsAppShareModal = (mode = "BRIEF") => { state.waMode = mode; document.getElementById("whatsapp-message-textarea").value = buildWhatsAppMessage(mode); const m = document.getElementById("whatsapp-share-modal"); m.classList.remove("hidden"); m.classList.add("flex"); };
     window.setWhatsAppMode = (m) => openWhatsAppShareModal(m);
     window.closeWhatsAppShareModal = () => { const m = document.getElementById("whatsapp-share-modal"); m?.classList.add("hidden"); m?.classList.remove("flex"); };
-    window.shareSingleCaseWhatsApp = (id) => { const c = state.cases.find((x) => x.id === id); if (!c) return; document.getElementById("whatsapp-message-textarea").value = `*PSRMS FIR*\nPS: *${c.c06_ps}* | FIR: *${c.c07_firNo}* | Date: ${c.c12_dateOfReport}\nHead: ${c.c04_conventionalHead} (${c.c09_underSection})\nI/O: ${c.c92_sortedIoName || c.c55_nameOfIo}\nStatus: *${evaluateCaseStatus(c).label}*`; const m = document.getElementById("whatsapp-share-modal"); m.classList.remove("hidden"); m.classList.add("flex"); };
+    window.shareSingleCaseWhatsApp = (id) => { const c = state.cases.find((x) => x.id === id); if (!c) return; document.getElementById("whatsapp-message-textarea").value = `*PSRMS FIR*\nPS: *${c.c06_ps}* | FIR: *${c.c07_firNo}* | Date: ${c.c12_dateOfReport}\nStatus: *${evaluateCaseStatus(c).label}*`; const m = document.getElementById("whatsapp-share-modal"); m.classList.remove("hidden"); m.classList.add("flex"); };
     window.copyWhatsAppMessage = async () => { try { await navigator.clipboard.writeText(document.getElementById("whatsapp-message-textarea").value); showToast("Copied.", "success"); } catch {} };
     window.launchWhatsAppIntent = () => { const p = (document.getElementById("whatsapp-phone-input").value || "").replace(/\D/g, ""); const t = encodeURIComponent(document.getElementById("whatsapp-message-textarea").value || ""); window.open(p ? `https://wa.me/${p}?text=${t}` : `https://wa.me/?text=${t}`, "_blank"); };
 
@@ -2101,8 +1687,7 @@
       const tbl = document.getElementById("crime-register-table");
       tbl.querySelectorAll("th[data-col-key], td[data-col-key]").forEach((el) => el.classList.toggle("print-exclude-col", !cols.has(el.getAttribute("data-col-key"))));
       tbl.querySelectorAll("tbody tr[data-row-id]").forEach((tr) => tr.classList.toggle("print-exclude-row", !rowIds.has(tr.getAttribute("data-row-id"))));
-      closeCustomPrintModal();
-      window.print();
+      closeCustomPrintModal(); window.print();
       setTimeout(() => tbl.querySelectorAll(".print-exclude-col, .print-exclude-row").forEach((el) => el.classList.remove("print-exclude-col", "print-exclude-row")), 600);
     };
 
@@ -2110,13 +1695,11 @@
     document.getElementById("open-rollover-modal-btn")?.addEventListener("click", () => { document.getElementById("rollover-close-year").value = String(state.activeYear); document.getElementById("rollover-new-year").value = String(Number(state.activeYear) + 1); const m = document.getElementById("year-rollover-modal"); m.classList.remove("hidden"); m.classList.add("flex"); });
     document.getElementById("year-rollover-form")?.addEventListener("submit", async (e) => {
       e.preventDefault();
-      const closeYr = Number(document.getElementById("rollover-close-year").value);
-      const newYr = Number(document.getElementById("rollover-new-year").value);
+      const closeYr = Number(document.getElementById("rollover-close-year").value), newYr = Number(document.getElementById("rollover-new-year").value);
       await persistYearToStore({ year: closeYr, status: "CLOSED", closedAt: formatDateISO(new Date()) });
       await persistYearToStore({ year: newYr, status: "OPEN", openedAt: formatDateISO(new Date()) });
       state.activeYear = newYr; state.filters.year = newYr; closeYearRolloverModal(); refreshAllViews();
     });
-
     document.getElementById("rbac-assign-form")?.addEventListener("submit", async (e) => {
       e.preventDefault();
       await persistRoleToStore({ email: document.getElementById("rbac-email-input").value.trim().toLowerCase(), role: document.getElementById("rbac-role-select").value, subDivision: document.getElementById("rbac-subdiv-select").value, policeStation: document.getElementById("rbac-ps-select").value });
@@ -2146,8 +1729,14 @@
       document.getElementById("toggle-login-pass-btn")?.addEventListener("click", () => { const i = document.getElementById("login-password"); i.type = i.type === "password" ? "text" : "password"; });
       document.getElementById("firebase-login-form")?.addEventListener("submit", async (e) => {
         e.preventDefault();
+        const errBox = document.getElementById("login-error-box");
+        const subBtn = document.getElementById("firebase-login-submit-btn");
+        errBox?.classList.add("hidden");
+        if (!state.auth) { if (errBox) { errBox.textContent = "Firebase Auth is not initialized yet."; errBox.classList.remove("hidden"); } return; }
+        subBtn.disabled = true;
         try { await signInWithEmailAndPassword(state.auth, document.getElementById("login-email").value.trim(), document.getElementById("login-password").value); }
-        catch (err) { const b = document.getElementById("login-error-box"); b.textContent = err?.message || "Login failed"; b.classList.remove("hidden"); }
+        catch (err) { if (errBox) { errBox.textContent = `${err?.code || "auth/error"}: ${err?.message || "Login failed"}`; errBox.classList.remove("hidden"); } }
+        finally { subBtn.disabled = false; }
       });
       document.getElementById("firebase-logout-btn")?.addEventListener("click", () => signOut(state.auth));
 
