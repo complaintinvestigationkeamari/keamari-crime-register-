@@ -114,7 +114,7 @@
                 PSRMS — CRIME REGISTER &amp; INVESTIGATION SYSTEM
               </h1>
               <span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-amber-400 text-slate-950">
-                124 Auto-Mapped Cols • Up to 6,000 Rows
+                124 Auto-Mapped Cols • Diff-Only Sync
               </span>
             </div>
             <p class="text-[11px] sm:text-xs text-sky-100">
@@ -278,7 +278,7 @@
                 <span class="text-xs text-slate-500 tabular-nums">• Merged Cloud/Local Total: <strong id="dash-merged-total" class="text-[#023e8a]">0</strong></span>
               </div>
               <h2 class="text-lg sm:text-xl font-extrabold text-[#023e8a] mt-1">Crime Register &amp; Categorized Disposal Dashboard</h2>
-              <p class="text-xs text-slate-500">Auto-maps all <strong>124 columns</strong> • Import limit: <strong>6,000 rows</strong> per sync.</p>
+              <p class="text-xs text-slate-500">Auto-maps all <strong>124 columns</strong> • Diff-only sync up to <strong>6,000 rows</strong>.</p>
             </div>
             <div class="flex flex-wrap items-center gap-2">
               <select id="dash-year-select" class="bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs sm:text-sm font-bold text-slate-900 tabular-nums"></select>
@@ -418,9 +418,13 @@
             </div>
           </div>
 
-          <div class="no-print flex items-center justify-between px-1 text-xs text-slate-600">
+          <div class="no-print flex flex-wrap items-center justify-between gap-2 px-1 text-xs text-slate-600">
             <div>Matching FIRs: <strong id="register-visible-count" class="text-[#023e8a] text-sm tabular-nums">0</strong> | Selected: <strong id="register-selected-count" class="text-rose-700 font-extrabold tabular-nums">0</strong></div>
-            <div class="text-[11px] text-slate-500">Showing up to 500 matching rows per page in table</div>
+            <div class="flex items-center gap-2">
+              <span id="register-page-info" class="text-[11px] font-semibold text-slate-500 tabular-nums">Page 1 of 1</span>
+              <button type="button" id="reg-prev-page-btn" class="px-2.5 py-1 rounded-lg bg-white border border-slate-300 hover:bg-slate-100 font-bold disabled:opacity-40">&larr; Prev</button>
+              <button type="button" id="reg-next-page-btn" class="px-2.5 py-1 rounded-lg bg-white border border-slate-300 hover:bg-slate-100 font-bold disabled:opacity-40">Next &rarr;</button>
+            </div>
           </div>
 
           <div class="print-wrapper bg-white rounded-2xl shadow-sm border border-slate-200 overflow-x-auto">
@@ -529,15 +533,15 @@
       </div>
     </div>
 
-    <!-- ==================== MODAL 2: SMART IMPORT (UP TO 6,000 ROWS) ==================== -->
+    <!-- ==================== MODAL 2: SMART IMPORT (DIFF-ONLY SYNC) ==================== -->
     <div id="bulk-import-modal" class="no-print fixed inset-0 bg-slate-900/65 backdrop-blur-sm z-50 hidden items-center justify-center p-4 overflow-y-auto">
       <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-4xl max-h-[92vh] flex flex-col overflow-hidden my-auto">
         <div class="bg-[#023e8a] text-white px-5 py-3.5 flex items-center justify-between">
           <div class="flex items-center gap-2.5">
             <button type="button" onclick="closeBulkImportModal()" class="bg-white/15 hover:bg-white/25 text-white text-xs font-bold px-3 py-1.5 rounded-lg"><i class="fa-solid fa-arrow-left mr-1"></i>Back</button>
             <div>
-              <h3 class="text-sm sm:text-lg font-extrabold">Smart Auto-Map Sync (Up to 6,000 Rows)</h3>
-              <p class="text-[11px] text-sky-100">Auto-detects 124 columns • Disambiguates duplicate FIRs by Date • Live Batch Status</p>
+              <h3 class="text-sm sm:text-lg font-extrabold">Smart Auto-Map Diff-Only Sync (Up to 6,000 Rows)</h3>
+              <p class="text-[11px] text-sky-100">Upload full register • Skips unchanged rows automatically • Saves Firestore write quota</p>
             </div>
           </div>
           <button type="button" onclick="closeBulkImportModal()" class="text-white/80 hover:text-white text-xl px-2"><i class="fa-solid fa-xmark"></i></button>
@@ -546,8 +550,8 @@
         <div class="p-5 overflow-y-auto space-y-4 text-xs sm:text-sm">
           <div class="bg-sky-50 border border-sky-200 rounded-xl p-4 flex flex-wrap items-center justify-between gap-3">
             <div>
-              <div class="font-extrabold text-[#023e8a]">1. Import Excel / CSV File (Max 6,000 Rows)</div>
-              <p class="text-xs text-slate-600 mt-0.5">Target Year: <strong id="import-target-year" class="tabular-nums">2026</strong></p>
+              <div class="font-extrabold text-[#023e8a]">1. Import Full Excel / CSV Register (Max 6,000 Rows)</div>
+              <p class="text-xs text-slate-600 mt-0.5">Target Year: <strong id="import-target-year" class="tabular-nums">2026</strong> • Only NEW &amp; CHANGED rows are written to Firestore.</p>
             </div>
             <div class="flex items-center gap-2">
               <button type="button" onclick="downloadImportTemplateCSV()" class="bg-white hover:bg-slate-100 text-[#023e8a] border border-sky-300 text-xs font-bold px-3 py-2 rounded-xl"><i class="fa-solid fa-download mr-1"></i>Template</button>
@@ -566,6 +570,13 @@
             </div>
           </div>
 
+          <div class="bg-amber-50 border border-amber-200 rounded-xl px-4 py-2.5 flex items-center justify-between gap-3 text-xs">
+            <label class="flex items-center gap-2 font-bold text-amber-950 cursor-pointer">
+              <input type="checkbox" id="force-full-sync-cb" class="w-4 h-4 rounded" />
+              <span>Force Full Sync (write ALL rows even if unchanged — use only for audit/reset)</span>
+            </label>
+          </div>
+
           <div id="import-progress-wrap" class="hidden space-y-1.5">
             <div class="flex justify-between text-xs font-bold text-[#023e8a]">
               <span id="import-progress-text">Parsing rows...</span>
@@ -581,10 +592,11 @@
           <div id="import-preview-area" class="hidden space-y-3">
             <div class="flex flex-wrap items-center justify-between gap-2 text-xs bg-slate-50 border border-slate-200 rounded-xl p-3">
               <div>
-                Total Parsed: <strong id="import-parsed-count" class="text-[#023e8a] text-sm tabular-nums">0</strong>
-                <span class="mx-2">|</span>New: <strong id="import-new-count" class="text-emerald-700 text-sm tabular-nums">0</strong>
-                <span class="mx-2">|</span>Update: <strong id="import-update-count" class="text-amber-700 text-sm tabular-nums">0</strong>
-                <span class="mx-2">|</span>Mapped: <strong id="import-mapped-cols-count" class="text-indigo-700 text-sm tabular-nums">0/124</strong>
+                Parsed: <strong id="import-parsed-count" class="text-[#023e8a] text-sm tabular-nums">0</strong>
+                <span class="mx-1.5">|</span>New: <strong id="import-new-count" class="text-emerald-700 text-sm tabular-nums">0</strong>
+                <span class="mx-1.5">|</span>Update: <strong id="import-update-count" class="text-amber-700 text-sm tabular-nums">0</strong>
+                <span class="mx-1.5">|</span>Unchanged (Skip): <strong id="import-skipped-count" class="text-slate-600 text-sm tabular-nums">0</strong>
+                <span class="mx-1.5">|</span>Mapped: <strong id="import-mapped-cols-count" class="text-indigo-700 text-sm tabular-nums">0/124</strong>
               </div>
               <span id="import-filename-label" class="text-slate-500 font-semibold"></span>
             </div>
@@ -601,7 +613,7 @@
           <button type="button" id="cancel-import-modal-btn" onclick="closeBulkImportModal()" class="px-4 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs font-bold">Close</button>
           <button type="button" id="done-import-view-btn" onclick="closeBulkImportModal(); switchView('register');" class="hidden bg-[#023e8a] hover:bg-[#0077b6] text-white text-xs font-extrabold px-4 py-2 rounded-xl shadow">Done &amp; View Register</button>
           <button type="button" id="confirm-bulk-import-btn" disabled onclick="executeBulkImport()" class="disabled:opacity-40 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold px-5 py-2 rounded-xl shadow">
-            <i class="fa-solid fa-cloud-arrow-up mr-1"></i>Sync &amp; Save All Records
+            <i class="fa-solid fa-cloud-arrow-up mr-1"></i>Sync Changed Records
           </button>
         </div>
       </div>
@@ -702,6 +714,7 @@
 
     const MAX_IMPORT_ROWS = 6000;
     const BATCH_SIZE = 400;
+    const PAGE_SIZE = 500;
 
     const DEFAULT_FIREBASE_CONFIG = {
       apiKey: "AIzaSyAE7nOKoAK6dgyZ0zIhM5XzOkRHThBdDEY",
@@ -886,6 +899,7 @@
       activeYear: 2026, activeView: "dashboard",
       cases: [], selectedIds: new Set(), editingCaseId: null,
       activeEditorTab: "Crime Heads & FIR (1-15)", waMode: "BRIEF",
+      registerPage: 1,
       filters: { year: 2026, month: "", subDiv: "", ps: "", status: "ALL", pertains: "", crimeHead: "", firNo: "", io: "", accused: "", dateFrom: "", dateTo: "", search: "" }
     };
 
@@ -896,7 +910,7 @@
     function saveJSON(key, val) {
       try {
         const str = JSON.stringify(val);
-        if (str.length > 4.2 * 1024 * 1024) return false; // Avoid 5MB quota crash on 6,000 rows
+        if (str.length > 4.2 * 1024 * 1024) return false;
         localStorage.setItem(key, str);
         return true;
       } catch { return false; }
@@ -981,6 +995,14 @@
     }
     function formatDateISO(dt) { return !(dt instanceof Date) || Number.isNaN(dt.getTime()) ? "" : `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, "0")}-${String(dt.getDate()).padStart(2, "0")}`; }
     function normalizeDateField(val) { const dt = parseLocalDate(val); return dt ? formatDateISO(dt) : String(val || "").trim(); }
+
+    function computeCaseSignature(rec) {
+      const parts = [String(rec.registerYear || "")];
+      for (const col of COLUMNS_124) {
+        parts.push(String(rec[col.key] ?? "").trim().replace(/\s+/g, " "));
+      }
+      return parts.join("|");
+    }
 
     function evaluateCaseStatus(c) {
       const dt = parseLocalDate(c.c12_dateOfReport || "");
@@ -1304,45 +1326,68 @@
       setT("sb-cnt-disposed", s.disposed); setT("sb-cnt-challan", s.challan); setT("sb-cnt-aclass", s.aClass); setT("sb-cnt-bclass", s.bClass); setT("sb-cnt-cclass", s.cClass);
 
       const allYr = getYearScopedCases(state.activeYear, "");
-      document.getElementById("dash-ps-tbody").innerHTML = getAccessiblePoliceStations().map((ps) => {
+      const psTbody = document.getElementById("dash-ps-tbody");
+      psTbody.innerHTML = getAccessiblePoliceStations().map((ps) => {
         const st = computeStats(allYr.filter((c) => normalizePoliceStationName(c.c06_ps || "") === ps.name));
-        return `<tr class="hover:bg-sky-50/70 cursor-pointer" onclick="filterByPoliceStation('${escapeHtml(ps.name)}')"><td class="p-2 font-bold text-[#023e8a]">${escapeHtml(ps.name)}</td><td class="p-2 text-center font-extrabold tabular-nums">${st.total}</td><td class="p-2 text-center text-emerald-700 tabular-nums">${st.inTime}</td><td class="p-2 text-center text-rose-600 tabular-nums">${st.late}</td><td class="p-2 text-center text-blue-700 tabular-nums">${st.challan}</td><td class="p-2 text-center text-teal-700 tabular-nums">${st.aClass}</td><td class="p-2 text-center text-orange-700 tabular-nums">${st.bClass}</td><td class="p-2 text-center text-indigo-700 tabular-nums">${st.cClass}</td></tr>`;
+        return `<tr class="hover:bg-sky-50/70 cursor-pointer" data-ps-filter="${escapeHtml(ps.name)}"><td class="p-2 font-bold text-[#023e8a]">${escapeHtml(ps.name)}</td><td class="p-2 text-center font-extrabold tabular-nums">${st.total}</td><td class="p-2 text-center text-emerald-700 tabular-nums">${st.inTime}</td><td class="p-2 text-center text-rose-600 tabular-nums">${st.late}</td><td class="p-2 text-center text-blue-700 tabular-nums">${st.challan}</td><td class="p-2 text-center text-teal-700 tabular-nums">${st.aClass}</td><td class="p-2 text-center text-orange-700 tabular-nums">${st.bClass}</td><td class="p-2 text-center text-indigo-700 tabular-nums">${st.cClass}</td></tr>`;
       }).join("");
+      psTbody.querySelectorAll("tr[data-ps-filter]").forEach((tr) => tr.addEventListener("click", () => filterByPoliceStation(tr.getAttribute("data-ps-filter"))));
 
       const ioMap = new Map();
       getYearScopedCases(state.activeYear, psFilter).forEach((c) => {
         const n = (c.c92_sortedIoName || c.c55_nameOfIo || "Unassigned I/O").trim() || "Unassigned I/O";
         if (!ioMap.has(n)) ioMap.set(n, []); ioMap.get(n).push(c);
       });
-      document.getElementById("dash-io-tbody").innerHTML = Array.from(ioMap.entries()).sort((a, b) => b[1].length - a[1].length).slice(0, 13).map(([n, list]) => {
+      const ioTbody = document.getElementById("dash-io-tbody");
+      ioTbody.innerHTML = Array.from(ioMap.entries()).sort((a, b) => b[1].length - a[1].length).slice(0, 13).map(([n, list]) => {
         const st = computeStats(list);
-        return `<tr class="hover:bg-sky-50/70 cursor-pointer" onclick="filterByIOName('${escapeHtml(n)}')"><td class="p-2 font-bold">${escapeHtml(n)}</td><td class="p-2 text-center font-extrabold text-[#023e8a] tabular-nums">${st.total}</td><td class="p-2 text-center text-amber-700 tabular-nums">${st.pending}</td><td class="p-2 text-center text-blue-700 tabular-nums">${st.challan}</td><td class="p-2 text-center text-teal-700 tabular-nums">${st.aClass + st.bClass + st.cClass}</td></tr>`;
+        return `<tr class="hover:bg-sky-50/70 cursor-pointer" data-io-filter="${escapeHtml(n)}"><td class="p-2 font-bold">${escapeHtml(n)}</td><td class="p-2 text-center font-extrabold text-[#023e8a] tabular-nums">${st.total}</td><td class="p-2 text-center text-amber-700 tabular-nums">${st.pending}</td><td class="p-2 text-center text-blue-700 tabular-nums">${st.challan}</td><td class="p-2 text-center text-teal-700 tabular-nums">${st.aClass + st.bClass + st.cClass}</td></tr>`;
       }).join("") || `<tr><td colspan="5" class="p-4 text-center text-slate-400">No I/O records.</td></tr>`;
+      ioTbody.querySelectorAll("tr[data-io-filter]").forEach((tr) => tr.addEventListener("click", () => filterByIOName(tr.getAttribute("data-io-filter"))));
     }
 
     function renderRegisterTable() {
       const cap = getRoleCapabilities(), filtered = getFilteredRegisterCases();
+      const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+      if (state.registerPage > totalPages) state.registerPage = totalPages;
+      if (state.registerPage < 1) state.registerPage = 1;
+      const startIdx = (state.registerPage - 1) * PAGE_SIZE;
+      const pageRows = filtered.slice(startIdx, startIdx + PAGE_SIZE);
+
       document.getElementById("register-visible-count").textContent = String(filtered.length);
       document.getElementById("active-filter-indicator").textContent = `Showing (${filtered.length}): Year ${state.filters.year}`;
+      document.getElementById("register-page-info").textContent = `Page ${state.registerPage} of ${totalPages}`;
+      document.getElementById("reg-prev-page-btn").disabled = state.registerPage <= 1;
+      document.getElementById("reg-next-page-btn").disabled = state.registerPage >= totalPages;
+
       const theadRow = document.getElementById("register-thead-row");
       theadRow.innerHTML = `<th class="no-print print-exclude-col p-2.5 text-center sticky left-0 bg-[#0077b6] z-20"><input type="checkbox" id="select-all-visible-cb" class="w-4 h-4 rounded cursor-pointer" /></th><th class="no-print print-exclude-col p-2.5 text-center sticky left-9 bg-[#0077b6] z-20">Actions</th>` + COLUMNS_124.map((col, i) => `<th data-col-key="${col.key}" class="p-2.5 border-l border-white/15">${i + 1}. ${escapeHtml(col.excelHeader)}</th>`).join("");
       const headCb = document.getElementById("select-all-visible-cb");
       if (headCb) {
-        headCb.checked = filtered.length > 0 && filtered.slice(0, 500).every((c) => state.selectedIds.has(c.id));
-        headCb.addEventListener("change", () => { filtered.slice(0, 500).forEach((c) => headCb.checked ? state.selectedIds.add(c.id) : state.selectedIds.delete(c.id)); renderRegisterTable(); updateBulkDeleteUI(); });
+        headCb.checked = pageRows.length > 0 && pageRows.every((c) => state.selectedIds.has(c.id));
+        headCb.addEventListener("change", () => { pageRows.forEach((c) => headCb.checked ? state.selectedIds.add(c.id) : state.selectedIds.delete(c.id)); renderRegisterTable(); updateBulkDeleteUI(); });
       }
       const tbody = document.getElementById("crime-register-tbody");
-      if (!filtered.length) { tbody.innerHTML = `<tr><td colspan="${COLUMNS_124.length + 2}" class="p-8 text-center text-slate-500 font-semibold">No FIR records match.</td></tr>`; updateBulkDeleteUI(); return; }
-      tbody.innerHTML = filtered.slice(0, 500).map((c, idx) => {
+      if (!pageRows.length) { tbody.innerHTML = `<tr><td colspan="${COLUMNS_124.length + 2}" class="p-8 text-center text-slate-500 font-semibold">No FIR records match.</td></tr>`; updateBulkDeleteUI(); return; }
+      tbody.innerHTML = pageRows.map((c, idx) => {
         const st = evaluateCaseStatus(c);
-        return `<tr data-row-id="${escapeHtml(c.id)}" class="${st.isLate ? "bg-rose-50/40" : "hover:bg-slate-50"}"><td class="no-print print-exclude-col p-2 text-center sticky left-0 bg-inherit border-r z-10"><input type="checkbox" data-id="${escapeHtml(c.id)}" class="row-select-cb w-4 h-4 rounded cursor-pointer" ${state.selectedIds.has(c.id) ? "checked" : ""} /></td><td class="no-print print-exclude-col p-2 text-center sticky left-9 bg-inherit border-r whitespace-nowrap z-10"><button type="button" onclick="openEditCaseModal('${escapeHtml(c.id)}')" class="px-2 py-1 rounded bg-[#0077b6] text-white text-[10px] font-bold mr-1">${cap.canWrite ? "Edit" : "View"}</button><button type="button" onclick="shareSingleCaseWhatsApp('${escapeHtml(c.id)}')" class="px-2 py-1 rounded bg-emerald-600 text-white text-[10px] font-bold mr-1"><i class="fa-brands fa-whatsapp"></i></button>${cap.canDelete ? `<button type="button" onclick="deleteSingleCase('${escapeHtml(c.id)}')" class="px-2 py-1 rounded bg-rose-600 text-white text-[10px] font-bold"><i class="fa-solid fa-trash"></i></button>` : ""}</td>` + COLUMNS_124.map((col) => {
+        return `<tr data-row-id="${escapeHtml(c.id)}" class="${st.isLate ? "bg-rose-50/40" : "hover:bg-slate-50"}"><td class="no-print print-exclude-col p-2 text-center sticky left-0 bg-inherit border-r z-10"><input type="checkbox" data-id="${escapeHtml(c.id)}" class="row-select-cb w-4 h-4 rounded cursor-pointer" ${state.selectedIds.has(c.id) ? "checked" : ""} /></td><td class="no-print print-exclude-col p-2 text-center sticky left-9 bg-inherit border-r whitespace-nowrap z-10"><button type="button" data-action="edit" data-id="${escapeHtml(c.id)}" class="px-2 py-1 rounded bg-[#0077b6] text-white text-[10px] font-bold mr-1">${cap.canWrite ? "Edit" : "View"}</button><button type="button" data-action="wa" data-id="${escapeHtml(c.id)}" class="px-2 py-1 rounded bg-emerald-600 text-white text-[10px] font-bold mr-1"><i class="fa-brands fa-whatsapp"></i></button>${cap.canDelete ? `<button type="button" data-action="del" data-id="${escapeHtml(c.id)}" class="px-2 py-1 rounded bg-rose-600 text-white text-[10px] font-bold"><i class="fa-solid fa-trash"></i></button>` : ""}</td>` + COLUMNS_124.map((col) => {
           let val = c[col.key] ?? "";
-          if (col.key === "c01_srNo" && !val) val = String(idx + 1);
+          if (col.key === "c01_srNo" && !val) val = String(startIdx + idx + 1);
           const content = col.key === "c15_statusOfCase" ? `<span class="inline-block px-2 py-0.5 rounded-full text-[10px] font-extrabold ${st.badgeClass}">${escapeHtml(st.label)}</span>` : escapeHtml(String(val));
           return `<td data-col-key="${col.key}" class="p-2 border-l border-slate-100 max-w-[220px] truncate">${content}</td>`;
         }).join("") + `</tr>`;
       }).join("");
       tbody.querySelectorAll(".row-select-cb").forEach((cb) => cb.addEventListener("change", () => { const id = cb.getAttribute("data-id"); cb.checked ? state.selectedIds.add(id) : state.selectedIds.delete(id); updateBulkDeleteUI(); }));
+      tbody.querySelectorAll("button[data-action]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const id = btn.getAttribute("data-id");
+          const act = btn.getAttribute("data-action");
+          if (act === "edit") openEditCaseModal(id);
+          else if (act === "wa") shareSingleCaseWhatsApp(id);
+          else if (act === "del") deleteSingleCase(id);
+        });
+      });
       updateBulkDeleteUI();
     }
 
@@ -1368,10 +1413,12 @@
         if (!map.has(io)) map.set(io, { cases: [], ps: new Set() }); map.get(io).cases.push(c);
         if (c.c06_ps) map.get(io).ps.add(normalizePoliceStationName(c.c06_ps));
       });
-      document.getElementById("io-workload-tbody").innerHTML = Array.from(map.entries()).filter(([n]) => !q || n.toLowerCase().includes(q)).sort((a, b) => b[1].cases.length - a[1].cases.length).map(([n, d], i) => {
+      const tbody = document.getElementById("io-workload-tbody");
+      tbody.innerHTML = Array.from(map.entries()).filter(([n]) => !q || n.toLowerCase().includes(q)).sort((a, b) => b[1].cases.length - a[1].cases.length).map(([n, d], i) => {
         const st = computeStats(d.cases);
-        return `<tr class="hover:bg-sky-50/70"><td class="p-3 tabular-nums">${i + 1}</td><td class="p-3 font-extrabold text-[#023e8a]">${escapeHtml(n)}</td><td class="p-3 text-xs">${escapeHtml(Array.from(d.ps).join(", "))}</td><td class="p-3 text-center font-extrabold tabular-nums">${st.total}</td><td class="p-3 text-center text-amber-700 tabular-nums">${st.pending}</td><td class="p-3 text-center text-blue-700 tabular-nums">${st.challan}</td><td class="p-3 text-center text-teal-700 tabular-nums">${st.aClass}</td><td class="p-3 text-center text-orange-700 tabular-nums">${st.bClass}</td><td class="p-3 text-center text-indigo-700 tabular-nums">${st.cClass}</td><td class="p-3 text-center"><button type="button" onclick="filterByIOName('${escapeHtml(n)}')" class="bg-[#0077b6] text-white text-xs font-bold px-3 py-1.5 rounded-lg">View</button></td></tr>`;
+        return `<tr class="hover:bg-sky-50/70"><td class="p-3 tabular-nums">${i + 1}</td><td class="p-3 font-extrabold text-[#023e8a]">${escapeHtml(n)}</td><td class="p-3 text-xs">${escapeHtml(Array.from(d.ps).join(", "))}</td><td class="p-3 text-center font-extrabold tabular-nums">${st.total}</td><td class="p-3 text-center text-amber-700 tabular-nums">${st.pending}</td><td class="p-3 text-center text-blue-700 tabular-nums">${st.challan}</td><td class="p-3 text-center text-teal-700 tabular-nums">${st.aClass}</td><td class="p-3 text-center text-orange-700 tabular-nums">${st.bClass}</td><td class="p-3 text-center text-indigo-700 tabular-nums">${st.cClass}</td><td class="p-3 text-center"><button type="button" data-io-view="${escapeHtml(n)}" class="bg-[#0077b6] text-white text-xs font-bold px-3 py-1.5 rounded-lg">View</button></td></tr>`;
       }).join("");
+      tbody.querySelectorAll("button[data-io-view]").forEach((btn) => btn.addEventListener("click", () => filterByIOName(btn.getAttribute("data-io-view"))));
     }
 
     function renderYearsUI() {
@@ -1384,20 +1431,32 @@
     }
 
     function renderRBACTable() {
-      document.getElementById("rbac-users-tbody").innerHTML = state.roles.map((r) => `<tr><td class="p-3 font-bold">${escapeHtml(r.email)}</td><td class="p-3">${escapeHtml(r.role)}</td><td class="p-3">${escapeHtml(r.subDivision || "All")}</td><td class="p-3">${escapeHtml(r.policeStation || "All")}</td><td class="p-3 text-center"><button type="button" onclick="removeRoleEntry('${escapeHtml(r.email)}')" class="px-2.5 py-1 rounded-lg bg-rose-50 text-rose-700 text-xs font-bold">Remove</button></td></tr>`).join("");
+      const tbody = document.getElementById("rbac-users-tbody");
+      tbody.innerHTML = state.roles.map((r) => `<tr><td class="p-3 font-bold">${escapeHtml(r.email)}</td><td class="p-3">${escapeHtml(r.role)}</td><td class="p-3">${escapeHtml(r.subDivision || "All")}</td><td class="p-3">${escapeHtml(r.policeStation || "All")}</td><td class="p-3 text-center"><button type="button" data-remove-email="${escapeHtml(r.email)}" class="px-2.5 py-1 rounded-lg bg-rose-50 text-rose-700 text-xs font-bold">Remove</button></td></tr>`).join("");
+      tbody.querySelectorAll("button[data-remove-email]").forEach((btn) => btn.addEventListener("click", () => window.removeRoleEntry(btn.getAttribute("data-remove-email"))));
     }
 
     window.toggleYearStatus = async (yr) => { const t = state.years.find((y) => Number(y.year) === Number(yr)); if (t) await persistYearToStore({ ...t, status: t.status === "OPEN" ? "CLOSED" : "OPEN" }); };
-    window.selectRegisterYear = (yr) => { state.activeYear = Number(yr); state.filters.year = Number(yr); refreshAllViews(); };
+    window.selectRegisterYear = (yr) => { state.activeYear = Number(yr); state.filters.year = Number(yr); state.registerPage = 1; refreshAllViews(); };
     window.switchView = (v) => { state.activeView = v; document.querySelectorAll(".app-view").forEach((s) => s.classList.toggle("hidden", s.id !== `view-${v}`)); refreshAllViews(); };
     window.goBackFromRegister = () => switchView("dashboard");
-    window.applyQuickStatusFilter = (k) => { state.filters.year = Number(state.activeYear); state.filters.status = k; document.getElementById("flt-status").value = k; switchView("register"); };
-    window.filterByPoliceStation = (ps) => { state.filters.year = Number(state.activeYear); state.filters.ps = ps; document.getElementById("flt-ps").value = ps; switchView("register"); };
-    window.filterByIOName = (io) => { state.filters.year = Number(state.activeYear); state.filters.io = io; document.getElementById("flt-io").value = io; switchView("register"); };
+    window.applyQuickStatusFilter = (k) => { state.filters.year = Number(state.activeYear); state.filters.status = k; state.registerPage = 1; document.getElementById("flt-status").value = k; switchView("register"); };
+    window.filterByPoliceStation = (ps) => { state.filters.year = Number(state.activeYear); state.filters.ps = ps; state.registerPage = 1; document.getElementById("flt-ps").value = ps; switchView("register"); };
+    window.filterByIOName = (io) => { state.filters.year = Number(state.activeYear); state.filters.io = io; state.registerPage = 1; document.getElementById("flt-io").value = io; switchView("register"); };
 
     function buildDeterministicCaseId(year, ps, firNo, dateStr = "") {
       const dtPart = String(dateStr || "").replace(/[^0-9]/g, "").slice(0, 8);
       return `FIR_${year}_${normalizePoliceStationName(ps).replace(/[^a-zA-Z0-9]/g, "_").toUpperCase() || "PS"}_${String(firNo || "").trim().replace(/[^a-zA-Z0-9]/g, "_") || Date.now()}${dtPart ? "_" + dtPart : ""}`;
+    }
+
+    function updateLiveEditorDays() {
+      const dtInput = document.querySelector('#case-editor-form [name="c12_dateOfReport"]');
+      const el = document.getElementById("live-fir-days");
+      if (!dtInput || !el) return;
+      const dt = parseLocalDate(dtInput.value);
+      if (!dt) { el.textContent = "0 days"; return; }
+      const now = new Date(), today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      el.textContent = `${Math.max(0, Math.floor((today.getTime() - dt.getTime()) / 86400000))} days`;
     }
 
     function buildEditorTabsAndPanels(caseData) {
@@ -1415,6 +1474,9 @@
       }).join("")}</div>`).join("");
       const psSel = document.getElementById("fld-c06_ps");
       if (psSel && caseData.c06_ps) psSel.value = normalizePoliceStationName(caseData.c06_ps);
+      const dtInput = document.querySelector('#case-editor-form [name="c12_dateOfReport"]');
+      dtInput?.addEventListener("change", updateLiveEditorDays);
+      updateLiveEditorDays();
     }
 
     function readEditorFormValues() {
@@ -1446,7 +1508,7 @@
       closeEditorModal(); showToast("FIR saved.", "success");
     });
 
-    // ==================== SMART IMPORT (UP TO 6,000 ROWS) ====================
+    // ==================== SMART IMPORT (DIFF-ONLY SYNC) ====================
     let parsedImportRows = [];
     const savedSheetUrl = localStorage.getItem(LS_GSHEET_URL_KEY) || "";
     const gsheetInput = document.getElementById("google-sheet-webapp-url");
@@ -1508,7 +1570,7 @@
       const existingMap = new Map();
       state.cases.forEach((c) => existingMap.set(c.id, c));
 
-      let newCnt = 0, updCnt = 0;
+      let newCnt = 0, updCnt = 0, skipCnt = 0;
       const results = [];
       for (let start = 0; start < dataRows.length; start += BATCH_SIZE) {
         const slice = dataRows.slice(start, start + BATCH_SIZE);
@@ -1533,13 +1595,25 @@
           }
           const detId = buildDeterministicCaseId(rec.registerYear, rec.c06_ps, rec.c07_firNo, rec.c12_dateOfReport);
           const existing = existingMap.get(detId);
-          if (existing) { updCnt += 1; results.push({ ...existing, ...rec, id: existing.id, _action: "UPDATE" }); }
-          else { newCnt += 1; results.push({ ...rec, id: detId, _action: "NEW" }); }
+          if (existing) {
+            const mergedCandidate = { ...existing, ...rec, id: existing.id };
+            const isSame = computeCaseSignature(existing) === computeCaseSignature(mergedCandidate);
+            if (isSame) {
+              skipCnt += 1;
+              results.push({ ...mergedCandidate, _action: "UNCHANGED" });
+            } else {
+              updCnt += 1;
+              results.push({ ...mergedCandidate, _action: "UPDATE" });
+            }
+          } else {
+            newCnt += 1;
+            results.push({ ...rec, id: detId, _action: "NEW" });
+          }
         }
         const pct = Math.min(100, Math.round(((start + slice.length) / Math.max(1, dataRows.length)) * 100));
         if (progressBar) progressBar.style.width = `${pct}%`;
         if (progressPct) progressPct.textContent = `${pct}%`;
-        if (progressText) progressText.textContent = `Auto-mapped ${results.length} rows (cap: ${MAX_IMPORT_ROWS})...`;
+        if (progressText) progressText.textContent = `Diff-checked ${results.length} rows (cap: ${MAX_IMPORT_ROWS})...`;
         await new Promise((r) => setTimeout(r, 0));
       }
 
@@ -1548,16 +1622,22 @@
       document.getElementById("import-parsed-count").textContent = String(results.length);
       document.getElementById("import-new-count").textContent = String(newCnt);
       document.getElementById("import-update-count").textContent = String(updCnt);
+      document.getElementById("import-skipped-count").textContent = String(skipCnt);
       document.getElementById("import-mapped-cols-count").textContent = `${mappedCount}/${COLUMNS_124.length}`;
       document.getElementById("import-preview-area")?.classList.remove("hidden");
       document.getElementById("confirm-bulk-import-btn").disabled = results.length === 0;
-      if (truncated) setImportBanner(`File has ${rawDataRows.length} rows; capped at ${MAX_IMPORT_ROWS} rows per import.`, "warning");
-      else setImportBanner(`Ready to sync ${results.length} records (${newCnt} new, ${updCnt} update).`, "info");
+      if (truncated) setImportBanner(`File has ${rawDataRows.length} rows; capped at ${MAX_IMPORT_ROWS}. Diff: ${newCnt} new, ${updCnt} update, ${skipCnt} unchanged.`, "warning");
+      else setImportBanner(`Diff ready: ${newCnt} new + ${updCnt} updated = ${newCnt + updCnt} writes (${skipCnt} unchanged skipped).`, "info");
 
       document.getElementById("import-preview-thead").innerHTML = `<tr><th class="p-2">Action</th><th class="p-2">S #</th><th class="p-2">PS</th><th class="p-2">FIR NO.</th><th class="p-2">Date</th><th class="p-2">Status</th><th class="p-2">I/O</th></tr>`;
       document.getElementById("import-preview-tbody").innerHTML = results.slice(0, 30).map((r) => {
         const st = evaluateCaseStatus(r);
-        return `<tr><td class="p-2">${r._action === "UPDATE" ? `<span class="px-2 py-0.5 rounded bg-amber-100 text-amber-800 font-bold text-[10px]">UPDATE</span>` : `<span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 font-bold text-[10px]">NEW</span>`}</td><td class="p-2">${escapeHtml(r.c01_srNo || "-")}</td><td class="p-2 font-bold">${escapeHtml(r.c06_ps || "-")}</td><td class="p-2 font-bold">${escapeHtml(r.c07_firNo || "-")}</td><td class="p-2 tabular-nums">${escapeHtml(r.c12_dateOfReport || "-")}</td><td class="p-2"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${st.badgeClass}">${escapeHtml(st.label)}</span></td><td class="p-2">${escapeHtml(r.c92_sortedIoName || r.c55_nameOfIo || "-")}</td></tr>`;
+        const badge = r._action === "UPDATE"
+          ? `<span class="px-2 py-0.5 rounded bg-amber-100 text-amber-800 font-bold text-[10px]">UPDATE</span>`
+          : r._action === "NEW"
+            ? `<span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 font-bold text-[10px]">NEW</span>`
+            : `<span class="px-2 py-0.5 rounded bg-slate-200 text-slate-700 font-bold text-[10px]">SKIP</span>`;
+        return `<tr><td class="p-2">${badge}</td><td class="p-2">${escapeHtml(r.c01_srNo || "-")}</td><td class="p-2 font-bold">${escapeHtml(r.c06_ps || "-")}</td><td class="p-2 font-bold">${escapeHtml(r.c07_firNo || "-")}</td><td class="p-2 tabular-nums">${escapeHtml(r.c12_dateOfReport || "-")}</td><td class="p-2"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${st.badgeClass}">${escapeHtml(st.label)}</span></td><td class="p-2">${escapeHtml(r.c92_sortedIoName || r.c55_nameOfIo || "-")}</td></tr>`;
       }).join("");
     }
 
@@ -1589,6 +1669,20 @@
 
     window.executeBulkImport = async () => {
       if (!parsedImportRows.length) return;
+      const forceFull = Boolean(document.getElementById("force-full-sync-cb")?.checked);
+      const rowsToSync = forceFull
+        ? parsedImportRows.slice(0, MAX_IMPORT_ROWS)
+        : parsedImportRows.filter((r) => r._action === "NEW" || r._action === "UPDATE").slice(0, MAX_IMPORT_ROWS);
+
+      const skippedCount = parsedImportRows.length - rowsToSync.length;
+
+      if (!rowsToSync.length) {
+        setImportBanner(`No changes detected. All ${parsedImportRows.length} rows are already up to date (0 Firestore writes).`, "success");
+        document.getElementById("done-import-view-btn")?.classList.remove("hidden");
+        showToast("0 changes — Firestore quota saved.", "success");
+        return;
+      }
+
       const syncBtn = document.getElementById("confirm-bulk-import-btn");
       const progressBar = document.getElementById("import-progress-bar");
       const progressText = document.getElementById("import-progress-text");
@@ -1596,7 +1690,7 @@
       document.getElementById("import-progress-wrap")?.classList.remove("hidden");
       syncBtn.disabled = true;
 
-      const cleaned = parsedImportRows.slice(0, MAX_IMPORT_ROWS).map(({ _action, _col, ...rec }) => rec);
+      const cleaned = rowsToSync.map(({ _action, _col, ...rec }) => rec);
       const map = new Map();
       state.cases.forEach((c) => map.set(c.id, c));
       cleaned.forEach((r) => map.set(r.id, { ...r, _col: "crime_register_cases" }));
@@ -1622,17 +1716,18 @@
           const pct = Math.min(100, Math.round((bIdx / Math.max(1, totalBatches)) * 100));
           if (progressBar) progressBar.style.width = `${pct}%`;
           if (progressPct) progressPct.textContent = `${pct}%`;
-          if (progressText) progressText.textContent = `Batch ${bIdx}/${totalBatches} • Cloud synced: ${synced}/${cleaned.length}`;
+          if (progressText) progressText.textContent = `Batch ${bIdx}/${totalBatches} • Cloud synced: ${synced}/${cleaned.length} (${skippedCount} skipped)`;
+          await new Promise((r) => setTimeout(r, 0));
         }
       }
 
       syncBtn.disabled = false;
       document.getElementById("done-import-view-btn")?.classList.remove("hidden");
       if (failedBatches > 0) {
-        setImportBanner(`Completed with ${failedBatches} failed batch(es). Synced: ${synced}/${cleaned.length}. Error: ${lastErr}`, "warning");
+        setImportBanner(`Completed with ${failedBatches} failed batch(es). Synced: ${synced}/${cleaned.length} (${skippedCount} skipped). Error: ${lastErr}`, "warning");
       } else {
-        setImportBanner(`Sync complete! ${synced} records saved to Firestore & local state.`, "success");
-        showToast(`Synced ${synced} FIR records.`, "success");
+        setImportBanner(`Diff sync complete! ${synced} new/changed records written (${skippedCount} unchanged skipped).`, "success");
+        showToast(`Synced ${synced} changed/new FIRs (${skippedCount} skipped).`, "success");
       }
     };
 
@@ -1713,17 +1808,20 @@
       document.getElementById("sidebar-add-year-btn")?.addEventListener("click", () => document.getElementById("open-rollover-modal-btn")?.click());
       document.getElementById("toggle-sidebar-btn")?.addEventListener("click", () => document.getElementById("left-sidebar")?.classList.toggle("hidden"));
       ["back-from-editor-btn", "close-editor-modal-btn", "cancel-editor-btn"].forEach((id) => document.getElementById(id)?.addEventListener("click", closeEditorModal));
-      ["header-year-select", "dash-year-select", "flt-year"].forEach((id) => document.getElementById(id)?.addEventListener("change", (e) => { state.activeYear = Number(e.target.value); state.filters.year = state.activeYear; refreshAllViews(); }));
+      ["header-year-select", "dash-year-select", "flt-year"].forEach((id) => document.getElementById(id)?.addEventListener("change", (e) => { state.activeYear = Number(e.target.value); state.filters.year = state.activeYear; state.registerPage = 1; refreshAllViews(); }));
       document.getElementById("dash-ps-select")?.addEventListener("change", renderDashboard);
 
       [["flt-month", "month"], ["flt-subdiv", "subDiv"], ["flt-ps", "ps"], ["flt-status", "status"], ["flt-pertains", "pertains"], ["flt-crime-head", "crimeHead"], ["flt-fir-no", "firNo"], ["flt-io", "io"], ["flt-accused", "accused"], ["flt-date-from", "dateFrom"], ["flt-date-to", "dateTo"], ["flt-global-search", "search"]].forEach(([id, k]) => {
         const el = document.getElementById(id);
-        el?.addEventListener(el?.tagName === "SELECT" || el?.type === "date" ? "change" : "input", () => { state.filters[k] = el.value; renderRegisterTable(); });
+        el?.addEventListener(el?.tagName === "SELECT" || el?.type === "date" ? "change" : "input", () => { state.filters[k] = el.value; state.registerPage = 1; renderRegisterTable(); });
       });
+
+      document.getElementById("reg-prev-page-btn")?.addEventListener("click", () => { state.registerPage = Math.max(1, state.registerPage - 1); renderRegisterTable(); });
+      document.getElementById("reg-next-page-btn")?.addEventListener("click", () => { state.registerPage += 1; renderRegisterTable(); });
 
       document.getElementById("select-filtered-btn")?.addEventListener("click", () => { getFilteredRegisterCases().forEach((c) => state.selectedIds.add(c.id)); renderRegisterTable(); updateBulkDeleteUI(); });
       document.getElementById("clear-selection-btn")?.addEventListener("click", clearSelection);
-      document.getElementById("flt-reset-btn")?.addEventListener("click", () => { state.filters = { year: Number(state.activeYear), month: "", subDiv: "", ps: "", status: "ALL", pertains: "", crimeHead: "", firNo: "", io: "", accused: "", dateFrom: "", dateTo: "", search: "" }; ["flt-month", "flt-subdiv", "flt-ps", "flt-pertains", "flt-crime-head", "flt-fir-no", "flt-io", "flt-accused", "flt-date-from", "flt-date-to", "flt-global-search"].forEach((id) => { const el = document.getElementById(id); if (el) el.value = ""; }); document.getElementById("flt-status").value = "ALL"; renderRegisterTable(); });
+      document.getElementById("flt-reset-btn")?.addEventListener("click", () => { state.filters = { year: Number(state.activeYear), month: "", subDiv: "", ps: "", status: "ALL", pertains: "", crimeHead: "", firNo: "", io: "", accused: "", dateFrom: "", dateTo: "", search: "" }; state.registerPage = 1; ["flt-month", "flt-subdiv", "flt-ps", "flt-pertains", "flt-crime-head", "flt-fir-no", "flt-io", "flt-accused", "flt-date-from", "flt-date-to", "flt-global-search"].forEach((id) => { const el = document.getElementById(id); if (el) el.value = ""; }); document.getElementById("flt-status").value = "ALL"; renderRegisterTable(); });
       document.getElementById("io-table-search")?.addEventListener("input", renderIOWorkloadView);
 
       document.getElementById("toggle-login-pass-btn")?.addEventListener("click", () => { const i = document.getElementById("login-password"); i.type = i.type === "password" ? "text" : "password"; });
@@ -1744,8 +1842,21 @@
       const closeFs = () => { const m = document.getElementById("firestore-config-modal"); m.classList.add("hidden"); m.classList.remove("flex"); };
       document.getElementById("open-firestore-modal-btn")?.addEventListener("click", openFs);
       ["close-firestore-modal-btn", "cancel-firestore-modal-btn"].forEach((id) => document.getElementById(id)?.addEventListener("click", closeFs));
-      document.getElementById("reset-default-firebase-cfg-btn")?.addEventListener("click", () => { localStorage.removeItem(LS_FIREBASE_CFG_KEY); document.getElementById("firebase-config-json-input").value = JSON.stringify(DEFAULT_FIREBASE_CONFIG, null, 2); });
-      document.getElementById("save-firestore-cfg-btn")?.addEventListener("click", async () => { localStorage.setItem(LS_FIREBASE_CFG_KEY, JSON.stringify(JSON.parse(document.getElementById("firebase-config-json-input").value))); closeFs(); await initFirebaseAndAuth(); });
+      document.getElementById("reset-default-firebase-cfg-btn")?.addEventListener("click", () => { localStorage.removeItem(LS_FIREBASE_CFG_KEY); document.getElementById("firebase-config-json-input").value = JSON.stringify(DEFAULT_FIREBASE_CONFIG, null, 2); document.getElementById("firestore-modal-status").textContent = "Reset to default config."; });
+      document.getElementById("save-firestore-cfg-btn")?.addEventListener("click", async () => {
+        const statusEl = document.getElementById("firestore-modal-status");
+        try {
+          const parsed = JSON.parse(document.getElementById("firebase-config-json-input").value);
+          if (!parsed?.apiKey || !parsed?.projectId) throw new Error("apiKey and projectId are required.");
+          localStorage.setItem(LS_FIREBASE_CFG_KEY, JSON.stringify(parsed));
+          closeFs();
+          await initFirebaseAndAuth();
+          showToast("Firebase config saved and reconnected.", "success");
+        } catch (err) {
+          if (statusEl) statusEl.textContent = "Invalid JSON: " + (err?.message || err);
+          showToast("Invalid Firebase JSON config.", "error");
+        }
+      });
 
       setInterval(() => { const c = document.getElementById("header-clock"); if (c) c.textContent = new Date().toLocaleString("en-PK"); }, 1000);
     }
