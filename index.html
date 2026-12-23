@@ -745,6 +745,23 @@
       "c120_iciDivision"
     ]);
 
+    const TIME_DIFF_KEYS = new Set([
+      "c11_timeOfOffence",
+      "c13_timeOfReport"
+    ]);
+
+    const DATE_DIFF_KEYS = new Set([
+      "c10_dateOfOffence",
+      "c12_dateOfReport",
+      "c57_frtDate",
+      "c62_challanDate",
+      "c71_dateSubmission173",
+      "c76_decisionDate",
+      "c83_approvalDate",
+      "c86_trialCourtDate",
+      "c87_dateReleaseOnBail"
+    ]);
+
     const POLICE_STATIONS = [
       { name: "Jackson", subDiv: "Keamari Sub-Division" }, { name: "Docks", subDiv: "Keamari Sub-Division" },
       { name: "KPT", subDiv: "Keamari Sub-Division" }, { name: "Mouchko", subDiv: "Keamari Sub-Division" },
@@ -955,7 +972,7 @@
           const prev = headers[idx - 1] || "", next = headers[idx + 1] || "";
           if (prev.includes("frt") || next.includes("class")) { indexToKey.set(idx, "c57_frtDate"); usedKeys.add("c57_frtDate"); }
           else if (prev.includes("challan") || next.includes("charge sheet")) { indexToKey.set(idx, "c62_challanDate"); usedKeys.add("c62_challanDate"); }
-          else if (prev.includes("approval") || prev.includes("168")) { indexToKey.set(idx, "c83_approvalDate"); usedKeys.add("c83_approvalDate"); }
+          else if (prev.includes("approval") || next.includes("168")) { indexToKey.set(idx, "c83_approvalDate"); usedKeys.add("c83_approvalDate"); }
           else if (prev.includes("trial court") || next.includes("bail")) { indexToKey.set(idx, "c86_trialCourtDate"); usedKeys.add("c86_trialCourtDate"); }
         }
       });
@@ -1010,9 +1027,43 @@
     function formatDateISO(dt) { return !(dt instanceof Date) || Number.isNaN(dt.getTime()) ? "" : `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, "0")}-${String(dt.getDate()).padStart(2, "0")}`; }
     function normalizeDateField(val) { const dt = parseLocalDate(val); return dt ? formatDateISO(dt) : String(val || "").trim(); }
 
-    function normalizeDiffValue(val) {
-      return String(val ?? "").replace(/\u00a0/g, " ").trim().replace(/\s+/g, " ");
+    function normalizeTimeForDiff(raw) {
+      let s = String(raw ?? "").replace(/\u00a0/g, " ").trim().toLowerCase();
+      if (!s) return "";
+      let period = "";
+      const pmMatch = s.match(/\b(p\.?\s*m\.?|pm)\b/i);
+      const amMatch = s.match(/\b(a\.?\s*m\.?|am)\b/i);
+      if (pmMatch) period = "pm";
+      else if (amMatch) period = "am";
+      s = s.replace(/\b(a\.?\s*m\.?|p\.?\s*m\.?|am|pm|hrs?|hours?)\b/gi, "").replace(/\s+/g, " ").trim();
+      const m = s.match(/^(\d{1,2})[:.](\d{1,2})(?:[:.](\d{1,2}))?$/);
+      if (m) {
+        let h = Number(m[1]);
+        const min = String(Number(m[2])).padStart(2, "0");
+        if (period === "pm" && h < 12) h += 12;
+        if (period === "am" && h === 12) h = 0;
+        return `${String(h).padStart(2, "0")}:${min}`;
+      }
+      return s.replace(/\s+/g, "");
     }
+
+    function normalizeDiffValue(val, key = "") {
+      let s = String(val ?? "").replace(/\u00a0/g, " ").trim();
+      if (!s) return "";
+      if (TIME_DIFF_KEYS.has(key)) return normalizeTimeForDiff(s);
+      if (DATE_DIFF_KEYS.has(key)) {
+        const dt = parseLocalDate(s);
+        if (dt) return formatDateISO(dt);
+      }
+      if (key === "c08_casePertainsTo") return normalizePertainsTo(s).toLowerCase();
+      if (key === "c06_ps") return normalizePoliceStationName(s).toLowerCase();
+      s = s.replace(/\r\n?/g, "\n").replace(/[ \t]+/g, " ").replace(/\s*\n\s*/g, "\n");
+      if (key === "c54_briefFacts") {
+        s = s.replace(/[“”"]/g, '"').replace(/[’‘]/g, "'").replace(/[–—]/g, "-");
+      }
+      return s.trim();
+    }
+
     function isIgnoredSyncKey(key) {
       return SYNC_IGNORE_KEYS.has(key) || key === "c101_fourHeads" || key === "c120_iciDivision";
     }
@@ -1020,7 +1071,7 @@
       const changed = [];
       for (const col of COLUMNS_124) {
         if (!col || isIgnoredSyncKey(col.key)) continue;
-        if (normalizeDiffValue(oldRec?.[col.key]) !== normalizeDiffValue(newRec?.[col.key])) changed.push(col.excelHeader || col.key);
+        if (normalizeDiffValue(oldRec?.[col.key], col.key) !== normalizeDiffValue(newRec?.[col.key], col.key)) changed.push(col.excelHeader || col.key);
       }
       return changed;
     }
@@ -1028,7 +1079,7 @@
       const parts = [String(rec.registerYear || "")];
       for (const col of COLUMNS_124) {
         if (isIgnoredSyncKey(col.key)) continue;
-        parts.push(normalizeDiffValue(rec[col.key]));
+        parts.push(normalizeDiffValue(rec[col.key], col.key));
       }
       return parts.join("|");
     }
