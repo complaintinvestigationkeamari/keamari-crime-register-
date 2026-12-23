@@ -588,6 +588,7 @@
           </div>
 
           <div id="import-sync-result-banner" class="hidden rounded-xl px-4 py-3 text-xs font-bold border"></div>
+          <div id="diff-top-cols-hint" class="hidden rounded-xl px-4 py-2.5 text-xs font-semibold bg-amber-50 border border-amber-300 text-amber-950 break-words"></div>
 
           <div id="import-preview-area" class="hidden space-y-3">
             <div class="flex flex-wrap items-center justify-between gap-2 text-xs bg-slate-50 border border-slate-200 rounded-xl p-3">
@@ -731,6 +732,12 @@
     const LS_YEARS_KEY = "PSRMS_KEAMARI_YEARS_V3";
     const LS_ROLES_KEY = "PSRMS_KEAMARI_ROLES_V3";
     const LS_CASES_BACKUP_KEY = "PSRMS_KEAMARI_CASES_CACHE_V3";
+
+    const SYNC_IGNORE_KEYS = new Set([
+      "c01_srNo",        // سیریل نمبر
+      "c14_noOfDaysPast",  // ایکسل فارمولے سے روزانہ بدلنے والے دن
+      "c15_statusOfCase"   // 14 دن بعد فارمولے سے بننے والا Late/In Time اسٹیٹس
+    ]);
 
     const POLICE_STATIONS = [
       { name: "Jackson", subDiv: "Keamari Sub-Division" }, { name: "Docks", subDiv: "Keamari Sub-Division" },
@@ -996,16 +1003,31 @@
     function formatDateISO(dt) { return !(dt instanceof Date) || Number.isNaN(dt.getTime()) ? "" : `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, "0")}-${String(dt.getDate()).padStart(2, "0")}`; }
     function normalizeDateField(val) { const dt = parseLocalDate(val); return dt ? formatDateISO(dt) : String(val || "").trim(); }
 
+    function normalizeDiffValue(val) {
+      return String(val ?? "")
+        .replace(/\u00a0/g, " ")
+        .trim()
+        .replace(/\s+/g, " ");
+    }
+
+    function getChangedColumnLabels(oldRec, newRec) {
+      const changed = [];
+      for (const col of COLUMNS_124) {
+        if (!col || SYNC_IGNORE_KEYS.has(col.key)) continue;
+        const oldVal = normalizeDiffValue(oldRec?.[col.key]);
+        const newVal = normalizeDiffValue(newRec?.[col.key]);
+        if (oldVal !== newVal) {
+          changed.push(col.excelHeader || col.key);
+        }
+      }
+      return changed;
+    }
+
     function computeCaseSignature(rec) {
       const parts = [String(rec.registerYear || "")];
-      const ignoreKeys = new Set([
-        "c01_srNo",        // سیریل نمبر
-        "c14_noOfDaysPast",  // ایکسل فارمولے سے روزانہ بدلنے والے دن
-        "c15_statusOfCase"   // 14 دن بعد فارمولے سے بننے والا Late/In Time اسٹیٹس
-      ]);
       for (const col of COLUMNS_124) {
-        if (ignoreKeys.has(col.key)) continue;
-        parts.push(String(rec[col.key] ?? "").trim().replace(/\s+/g, " "));
+        if (SYNC_IGNORE_KEYS.has(col.key)) continue;
+        parts.push(normalizeDiffValue(rec[col.key]));
       }
       return parts.join("|");
     }
@@ -1534,12 +1556,37 @@
       el.classList.remove("hidden");
     }
 
+    function renderTopChangedColumnsHint(results) {
+      const hintEl = document.getElementById("diff-top-cols-hint");
+      if (!hintEl) return;
+      const colFrequency = Object.create(null);
+      for (const row of results || []) {
+        if (row._action !== "UPDATE") continue;
+        for (const label of (row._changedCols || [])) {
+          colFrequency[label] = (colFrequency[label] || 0) + 1;
+        }
+      }
+      const topCols = Object.entries(colFrequency)
+        .sort((a, b) => b[1] - a[1])
+        .slice(0, 5)
+        .map(([name, count]) => `${name} (${count})`);
+
+      if (topCols.length) {
+        hintEl.textContent = `Top changed columns: ${topCols.join(", ")}`;
+        hintEl.classList.remove("hidden");
+      } else {
+        hintEl.textContent = "";
+        hintEl.classList.add("hidden");
+      }
+    }
+
     window.openBulkImportModal = () => {
       if (!getRoleCapabilities().canImport) { showToast("Import restricted.", "error"); return; }
       parsedImportRows = [];
       document.getElementById("import-preview-area")?.classList.add("hidden");
       document.getElementById("import-progress-wrap")?.classList.add("hidden");
       document.getElementById("import-sync-result-banner")?.classList.add("hidden");
+      document.getElementById("diff-top-cols-hint")?.classList.add("hidden");
       document.getElementById("done-import-view-btn")?.classList.add("hidden");
       document.getElementById("confirm-bulk-import-btn").disabled = true;
       const m = document.getElementById("bulk-import-modal"); m.classList.remove("hidden"); m.classList.add("flex");
@@ -1603,17 +1650,18 @@
           const existing = existingMap.get(detId);
           if (existing) {
             const mergedCandidate = { ...existing, ...rec, id: existing.id };
-            const isSame = computeCaseSignature(existing) === computeCaseSignature(mergedCandidate);
+            const changedCols = getChangedColumnLabels(existing, mergedCandidate);
+            const isSame = changedCols.length === 0 && computeCaseSignature(existing) === computeCaseSignature(mergedCandidate);
             if (isSame) {
               skipCnt += 1;
-              results.push({ ...mergedCandidate, _action: "UNCHANGED" });
+              results.push({ ...mergedCandidate, _action: "UNCHANGED", _changedCols: [] });
             } else {
               updCnt += 1;
-              results.push({ ...mergedCandidate, _action: "UPDATE" });
+              results.push({ ...mergedCandidate, _action: "UPDATE", _changedCols: changedCols });
             }
           } else {
             newCnt += 1;
-            results.push({ ...rec, id: detId, _action: "NEW" });
+            results.push({ ...rec, id: detId, _action: "NEW", _changedCols: [] });
           }
         }
         const pct = Math.min(100, Math.round(((start + slice.length) / Math.max(1, dataRows.length)) * 100));
@@ -1624,6 +1672,7 @@
       }
 
       parsedImportRows = results;
+      renderTopChangedColumnsHint(results);
       document.getElementById("import-filename-label").textContent = `${sourceLabel} • Row ${headerRowIdx + 1}`;
       document.getElementById("import-parsed-count").textContent = String(results.length);
       document.getElementById("import-new-count").textContent = String(newCnt);
@@ -1635,7 +1684,7 @@
       if (truncated) setImportBanner(`File has ${rawDataRows.length} rows; capped at ${MAX_IMPORT_ROWS}. Diff: ${newCnt} new, ${updCnt} update, ${skipCnt} unchanged.`, "warning");
       else setImportBanner(`Diff ready: ${newCnt} new + ${updCnt} updated = ${newCnt + updCnt} writes (${skipCnt} unchanged skipped).`, "info");
 
-      document.getElementById("import-preview-thead").innerHTML = `<tr><th class="p-2">Action</th><th class="p-2">S #</th><th class="p-2">PS</th><th class="p-2">FIR NO.</th><th class="p-2">Date</th><th class="p-2">Status</th><th class="p-2">I/O</th></tr>`;
+      document.getElementById("import-preview-thead").innerHTML = `<tr><th class="p-2">Action</th><th class="p-2">S #</th><th class="p-2">PS</th><th class="p-2">FIR NO.</th><th class="p-2">Date</th><th class="p-2">Status</th><th class="p-2">I/O</th><th class="p-2">Changed</th></tr>`;
       document.getElementById("import-preview-tbody").innerHTML = results.slice(0, 30).map((r) => {
         const st = evaluateCaseStatus(r);
         const badge = r._action === "UPDATE"
@@ -1643,7 +1692,8 @@
           : r._action === "NEW"
             ? `<span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 font-bold text-[10px]">NEW</span>`
             : `<span class="px-2 py-0.5 rounded bg-slate-200 text-slate-700 font-bold text-[10px]">SKIP</span>`;
-        return `<tr><td class="p-2">${badge}</td><td class="p-2">${escapeHtml(r.c01_srNo || "-")}</td><td class="p-2 font-bold">${escapeHtml(r.c06_ps || "-")}</td><td class="p-2 font-bold">${escapeHtml(r.c07_firNo || "-")}</td><td class="p-2 tabular-nums">${escapeHtml(r.c12_dateOfReport || "-")}</td><td class="p-2"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${st.badgeClass}">${escapeHtml(st.label)}</span></td><td class="p-2">${escapeHtml(r.c92_sortedIoName || r.c55_nameOfIo || "-")}</td></tr>`;
+        const changedText = (r._changedCols || []).slice(0, 3).join(", ") || "-";
+        return `<tr><td class="p-2">${badge}</td><td class="p-2">${escapeHtml(r.c01_srNo || "-")}</td><td class="p-2 font-bold">${escapeHtml(r.c06_ps || "-")}</td><td class="p-2 font-bold">${escapeHtml(r.c07_firNo || "-")}</td><td class="p-2 tabular-nums">${escapeHtml(r.c12_dateOfReport || "-")}</td><td class="p-2"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${st.badgeClass}">${escapeHtml(st.label)}</span></td><td class="p-2">${escapeHtml(r.c92_sortedIoName || r.c55_nameOfIo || "-")}</td><td class="p-2 text-[10px] text-amber-900 max-w-[180px] truncate">${escapeHtml(changedText)}</td></tr>`;
       }).join("");
     }
 
@@ -1696,7 +1746,7 @@
       document.getElementById("import-progress-wrap")?.classList.remove("hidden");
       syncBtn.disabled = true;
 
-      const cleaned = rowsToSync.map(({ _action, _col, ...rec }) => rec);
+      const cleaned = rowsToSync.map(({ _action, _changedCols, _col, ...rec }) => rec);
       const map = new Map();
       state.cases.forEach((c) => map.set(c.id, c));
       cleaned.forEach((r) => map.set(r.id, { ...r, _col: "crime_register_cases" }));
