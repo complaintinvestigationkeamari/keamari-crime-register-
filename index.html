@@ -736,7 +736,9 @@
     const SYNC_IGNORE_KEYS = new Set([
       "c01_srNo",        // سیریل نمبر
       "c14_noOfDaysPast",  // ایکسل فارمولے سے روزانہ بدلنے والے دن
-      "c15_statusOfCase"   // 14 دن بعد فارمولے سے بننے والا Late/In Time اسٹیٹس
+      "c15_statusOfCase",  // 14 دن بعد فارمولے سے بننے والا Late/In Time اسٹیٹس
+      "c101_fourHeads",    // 4 Heads (diff skip)
+      "c120_iciDivision"   // ICI Divison (diff skip)
     ]);
 
     const POLICE_STATIONS = [
@@ -1010,10 +1012,14 @@
         .replace(/\s+/g, " ");
     }
 
+    function isIgnoredSyncKey(key) {
+      return SYNC_IGNORE_KEYS.has(key) || key === "c101_fourHeads" || key === "c120_iciDivision";
+    }
+
     function getChangedColumnLabels(oldRec, newRec) {
       const changed = [];
       for (const col of COLUMNS_124) {
-        if (!col || SYNC_IGNORE_KEYS.has(col.key)) continue;
+        if (!col || isIgnoredSyncKey(col.key)) continue;
         const oldVal = normalizeDiffValue(oldRec?.[col.key]);
         const newVal = normalizeDiffValue(newRec?.[col.key]);
         if (oldVal !== newVal) {
@@ -1026,7 +1032,7 @@
     function computeCaseSignature(rec) {
       const parts = [String(rec.registerYear || "")];
       for (const col of COLUMNS_124) {
-        if (SYNC_IGNORE_KEYS.has(col.key)) continue;
+        if (isIgnoredSyncKey(col.key)) continue;
         parts.push(normalizeDiffValue(rec[col.key]));
       }
       return parts.join("|");
