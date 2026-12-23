@@ -998,7 +998,13 @@
 
     function computeCaseSignature(rec) {
       const parts = [String(rec.registerYear || "")];
+      const ignoreKeys = new Set([
+        "c01_srNo",        // سیریل نمبر
+        "c14_noOfDaysPast",  // ایکسل فارمولے سے روزانہ بدلنے والے دن
+        "c15_statusOfCase"   // 14 دن بعد فارمولے سے بننے والا Late/In Time اسٹیٹس
+      ]);
       for (const col of COLUMNS_124) {
+        if (ignoreKeys.has(col.key)) continue;
         parts.push(String(rec[col.key] ?? "").trim().replace(/\s+/g, " "));
       }
       return parts.join("|");
