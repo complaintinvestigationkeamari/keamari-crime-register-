@@ -128,6 +128,10 @@
             <select id="header-year-select" class="bg-[#023e8a] text-white text-xs sm:text-sm font-bold rounded-lg px-2 py-1 border border-sky-300/40 focus:outline-none cursor-pointer tabular-nums"></select>
             <span id="header-year-badge" class="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-emerald-400 text-slate-950">OPEN</span>
           </div>
+          <button id="toggle-legacy-sync-btn" class="rbac-admin-only bg-white/15 hover:bg-white/25 border border-white/25 text-white text-xs font-bold px-3 py-2 rounded-xl flex items-center gap-1.5 transition" title="Toggle Legacy crime_register Live Listener (Saves Reads)">
+            <i class="fa-solid fa-database"></i>
+            <span id="legacy-sync-label">Legacy: OFF</span>
+          </button>
           <button id="open-firestore-modal-btn" class="rbac-admin-only bg-white/15 hover:bg-white/25 border border-white/25 text-white text-xs font-bold px-3 py-2 rounded-xl flex items-center gap-1.5 transition" title="Configure Firebase Firestore Cloud Sync">
             <i class="fa-solid fa-cloud-arrow-up"></i>
             <span class="hidden sm:inline">Firestore Sync</span>
@@ -734,11 +738,11 @@
     const LS_CASES_BACKUP_KEY = "PSRMS_KEAMARI_CASES_CACHE_V3";
 
     const SYNC_IGNORE_KEYS = new Set([
-      "c01_srNo",        // سیریل نمبر
-      "c14_noOfDaysPast",  // ایکسل فارمولے سے روزانہ بدلنے والے دن
-      "c15_statusOfCase",  // 14 دن بعد فارمولے سے بننے والا Late/In Time اسٹیٹس
-      "c101_fourHeads",    // 4 Heads (diff skip)
-      "c120_iciDivision"   // ICI Divison (diff skip)
+      "c01_srNo",
+      "c14_noOfDaysPast",
+      "c15_statusOfCase",
+      "c101_fourHeads",
+      "c120_iciDivision"
     ]);
 
     const POLICE_STATIONS = [
@@ -901,6 +905,7 @@
 
     const state = {
       firebaseApp: null, auth: null, db: null, firestoreOnline: false,
+      loadLegacyCollection: false,
       unsubCasesLive: null, unsubCasesLegacy: null, unsubYears: null, unsubRoles: null,
       user: null, userRole: { email: "", role: "SP_ADMIN", subDivision: "", policeStation: "" },
       years: loadJSON(LS_YEARS_KEY, DEFAULT_YEARS),
@@ -1006,29 +1011,19 @@
     function normalizeDateField(val) { const dt = parseLocalDate(val); return dt ? formatDateISO(dt) : String(val || "").trim(); }
 
     function normalizeDiffValue(val) {
-      return String(val ?? "")
-        .replace(/\u00a0/g, " ")
-        .trim()
-        .replace(/\s+/g, " ");
+      return String(val ?? "").replace(/\u00a0/g, " ").trim().replace(/\s+/g, " ");
     }
-
     function isIgnoredSyncKey(key) {
       return SYNC_IGNORE_KEYS.has(key) || key === "c101_fourHeads" || key === "c120_iciDivision";
     }
-
     function getChangedColumnLabels(oldRec, newRec) {
       const changed = [];
       for (const col of COLUMNS_124) {
         if (!col || isIgnoredSyncKey(col.key)) continue;
-        const oldVal = normalizeDiffValue(oldRec?.[col.key]);
-        const newVal = normalizeDiffValue(newRec?.[col.key]);
-        if (oldVal !== newVal) {
-          changed.push(col.excelHeader || col.key);
-        }
+        if (normalizeDiffValue(oldRec?.[col.key]) !== normalizeDiffValue(newRec?.[col.key])) changed.push(col.excelHeader || col.key);
       }
       return changed;
     }
-
     function computeCaseSignature(rec) {
       const parts = [String(rec.registerYear || "")];
       for (const col of COLUMNS_124) {
@@ -1155,9 +1150,16 @@
       state.unsubCasesLive = state.unsubCasesLegacy = state.unsubYears = state.unsubRoles = null;
     }
 
+    function updateLegacyToggleLabel() {
+      const lbl = document.getElementById("legacy-sync-label");
+      if (lbl) lbl.textContent = state.loadLegacyCollection ? "Legacy: ON" : "Legacy: OFF";
+    }
+
     function rebuildMergedCases() {
       const merged = new Map();
-      bucketCases.crime_register.forEach((v, k) => merged.set(k, v));
+      if (state.loadLegacyCollection) {
+        bucketCases.crime_register.forEach((v, k) => merged.set(k, v));
+      }
       bucketCases.crime_register_cases.forEach((v, k) => merged.set(k, v));
       state.cases = Array.from(merged.values());
       saveJSON(LS_CASES_BACKUP_KEY, state.cases);
@@ -1168,6 +1170,7 @@
 
     function startFirestoreSubscriptions() {
       stopFirestoreSubscriptions();
+      updateLegacyToggleLabel();
       if (!state.db) { state.cases = loadJSON(LS_CASES_BACKUP_KEY, []); refreshAllViews(); return; }
       state.unsubYears = onSnapshot(collection(state.db, "crime_register_years"), (snap) => {
         if (!snap.empty) { state.years = snap.docs.map((d) => ({ year: Number(d.id), ...d.data() })).sort((a, b) => b.year - a.year); saveJSON(LS_YEARS_KEY, state.years); refreshAllViews(); }
@@ -1181,11 +1184,14 @@
         snap.docs.forEach((d) => bucketCases.crime_register_cases.set(d.id, { ...(d.data() || {}), id: d.id, _col: "crime_register_cases" }));
         rebuildMergedCases();
       }, () => { state.cases = loadJSON(LS_CASES_BACKUP_KEY, []); refreshAllViews(); });
-      state.unsubCasesLegacy = onSnapshot(collection(state.db, "crime_register"), (snap) => {
-        bucketCases.crime_register.clear();
-        snap.docs.forEach((d) => { if (!d.id.startsWith("_meta")) bucketCases.crime_register.set(d.id, { ...(d.data() || {}), id: d.id, _col: "crime_register" }); });
-        rebuildMergedCases();
-      }, () => {});
+
+      if (state.loadLegacyCollection) {
+        state.unsubCasesLegacy = onSnapshot(collection(state.db, "crime_register"), (snap) => {
+          bucketCases.crime_register.clear();
+          snap.docs.forEach((d) => { if (!d.id.startsWith("_meta")) bucketCases.crime_register.set(d.id, { ...(d.data() || {}), id: d.id, _col: "crime_register" }); });
+          rebuildMergedCases();
+        }, () => {});
+      }
     }
 
     async function persistCaseToStore(caseObj) {
@@ -1321,7 +1327,7 @@
     }
 
     function refreshAllViews() {
-      syncYearSelectors(); updateYearBanner(); updateIoDatalist();
+      syncYearSelectors(); updateYearBanner(); updateIoDatalist(); updateLegacyToggleLabel();
       renderDashboard(); renderRegisterTable(); renderReportsView(); renderIOWorkloadView(); renderYearsUI(); renderRBACTable();
     }
 
@@ -1760,33 +1766,45 @@
       saveJSON(LS_CASES_BACKUP_KEY, state.cases);
       refreshAllViews();
 
-      let synced = 0, failedBatches = 0, lastErr = "";
+      let synced = 0, failedBatches = 0, lastErr = "", quotaHit = false;
       const totalBatches = Math.ceil(cleaned.length / BATCH_SIZE);
 
-      if (state.db) {
-        for (let i = 0, bIdx = 1; i < cleaned.length; i += BATCH_SIZE, bIdx++) {
-          const chunk = cleaned.slice(i, i + BATCH_SIZE);
-          try {
-            const batch = writeBatch(state.db);
-            chunk.forEach((rec) => batch.set(doc(state.db, "crime_register_cases", rec.id), rec, { merge: true }));
-            await batch.commit();
-            synced += chunk.length;
-          } catch (err) {
-            failedBatches += 1;
-            lastErr = err?.message || String(err);
+      try {
+        if (state.db) {
+          for (let i = 0, bIdx = 1; i < cleaned.length; i += BATCH_SIZE, bIdx++) {
+            const chunk = cleaned.slice(i, i + BATCH_SIZE);
+            try {
+              const batch = writeBatch(state.db);
+              chunk.forEach((rec) => batch.set(doc(state.db, "crime_register_cases", rec.id), rec, { merge: true }));
+              await batch.commit();
+              synced += chunk.length;
+            } catch (err) {
+              failedBatches += 1;
+              lastErr = err?.message || String(err);
+              const code = String(err?.code || "").toLowerCase();
+              if (code.includes("resource-exhausted") || lastErr.toLowerCase().includes("quota")) {
+                quotaHit = true;
+                break;
+              }
+            }
+            const pct = Math.min(100, Math.round((bIdx / Math.max(1, totalBatches)) * 100));
+            if (progressBar) progressBar.style.width = `${pct}%`;
+            if (progressPct) progressPct.textContent = `${pct}%`;
+            if (progressText) progressText.textContent = `Batch ${bIdx}/${totalBatches} • Cloud synced: ${synced}/${cleaned.length} (${skippedCount} skipped)`;
+            await new Promise((r) => setTimeout(r, 0));
           }
-          const pct = Math.min(100, Math.round((bIdx / Math.max(1, totalBatches)) * 100));
-          if (progressBar) progressBar.style.width = `${pct}%`;
-          if (progressPct) progressPct.textContent = `${pct}%`;
-          if (progressText) progressText.textContent = `Batch ${bIdx}/${totalBatches} • Cloud synced: ${synced}/${cleaned.length} (${skippedCount} skipped)`;
-          await new Promise((r) => setTimeout(r, 0));
         }
+      } finally {
+        syncBtn.disabled = false;
+        document.getElementById("done-import-view-btn")?.classList.remove("hidden");
       }
 
-      syncBtn.disabled = false;
-      document.getElementById("done-import-view-btn")?.classList.remove("hidden");
-      if (failedBatches > 0) {
+      if (quotaHit) {
+        setImportBanner(`Firestore quota limit reached. Synced ${synced}/${cleaned.length} before stop (${skippedCount} skipped).`, "error");
+        showToast("Firestore quota limit reached.", "error");
+      } else if (failedBatches > 0) {
         setImportBanner(`Completed with ${failedBatches} failed batch(es). Synced: ${synced}/${cleaned.length} (${skippedCount} skipped). Error: ${lastErr}`, "warning");
+        showToast("Some batches failed to sync.", "warning");
       } else {
         setImportBanner(`Diff sync complete! ${synced} new/changed records written (${skippedCount} unchanged skipped).`, "success");
         showToast(`Synced ${synced} changed/new FIRs (${skippedCount} skipped).`, "success");
@@ -1872,6 +1890,15 @@
       ["back-from-editor-btn", "close-editor-modal-btn", "cancel-editor-btn"].forEach((id) => document.getElementById(id)?.addEventListener("click", closeEditorModal));
       ["header-year-select", "dash-year-select", "flt-year"].forEach((id) => document.getElementById(id)?.addEventListener("change", (e) => { state.activeYear = Number(e.target.value); state.filters.year = state.activeYear; state.registerPage = 1; refreshAllViews(); }));
       document.getElementById("dash-ps-select")?.addEventListener("change", renderDashboard);
+
+      document.getElementById("toggle-legacy-sync-btn")?.addEventListener("click", () => {
+        state.loadLegacyCollection = !state.loadLegacyCollection;
+        updateLegacyToggleLabel();
+        if (!state.loadLegacyCollection) bucketCases.crime_register.clear();
+        startFirestoreSubscriptions();
+        rebuildMergedCases();
+        showToast(state.loadLegacyCollection ? "Legacy collection listener enabled." : "Legacy collection listener paused (reads saved).", "info");
+      });
 
       [["flt-month", "month"], ["flt-subdiv", "subDiv"], ["flt-ps", "ps"], ["flt-status", "status"], ["flt-pertains", "pertains"], ["flt-crime-head", "crimeHead"], ["flt-fir-no", "firNo"], ["flt-io", "io"], ["flt-accused", "accused"], ["flt-date-from", "dateFrom"], ["flt-date-to", "dateTo"], ["flt-global-search", "search"]].forEach(([id, k]) => {
         const el = document.getElementById(id);
